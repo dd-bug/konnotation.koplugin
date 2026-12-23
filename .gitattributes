@@ -1,0 +1,5 @@
+# O que o "Procurar atualização" não precisa baixar: fica no repositório, mas fora do zip do GitHub.
+/docs/readme export-ignore
+/.github export-ignore
+/spec export-ignore
+/tools export-ignore

@@ -1,0 +1,64 @@
+# Cria uma release sozinho quando a versão do plugin (konnotation.koplugin/_meta.lua) muda.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          meta=konnotation.koplugin/_meta.lua
+          version=$(sed -nE 's/^[[:space:]]*version = "([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' "$meta")
+          [ -n "$version" ] || { echo "::error::No x.y.z version in $meta"; exit 1; }
+          tag="v$version"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already released. Nothing to do."
+            exit 0
+          fi
+
+          # Major, minor or patch: the first number that changed since the last release.
+          last=$(gh release list --limit 100 --json tagName --jq '.[].tagName' | sed -n 's/^v//p' | sort -V | tail -1)
+          if [ -z "$last" ]; then
+            kind="First release"
+          else
+            newest=$(printf '%s\n%s\n' "$last" "$version" | sort -V | tail -1)
+            [ "$newest" = "$version" ] || { echo "::error::$version is older than $last"; exit 1; }
+            IFS=. read -r a b _ <<< "$last"
+            IFS=. read -r x y _ <<< "$version"
+            if [ "$x" != "$a" ]; then kind="Major update"
+            elif [ "$y" != "$b" ]; then kind="Minor update"
+            else kind="Patch update"; fi
+          fi
+
+          zip -qr konnotation.koplugin.zip konnotation.koplugin
+
+          # What changed: the message of the commit that changed the version.
+          {
+            echo "**$kind**"
+            echo
+            git log -1 --format=%b -- "$meta"
+            echo
+            echo "**Install:** download \`konnotation.koplugin.zip\` below, unzip it, copy the \`konnotation.koplugin\` folder to \`koreader/plugins/\` and restart KOReader."
+          } > notes.md
+
+          gh release create "$tag" konnotation.koplugin.zip \
+            --target "$GITHUB_SHA" --title "KOnnotation Suite $version" --notes-file notes.md --latest

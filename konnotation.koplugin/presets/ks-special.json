@@ -1,0 +1,479 @@
+{
+  "format": 1,
+  "id": "ks-special",
+  "name": {
+    "en": "KS special",
+    "pt": "KS special"
+  },
+  "author": "dd-bug",
+  "description": {
+    "en": "For fiction read with your heart: what you felt, the lines worth keeping, the turns of the plot and what to revisit later. Labels inspired by the names ImSoRight gave the colors.",
+    "pt": "Para ler ficção com o coração: o que você sentiu, as frases para guardar, os rumos da trama e o que retomar depois. Rótulos inspirados nos nomes que ImSoRight deu às cores."
+  },
+  "types": [
+    {
+      "slot": 2,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "felt",
+        "pt": "senti"
+      },
+      "explanation": {
+        "en": "What the book did to you. Laughter, anger, a lump in the throat: mark it the moment it happens, without explaining. Months later, these marks tell the story of your reading.",
+        "pt": "O que o livro causou em você. Riso, raiva, um nó na garganta: marque na hora em que acontecer, sem precisar explicar. Meses depois, essas marcas contam a história da sua leitura."
+      },
+      "mask": "wavy",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "ugh!",
+            "pt": "aff!"
+          },
+          "support": {
+            "en": "I wanted to shake someone: a character, a choice, or the whole situation.",
+            "pt": "Deu vontade de sacudir alguém: um personagem, uma escolha ou a situação inteira."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "say what?",
+            "pt": "oi?!"
+          },
+          "support": {
+            "en": "I didn't get it, or couldn't believe it. I had to read it again.",
+            "pt": "Não entendi, ou não acreditei. Precisei ler de novo."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "loved it",
+            "pt": "amei"
+          },
+          "support": {
+            "en": "I loved this part, with or without a reason.",
+            "pt": "Amei esta parte, com ou sem motivo."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "lol",
+            "pt": "kkkk"
+          },
+          "support": {
+            "en": "It made me laugh, out loud or on the inside.",
+            "pt": "Me fez rir, alto ou por dentro."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "so cute",
+            "pt": "que fofo"
+          },
+          "support": {
+            "en": "A small, adorable moment that left me smiling at the page.",
+            "pt": "Um momento pequeno e adorável, que me deixou sorrindo para a página."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "cozy",
+            "pt": "aconchego"
+          },
+          "support": {
+            "en": "It felt like a hug: comfort, warmth, a safe place in the story.",
+            "pt": "Pareceu um abraço: conforto, calor, um lugar seguro na história."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "ouch",
+            "pt": "ai, doeu"
+          },
+          "support": {
+            "en": "It hurt. I had to stop for a moment before turning the page.",
+            "pt": "Doeu. Precisei parar um pouco antes de virar a página."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "hit home",
+            "pt": "me pegou"
+          },
+          "support": {
+            "en": "It spoke straight to me, or to something I have lived.",
+            "pt": "Falou direto comigo, ou com algo que eu já vivi."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "shook",
+            "pt": "em choque"
+          },
+          "support": {
+            "en": "It caught me off guard. I'm still recovering.",
+            "pt": "Me pegou de surpresa. Ainda estou me recuperando."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "I felt something else. I'll explain in the note.",
+            "pt": "Senti outra coisa. Explico na nota."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "line",
+        "pt": "frase"
+      },
+      "explanation": {
+        "en": "Lines worth keeping for the way they are written. Even out of the scene, they stand on their own. The color says what makes each one special.",
+        "pt": "Frases que vale a pena guardar pelo jeito como foram escritas. Mesmo fora da cena, elas se sustentam sozinhas. A cor diz o que cada uma tem de especial."
+      },
+      "mask": "highlighter",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "sharp",
+            "pt": "afiada"
+          },
+          "support": {
+            "en": "It says something hard in few words, and doesn't miss.",
+            "pt": "Diz algo duro em poucas palavras, e acerta em cheio."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "cryptic",
+            "pt": "enigmática"
+          },
+          "support": {
+            "en": "It hides something. I feel it means more than it says.",
+            "pt": "Esconde alguma coisa. Sinto que significa mais do que diz."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "favorite",
+            "pt": "favorita"
+          },
+          "support": {
+            "en": "The kind of line I would write on the first page of a notebook.",
+            "pt": "O tipo de frase que eu escreveria na primeira página de um caderno."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "witty",
+            "pt": "sagaz"
+          },
+          "support": {
+            "en": "Smart humor: a quick answer, a well-placed joke.",
+            "pt": "Humor inteligente: uma resposta rápida, uma piada bem colocada."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "charming",
+            "pt": "charmosa"
+          },
+          "support": {
+            "en": "It wins you over with its lightness and its own way of saying things.",
+            "pt": "Conquista pela leveza e por um jeito só dela de dizer as coisas."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "tender",
+            "pt": "carinhosa"
+          },
+          "support": {
+            "en": "Affection put into words, with care and warmth.",
+            "pt": "Afeto em forma de palavras, com cuidado e calor."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "aching",
+            "pt": "dolorida"
+          },
+          "support": {
+            "en": "Sadness, longing or loss, said beautifully.",
+            "pt": "Tristeza, saudade ou perda, ditas de um jeito bonito."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "essential",
+            "pt": "essencial"
+          },
+          "support": {
+            "en": "If I could keep only one line to explain the book, it might be this one.",
+            "pt": "Se eu só pudesse guardar uma frase para explicar o livro, talvez fosse esta."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outra"
+          },
+          "support": {
+            "en": "It's worth keeping for another reason. I'll explain in the note.",
+            "pt": "Vale guardar por outro motivo. Explico na nota."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "plot",
+        "pt": "trama"
+      },
+      "explanation": {
+        "en": "The moments that move the story. Marked from beginning to end, they become a map of the book: open the list and remember everything before reading the sequel or talking about it.",
+        "pt": "Os momentos que movem a história. Marcados do começo ao fim, viram um mapa do livro: abra a lista e relembre tudo antes de ler a continuação ou de conversar sobre ele."
+      },
+      "mask": "thick",
+      "margin": {
+        "kind": "icon",
+        "icon": "star"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "conflict",
+            "pt": "conflito"
+          },
+          "support": {
+            "en": "A fight, a rivalry or a problem that puts people on opposite sides.",
+            "pt": "Uma briga, uma rivalidade ou um problema que põe as pessoas em lados opostos."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "mystery",
+            "pt": "mistério"
+          },
+          "support": {
+            "en": "A question the story has raised and not answered yet.",
+            "pt": "Uma pergunta que a história levantou e ainda não respondeu."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "romance",
+            "pt": "romance"
+          },
+          "support": {
+            "en": "A step in the love story: a look, a confession, a first kiss.",
+            "pt": "Um passo na história de amor: um olhar, uma confissão, um primeiro beijo."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "friendship",
+            "pt": "amizade"
+          },
+          "support": {
+            "en": "Two characters get closer, or show they can count on each other.",
+            "pt": "Dois personagens se aproximam, ou mostram que podem contar um com o outro."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "kindness",
+            "pt": "gentileza"
+          },
+          "support": {
+            "en": "A generous gesture that says a lot about who made it.",
+            "pt": "Um gesto generoso, que diz muito sobre quem fez."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "loss",
+            "pt": "perda"
+          },
+          "support": {
+            "en": "Someone or something is gone: a death, a breakup, a farewell.",
+            "pt": "Alguém ou algo se foi: uma morte, uma separação, um adeus."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "key moment",
+            "pt": "hora H"
+          },
+          "support": {
+            "en": "Without this scene, the story would be a different one.",
+            "pt": "Sem esta cena, a história seria outra."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "twist",
+            "pt": "virada"
+          },
+          "support": {
+            "en": "The story turns, and what I knew no longer holds.",
+            "pt": "A história vira, e o que eu sabia já não vale."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "It matters to the story in another way. I'll explain in the note.",
+            "pt": "Importa para a história de outro jeito. Explico na nota."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tab": 4,
+      "enabled": true,
+      "name": {
+        "en": "revisit",
+        "pt": "retomar"
+      },
+      "explanation": {
+        "en": "Passages to come back to when you stop reading. A doubt, a theory, a topic for a conversation: mark it and move on, without leaving the story. The question mark in the margin helps you find it.",
+        "pt": "Trechos para retomar quando você parar de ler. Uma dúvida, uma teoria, um assunto para conversar: marque e siga em frente, sem sair da história. A interrogação na margem ajuda a encontrar."
+      },
+      "mask": "dotted",
+      "margin": {
+        "kind": "icon",
+        "icon": "question"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "debate",
+            "pt": "debater"
+          },
+          "support": {
+            "en": "I disagree, or I know someone who will. Good for a book club.",
+            "pt": "Discordo, ou conheço alguém que vai discordar. Bom para o clube do livro."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "figure out",
+            "pt": "entender"
+          },
+          "support": {
+            "en": "I didn't fully understand it. I'll come back with more time.",
+            "pt": "Não entendi direito. Volto aqui com mais tempo."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "reread",
+            "pt": "reler"
+          },
+          "support": {
+            "en": "I want to read it again, just for the pleasure of it.",
+            "pt": "Quero ler de novo, só pelo prazer."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "share",
+            "pt": "mostrar"
+          },
+          "support": {
+            "en": "It reminded me of someone, or it's too good to keep to myself.",
+            "pt": "Me lembrou alguém, ou é bom demais para guardar só para mim."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "look up",
+            "pt": "pesquisar"
+          },
+          "support": {
+            "en": "A word, a place, a fact or a reference to look up later.",
+            "pt": "Uma palavra, um lugar, um fato ou uma referência para procurar depois."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "theory",
+            "pt": "teoria"
+          },
+          "support": {
+            "en": "My guess about what is coming. I'll check later if I was right.",
+            "pt": "Meu palpite sobre o que vem por aí. Depois confiro se acertei."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "I want to come back for another reason. I'll explain in the note.",
+            "pt": "Quero voltar por outro motivo. Explico na nota."
+          }
+        }
+      ]
+    }
+  ],
+  "icon": "ddbug_sparkle"
+}

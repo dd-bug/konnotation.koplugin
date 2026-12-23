@@ -1,0 +1,281 @@
+{
+  "format": 1,
+  "id": "language-learner",
+  "name": {
+    "en": "Language learner",
+    "pt": "Language learner"
+  },
+  "author": "dd-bug",
+  "icon": "lightbulb",
+  "description": {
+    "en": "For reading in a language you are learning: words, expressions, grammar and culture.",
+    "pt": "Pra ler no idioma que você está aprendendo: palavras, expressões, gramática e cultura."
+  },
+  "types": [
+    {
+      "slot": 1,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "word",
+        "pt": "palavra"
+      },
+      "explanation": {
+        "en": "New words, sorted by how well you know them. Change the color as you learn: red today, green next month.",
+        "pt": "Palavras novas, separadas pelo quanto você já sabe. Troque a cor conforme aprende: vermelho hoje, verde no mês que vem."
+      },
+      "mask": "highlighter",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "new",
+            "pt": "nova"
+          },
+          "support": {
+            "en": "never seen it before",
+            "pt": "nunca tinha visto"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "seen it",
+            "pt": "já vi"
+          },
+          "support": {
+            "en": "I know it, but forgot",
+            "pt": "conheço, mas esqueci"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "trap",
+            "pt": "pegadinha"
+          },
+          "support": {
+            "en": "looks like another word",
+            "pt": "parece outra palavra"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "almost",
+            "pt": "quase"
+          },
+          "support": {
+            "en": "I guessed it from context",
+            "pt": "adivinhei pelo contexto"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "learned",
+            "pt": "aprendi"
+          },
+          "support": {
+            "en": "I can use it now",
+            "pt": "já sei usar"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "expression",
+        "pt": "expressão"
+      },
+      "explanation": {
+        "en": "Groups of words that only make sense together.",
+        "pt": "Grupos de palavras que só fazem sentido juntas."
+      },
+      "mask": "dashed",
+      "margin": {
+        "kind": "icon",
+        "icon": "quotes"
+      },
+      "labels": [
+        {
+          "color": "orange",
+          "label": {
+            "en": "idiom",
+            "pt": "idiomática"
+          },
+          "support": {
+            "en": "don't translate it word by word",
+            "pt": "não traduza palavra por palavra"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "slang",
+            "pt": "gíria"
+          },
+          "support": {
+            "en": "for friends, not for the boss",
+            "pt": "pra amigos, não pro chefe"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "formal",
+            "pt": "formal"
+          },
+          "support": {
+            "en": "letters and meetings",
+            "pt": "cartas e reuniões"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "useful",
+            "pt": "útil"
+          },
+          "support": {
+            "en": "I want to say this one day",
+            "pt": "quero usar isso um dia"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "grammar",
+        "pt": "gramática"
+      },
+      "explanation": {
+        "en": "Structures worth a second look. Write the rule in the note.",
+        "pt": "Estruturas que merecem uma segunda olhada. Escreva a regra na nota."
+      },
+      "mask": "dotted",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "tense",
+            "pt": "tempo"
+          },
+          "support": {
+            "en": "which verb tense is this?",
+            "pt": "que tempo verbal é esse?"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "order",
+            "pt": "ordem"
+          },
+          "support": {
+            "en": "words in a different order",
+            "pt": "palavras em outra ordem"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "small word",
+            "pt": "palavrinha"
+          },
+          "support": {
+            "en": "in, on, at, for...",
+            "pt": "in, on, at, for..."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "ask",
+            "pt": "perguntar"
+          },
+          "support": {
+            "en": "ask my teacher",
+            "pt": "perguntar na aula"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 4,
+      "enabled": true,
+      "name": {
+        "en": "culture",
+        "pt": "cultura"
+      },
+      "explanation": {
+        "en": "What the dictionary doesn't tell you: food, holidays, manners, places.",
+        "pt": "O que o dicionário não conta: comidas, festas, costumes, lugares."
+      },
+      "mask": "sidebar",
+      "margin": {
+        "kind": "icon",
+        "icon": "place"
+      },
+      "labels": [
+        {
+          "color": "orange",
+          "label": {
+            "en": "food",
+            "pt": "comida"
+          },
+          "support": {
+            "en": "I want to taste it",
+            "pt": "quero provar"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "holiday",
+            "pt": "festa"
+          },
+          "support": {
+            "en": "how they celebrate",
+            "pt": "como comemoram"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "place",
+            "pt": "lugar"
+          },
+          "support": {
+            "en": "look it up on the map",
+            "pt": "procurar no mapa"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "manners",
+            "pt": "costume"
+          },
+          "support": {
+            "en": "that is how it's done there",
+            "pt": "lá se faz assim"
+          }
+        }
+      ]
+    }
+  ]
+}

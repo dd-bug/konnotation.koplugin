@@ -1,0 +1,500 @@
+{
+  "format": 1,
+  "id": "notice-and-note-inspired",
+  "name": {
+    "en": "Notice and Note inspired",
+    "pt": "Notice and Note inspired"
+  },
+  "author": "dd-bug",
+  "description": {
+    "en": "For fiction, inspired by the method of Kylene Beers and Robert Probst: notice the signs, get to know the characters and find out what the book is saying.",
+    "pt": "Para ficção, inspirado no método de Kylene Beers e Robert Probst: notar os sinais, conhecer os personagens e descobrir o que o livro está dizendo."
+  },
+  "types": [
+    {
+      "slot": 1,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "signpost",
+        "pt": "sinal"
+      },
+      "explanation": {
+        "en": "The six signs from the Notice and Note method. They show up in almost every novel and ask for a short pause. Each one brings a question: hold the label to read it, think for a moment and go back to the story.",
+        "pt": "Os seis sinais do método Notice and Note. Aparecem em quase todo romance e pedem uma pausa curta. Cada um traz uma pergunta: segure o rótulo para ler, pense um instante e volte para a história."
+      },
+      "mask": "highlighter",
+      "margin": {
+        "kind": "icon",
+        "icon": "flag"
+      },
+      "labels": [
+        {
+          "color": "orange",
+          "label": {
+            "en": "aha moment",
+            "pt": "estalo"
+          },
+          "support": {
+            "en": "A character understands something important. What changes from here on?",
+            "pt": "Um personagem entende algo importante. O que muda daqui para a frente?"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "contrast",
+            "pt": "contraste"
+          },
+          "support": {
+            "en": "Someone acts in a way that doesn't match who they are. Why would they do that?",
+            "pt": "Alguém age de um jeito que não combina com quem é. Por que faria isso?"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "wise words",
+            "pt": "conselho"
+          },
+          "support": {
+            "en": "Someone wiser shares a lesson. What is it, and how does it help the character?",
+            "pt": "Alguém mais sábio ensina uma lição. Qual é, e como ela ajuda o personagem?"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "memory",
+            "pt": "lembrança"
+          },
+          "support": {
+            "en": "A memory interrupts the story. Why does it matter right now?",
+            "pt": "Uma lembrança interrompe a história. Por que ela importa justo agora?"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "again!",
+            "pt": "de novo!"
+          },
+          "support": {
+            "en": "A word, an image or a situation comes back. Why does the author insist on it?",
+            "pt": "Uma palavra, uma imagem ou uma situação volta. Por que o autor insiste nela?"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "question",
+            "pt": "pergunta"
+          },
+          "support": {
+            "en": "A character asks something hard. What does it tell me about what's troubling them?",
+            "pt": "Um personagem se pergunta algo difícil. O que isso diz sobre o que o preocupa?"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "Something else made me stop. I'll explain in the note.",
+            "pt": "Outra coisa me fez parar. Explico na nota."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "character",
+        "pt": "personagem"
+      },
+      "explanation": {
+        "en": "Who these people really are. A character shows it in what they want, what they hide and how they treat others. Together, these marks draw a portrait, and show how much someone changed along the way.",
+        "pt": "Quem são essas pessoas de verdade. Um personagem se mostra no que quer, no que esconde e em como trata os outros. Juntas, essas marcas formam um retrato, e mostram o quanto alguém mudou no caminho."
+      },
+      "mask": "underline",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "desire",
+            "pt": "desejo"
+          },
+          "support": {
+            "en": "What drives this character, even when they don't admit it.",
+            "pt": "O que move este personagem, mesmo quando ele não admite."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "true self",
+            "pt": "se revela"
+          },
+          "support": {
+            "en": "For a moment, I see who this person really is.",
+            "pt": "Por um instante, vejo quem essa pessoa é de verdade."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "secret",
+            "pt": "segredo"
+          },
+          "support": {
+            "en": "What they say and what they feel don't match. They're hiding something.",
+            "pt": "O que diz e o que sente não combinam. Está escondendo alguma coisa."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "values",
+            "pt": "valores"
+          },
+          "support": {
+            "en": "A belief this character holds on to, even when it costs them.",
+            "pt": "Uma crença que este personagem mantém, mesmo quando custa caro."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "growth",
+            "pt": "mudança"
+          },
+          "support": {
+            "en": "A step in their transformation. At the beginning, they would have acted differently.",
+            "pt": "Um passo na transformação. No começo da história, teria agido diferente."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "bond",
+            "pt": "laço"
+          },
+          "support": {
+            "en": "Affection, jealousy, loyalty, contempt: this relationship says a lot about them.",
+            "pt": "Afeto, ciúme, lealdade, desprezo: esta relação diz muito sobre quem é."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "wound",
+            "pt": "ferida"
+          },
+          "support": {
+            "en": "Something from the past that still hurts and explains who they became.",
+            "pt": "Algo do passado que ainda dói e explica quem o personagem se tornou."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "habit",
+            "pt": "mania"
+          },
+          "support": {
+            "en": "A gesture, a phrase or a way of speaking that is theirs alone.",
+            "pt": "Um gesto, uma frase ou um jeito de falar que é só dele."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "fear",
+            "pt": "medo"
+          },
+          "support": {
+            "en": "What this character is afraid of, and what they do to avoid it.",
+            "pt": "O que este personagem teme, e o que faz para evitar."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "It tells me something else about them. I'll explain in the note.",
+            "pt": "Mostra outra coisa sobre o personagem. Explico na nota."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "conflict",
+        "pt": "conflito"
+      },
+      "explanation": {
+        "en": "What stands in the way. It can be a person, the world or something inside the character. Follow these marks from beginning to end and you'll see how the story gets tangled, and how it untangles.",
+        "pt": "O que está no caminho. Pode ser uma pessoa, o mundo ou algo dentro do próprio personagem. Siga essas marcas do começo ao fim e você verá como a história se enrola, e como se desenrola."
+      },
+      "mask": "wavy",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "clash",
+            "pt": "embate"
+          },
+          "support": {
+            "en": "An argument, a fight, two sides that can't both win.",
+            "pt": "Uma discussão, uma briga, dois lados que não podem ganhar juntos."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "discovery",
+            "pt": "descoberta"
+          },
+          "support": {
+            "en": "Someone finds out what they weren't supposed to know.",
+            "pt": "Alguém fica sabendo do que não deveria saber."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "twist",
+            "pt": "virada"
+          },
+          "support": {
+            "en": "The problem changes direction, and nobody was ready for it.",
+            "pt": "O problema muda de direção, e ninguém estava pronto para isso."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "sacrifice",
+            "pt": "sacrifício"
+          },
+          "support": {
+            "en": "Someone gives up what they want for something bigger.",
+            "pt": "Alguém abre mão do que quer por algo maior."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "way out",
+            "pt": "saída"
+          },
+          "support": {
+            "en": "The problem starts to be solved, or someone finds a new path.",
+            "pt": "O problema começa a se resolver, ou alguém encontra um novo caminho."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "heartbreak",
+            "pt": "mágoa"
+          },
+          "support": {
+            "en": "The conflict is between people who care about each other, so it hurts more.",
+            "pt": "O conflito é entre pessoas que se gostam, e por isso dói mais."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "loss",
+            "pt": "perda"
+          },
+          "support": {
+            "en": "The conflict took its price: a person, a place, a dream.",
+            "pt": "O conflito cobrou seu preço: uma pessoa, um lugar, um sonho."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "tension",
+            "pt": "tensão"
+          },
+          "support": {
+            "en": "Nothing has exploded yet, but it's getting closer.",
+            "pt": "Nada explodiu ainda, mas está cada vez mais perto."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "dilemma",
+            "pt": "dilema"
+          },
+          "support": {
+            "en": "The fight is inside the character: whatever they choose, something is lost.",
+            "pt": "A briga é por dentro: qualquer que seja a escolha, algo se perde."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "Another kind of problem. I'll explain in the note.",
+            "pt": "Outro tipo de problema. Explico na nota."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 4,
+      "enabled": true,
+      "name": {
+        "en": "theme",
+        "pt": "tema"
+      },
+      "explanation": {
+        "en": "What the book is saying underneath the story. It's rarely written in plain words: it hides in symbols, ironies and questions left in the air. When you finish, read these marks together and the theme shows up.",
+        "pt": "O que o livro está dizendo por baixo da história. Raramente vem com todas as letras: está nos símbolos, nas ironias, nas perguntas que ficam no ar. No fim, leia essas marcas juntas e o tema aparece."
+      },
+      "mask": "sidebar",
+      "margin": {
+        "kind": "icon",
+        "icon": "lightbulb"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "critique",
+            "pt": "crítica"
+          },
+          "support": {
+            "en": "The book questions a custom, an injustice or a whole society.",
+            "pt": "O livro questiona um costume, uma injustiça ou uma sociedade inteira."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "insight",
+            "pt": "sacada"
+          },
+          "support": {
+            "en": "Here I understood what the book is really about.",
+            "pt": "Aqui entendi do que o livro fala de verdade."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "irony",
+            "pt": "ironia"
+          },
+          "support": {
+            "en": "What happens is the opposite of what was said or expected.",
+            "pt": "O que acontece é o contrário do que foi dito ou esperado."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "message",
+            "pt": "mensagem"
+          },
+          "support": {
+            "en": "A truth about life that goes beyond this story.",
+            "pt": "Uma verdade sobre a vida que vai além desta história."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "hope",
+            "pt": "esperança"
+          },
+          "support": {
+            "en": "The book shows that things can be different.",
+            "pt": "O livro mostra que as coisas podem ser diferentes."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "love",
+            "pt": "amor"
+          },
+          "support": {
+            "en": "How the book sees love, family or friendship.",
+            "pt": "Como o livro enxerga o amor, a família ou a amizade."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "era",
+            "pt": "época"
+          },
+          "support": {
+            "en": "It shows how people lived and thought back then.",
+            "pt": "Mostra como as pessoas viviam e pensavam naquele tempo."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "symbol",
+            "pt": "símbolo"
+          },
+          "support": {
+            "en": "An object, a place or a color that keeps coming back with a meaning of its own.",
+            "pt": "Um objeto, um lugar ou uma cor que sempre volta, com um significado próprio."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "what if?",
+            "pt": "e se?"
+          },
+          "support": {
+            "en": "The book leaves me with a question I'll keep thinking about.",
+            "pt": "O livro me deixa uma pergunta em que vou continuar pensando."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "Another idea beneath the story. I'll explain in the note.",
+            "pt": "Outra ideia por baixo da história. Explico na nota."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "format": 1,
+  "id": "book-club",
+  "name": {
+    "en": "Book club",
+    "pt": "Book club"
+  },
+  "author": "dd-bug",
+  "icon": "laugh",
+  "description": {
+    "en": "Arrive at the meeting with your best passages already sorted.",
+    "pt": "Chegue ao encontro com os melhores trechos já separados."
+  },
+  "types": [
+    {
+      "slot": 1,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "talk about",
+        "pt": "conversar"
+      },
+      "explanation": {
+        "en": "Passages to bring to the table. Filter by this category five minutes before the meeting.",
+        "pt": "Trechos pra levar pra mesa. Filtre por esta categoria cinco minutos antes do encontro."
+      },
+      "mask": "stripes2",
+      "margin": {
+        "kind": "icon",
+        "icon": "question"
+      },
+      "labels": [
+        {
+          "color": "orange",
+          "label": {
+            "en": "question",
+            "pt": "pergunta"
+          },
+          "support": {
+            "en": "I want to ask the group",
+            "pt": "quero perguntar pro grupo"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "hot take",
+            "pt": "polêmica"
+          },
+          "support": {
+            "en": "not everyone will agree",
+            "pt": "nem todo mundo vai concordar"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "so funny",
+            "pt": "hilário"
+          },
+          "support": {
+            "en": "read it in a silly voice",
+            "pt": "ler com voz engraçada"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "theory",
+            "pt": "teoria"
+          },
+          "support": {
+            "en": "where I think this is going",
+            "pt": "pra onde acho que vai"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "lost me",
+            "pt": "me perdi"
+          },
+          "support": {
+            "en": "can someone explain?",
+            "pt": "alguém me explica?"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "read aloud",
+        "pt": "ler alto"
+      },
+      "explanation": {
+        "en": "Sentences that ask for a voice. Short ones work best.",
+        "pt": "Frases que pedem voz. As curtas funcionam melhor."
+      },
+      "mask": "thick",
+      "margin": {
+        "kind": "icon",
+        "icon": "quotes"
+      },
+      "labels": [
+        {
+          "color": "orange",
+          "label": {
+            "en": "beautiful",
+            "pt": "bonita"
+          },
+          "support": {
+            "en": "listen to this",
+            "pt": "escuta isso"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "punchline",
+            "pt": "tirada"
+          },
+          "support": {
+            "en": "wait for the end of it",
+            "pt": "espera o final"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "sweet",
+            "pt": "fofa"
+          },
+          "support": {
+            "en": "everybody says aww",
+            "pt": "todo mundo faz own"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "opening",
+            "pt": "abertura"
+          },
+          "support": {
+            "en": "a good way to start",
+            "pt": "um bom jeito de começar"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "my rating",
+        "pt": "minha nota"
+      },
+      "explanation": {
+        "en": "What made the score go up or down. It makes the final rating easy to explain.",
+        "pt": "O que fez a nota subir ou descer. Fica fácil explicar a nota final."
+      },
+      "mask": "frame",
+      "margin": {
+        "kind": "icon",
+        "icon": "star"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "loved it",
+            "pt": "amei"
+          },
+          "support": {
+            "en": "one more star",
+            "pt": "mais uma estrela"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "well done",
+            "pt": "bem feito"
+          },
+          "support": {
+            "en": "clever writing",
+            "pt": "escrita esperta"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "not for me",
+            "pt": "não rolou"
+          },
+          "support": {
+            "en": "one star less",
+            "pt": "menos uma estrela"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "slow part",
+            "pt": "arrastado"
+          },
+          "support": {
+            "en": "it could be shorter",
+            "pt": "podia ser mais curto"
+          }
+        }
+      ]
+    }
+  ]
+}

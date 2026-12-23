@@ -1,0 +1,536 @@
+{
+  "format": 1,
+  "id": "whos-who",
+  "name": {
+    "en": "Who's who",
+    "pt": "Who's who"
+  },
+  "author": "dd-bug",
+  "icon": "person",
+  "description": {
+    "en": "One category per character: follow each one through the book. These are from Pride and Prejudice; swap in your own.",
+    "pt": "Uma categoria por personagem, pra acompanhar cada um no livro. Estes são de Orgulho e Preconceito: troque pelos seus."
+  },
+  "types": [
+    {
+      "slot": 1,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "Elizabeth",
+        "pt": "Elizabeth"
+      },
+      "explanation": {
+        "en": "Everything that builds Elizabeth: what she says, what she thinks and what others say about her. Rename this category for each book.",
+        "pt": "Tudo o que constrói a Elizabeth: o que ela diz, o que pensa e o que falam dela. Troque o nome desta categoria em cada livro."
+      },
+      "mask": "stripes2",
+      "margin": {
+        "kind": "tag",
+        "text": "E"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "love",
+            "pt": "amor"
+          },
+          "support": {
+            "en": "falling for someone, or trying not to",
+            "pt": "se apaixonando, ou tentando não se apaixonar"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "iconic",
+            "pt": "icônico"
+          },
+          "support": {
+            "en": "so them, nobody else would say it",
+            "pt": "a cara dele: ninguém mais diria isso"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "secret",
+            "pt": "segredo"
+          },
+          "support": {
+            "en": "what they hide or let slip",
+            "pt": "o que esconde ou deixa escapar"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "funny",
+            "pt": "engraçado"
+          },
+          "support": {
+            "en": "made me laugh",
+            "pt": "me fez rir"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "growth",
+            "pt": "evolução"
+          },
+          "support": {
+            "en": "they are changing",
+            "pt": "está mudando"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "sweet",
+            "pt": "fofo"
+          },
+          "support": {
+            "en": "soft moment",
+            "pt": "momento de ternura"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "looks",
+            "pt": "aparência"
+          },
+          "support": {
+            "en": "face, clothes, the way they move",
+            "pt": "rosto, roupa, jeito de andar"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "opinion",
+            "pt": "opinião"
+          },
+          "support": {
+            "en": "what they think of others",
+            "pt": "o que pensa dos outros"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "past",
+            "pt": "passado"
+          },
+          "support": {
+            "en": "childhood, family, old stories",
+            "pt": "infância, família, histórias antigas"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "first look",
+            "pt": "chegada"
+          },
+          "support": {
+            "en": "first time they show up",
+            "pt": "primeira vez que aparece"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "Darcy",
+        "pt": "Darcy"
+      },
+      "explanation": {
+        "en": "The same labels for Darcy. As the colors mean the same for everyone, you can compare two characters just by looking.",
+        "pt": "Os mesmos rótulos para o Darcy. Como as cores querem dizer o mesmo para todos, dá pra comparar dois personagens só de olhar."
+      },
+      "mask": "wavy",
+      "margin": {
+        "kind": "tag",
+        "text": "D"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "love",
+            "pt": "amor"
+          },
+          "support": {
+            "en": "falling for someone, or trying not to",
+            "pt": "se apaixonando, ou tentando não se apaixonar"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "iconic",
+            "pt": "icônico"
+          },
+          "support": {
+            "en": "so them, nobody else would say it",
+            "pt": "a cara dele: ninguém mais diria isso"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "secret",
+            "pt": "segredo"
+          },
+          "support": {
+            "en": "what they hide or let slip",
+            "pt": "o que esconde ou deixa escapar"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "funny",
+            "pt": "engraçado"
+          },
+          "support": {
+            "en": "made me laugh",
+            "pt": "me fez rir"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "growth",
+            "pt": "evolução"
+          },
+          "support": {
+            "en": "they are changing",
+            "pt": "está mudando"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "sweet",
+            "pt": "fofo"
+          },
+          "support": {
+            "en": "soft moment",
+            "pt": "momento de ternura"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "looks",
+            "pt": "aparência"
+          },
+          "support": {
+            "en": "face, clothes, the way they move",
+            "pt": "rosto, roupa, jeito de andar"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "opinion",
+            "pt": "opinião"
+          },
+          "support": {
+            "en": "what they think of others",
+            "pt": "o que pensa dos outros"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "past",
+            "pt": "passado"
+          },
+          "support": {
+            "en": "childhood, family, old stories",
+            "pt": "infância, família, histórias antigas"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "first look",
+            "pt": "chegada"
+          },
+          "support": {
+            "en": "first time they show up",
+            "pt": "primeira vez que aparece"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "Mrs Bennet",
+        "pt": "Mrs Bennet"
+      },
+      "explanation": {
+        "en": "The same labels for Mrs Bennet. If you still don't know who matters, start with two categories and turn the others on later.",
+        "pt": "Os mesmos rótulos para a Mrs Bennet. Se ainda não sabe quem importa, comece com duas categorias e ligue as outras depois."
+      },
+      "mask": "frame",
+      "margin": {
+        "kind": "tag",
+        "text": "Mrs"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "love",
+            "pt": "amor"
+          },
+          "support": {
+            "en": "falling for someone, or trying not to",
+            "pt": "se apaixonando, ou tentando não se apaixonar"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "iconic",
+            "pt": "icônico"
+          },
+          "support": {
+            "en": "so them, nobody else would say it",
+            "pt": "a cara dele: ninguém mais diria isso"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "secret",
+            "pt": "segredo"
+          },
+          "support": {
+            "en": "what they hide or let slip",
+            "pt": "o que esconde ou deixa escapar"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "funny",
+            "pt": "engraçado"
+          },
+          "support": {
+            "en": "made me laugh",
+            "pt": "me fez rir"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "growth",
+            "pt": "evolução"
+          },
+          "support": {
+            "en": "they are changing",
+            "pt": "está mudando"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "sweet",
+            "pt": "fofo"
+          },
+          "support": {
+            "en": "soft moment",
+            "pt": "momento de ternura"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "looks",
+            "pt": "aparência"
+          },
+          "support": {
+            "en": "face, clothes, the way they move",
+            "pt": "rosto, roupa, jeito de andar"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "opinion",
+            "pt": "opinião"
+          },
+          "support": {
+            "en": "what they think of others",
+            "pt": "o que pensa dos outros"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "past",
+            "pt": "passado"
+          },
+          "support": {
+            "en": "childhood, family, old stories",
+            "pt": "infância, família, histórias antigas"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "first look",
+            "pt": "chegada"
+          },
+          "support": {
+            "en": "first time they show up",
+            "pt": "primeira vez que aparece"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tab": 4,
+      "enabled": true,
+      "name": {
+        "en": "Mr Bennet",
+        "pt": "Mr Bennet"
+      },
+      "explanation": {
+        "en": "A supporting character you don't want to lose. In a bigger cast, use this one for \"everyone else\".",
+        "pt": "Um coadjuvante que você não quer perder. Num elenco maior, use esta para \"todo o resto\"."
+      },
+      "mask": "dotted",
+      "margin": {
+        "kind": "tag",
+        "text": "Mr"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "love",
+            "pt": "amor"
+          },
+          "support": {
+            "en": "falling for someone, or trying not to",
+            "pt": "se apaixonando, ou tentando não se apaixonar"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "iconic",
+            "pt": "icônico"
+          },
+          "support": {
+            "en": "so them, nobody else would say it",
+            "pt": "a cara dele: ninguém mais diria isso"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "secret",
+            "pt": "segredo"
+          },
+          "support": {
+            "en": "what they hide or let slip",
+            "pt": "o que esconde ou deixa escapar"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "funny",
+            "pt": "engraçado"
+          },
+          "support": {
+            "en": "made me laugh",
+            "pt": "me fez rir"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "growth",
+            "pt": "evolução"
+          },
+          "support": {
+            "en": "they are changing",
+            "pt": "está mudando"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "sweet",
+            "pt": "fofo"
+          },
+          "support": {
+            "en": "soft moment",
+            "pt": "momento de ternura"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "looks",
+            "pt": "aparência"
+          },
+          "support": {
+            "en": "face, clothes, the way they move",
+            "pt": "rosto, roupa, jeito de andar"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "opinion",
+            "pt": "opinião"
+          },
+          "support": {
+            "en": "what they think of others",
+            "pt": "o que pensa dos outros"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "past",
+            "pt": "passado"
+          },
+          "support": {
+            "en": "childhood, family, old stories",
+            "pt": "infância, família, histórias antigas"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "first look",
+            "pt": "chegada"
+          },
+          "support": {
+            "en": "first time they show up",
+            "pt": "primeira vez que aparece"
+          }
+        }
+      ]
+    }
+  ]
+}

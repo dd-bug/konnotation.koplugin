@@ -1,0 +1,533 @@
+{
+  "format": 1,
+  "id": "preset-teste",
+  "name": {
+    "en": "Test preset",
+    "pt": "Preset de teste"
+  },
+  "author": "dd-bug",
+  "description": {
+    "en": "Only for the tests.",
+    "pt": "Só para os testes."
+  },
+  "types": [
+    {
+      "slot": 1,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "quote",
+        "pt": "citação"
+      },
+      "explanation": {
+        "en": "About this category.",
+        "pt": "Sobre esta categoria."
+      },
+      "mask": "stripes2",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "sensual",
+            "pt": "sensual"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "iconic",
+            "pt": "icônica"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "plot twist",
+            "pt": "plot twist"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "funny",
+            "pt": "divertida"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "sharp",
+            "pt": "ácida"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "sweet",
+            "pt": "fofa"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "wistful",
+            "pt": "melancolia"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "beautiful",
+            "pt": "bonita"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "intriguing",
+            "pt": "intrigante"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "reflection",
+            "pt": "reflexão"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "reaction",
+        "pt": "reação"
+      },
+      "explanation": {
+        "en": "About this category.",
+        "pt": "Sobre esta categoria."
+      },
+      "mask": "wavy",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "spicy",
+            "pt": "picante"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "OMG",
+            "pt": "OMG"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "whoa!",
+            "pt": "eita!"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "haha",
+            "pt": "haha"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "aww",
+            "pt": "awn"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "liked it",
+            "pt": "curti"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "cried",
+            "pt": "chorei"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "sus...",
+            "pt": "sus..."
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "huh?!",
+            "pt": "hein?!"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "drifted",
+            "pt": "divaguei"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "milestone",
+        "pt": "marco"
+      },
+      "explanation": {
+        "en": "About this category.",
+        "pt": "Sobre esta categoria."
+      },
+      "mask": "double",
+      "margin": {
+        "kind": "icon",
+        "icon": "star"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "first time",
+            "pt": "estreia"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "sacrifice",
+            "pt": "sacrifício"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "twist",
+            "pt": "virada"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "title",
+            "pt": "título"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "betrayal",
+            "pt": "traição"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "confession",
+            "pt": "confissão"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "death",
+            "pt": "morte"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "reunion",
+            "pt": "reencontro"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "identity",
+            "pt": "identidade"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tab": 4,
+      "enabled": true,
+      "name": {
+        "en": "trigger",
+        "pt": "gatilho"
+      },
+      "explanation": {
+        "en": "About this category.",
+        "pt": "Sobre esta categoria."
+      },
+      "mask": "diagonal",
+      "margin": {
+        "kind": "icon",
+        "icon": "warning"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "abuse",
+            "pt": "abuso"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "violence",
+            "pt": "violência"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "toxic",
+            "pt": "tóxica"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "self-harm",
+            "pt": "autolesão"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "addiction",
+            "pt": "vício"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "fertility",
+            "pt": "gravidez"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "grief",
+            "pt": "luto"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "health",
+            "pt": "saúde"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "prejudice",
+            "pt": "opressão"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "About this label.",
+            "pt": "Sobre este rótulo."
+          }
+        }
+      ]
+    }
+  ]
+}

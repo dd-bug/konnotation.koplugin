@@ -1,0 +1,437 @@
+{
+  "format": 1,
+  "id": "genre-shelf",
+  "name": {
+    "en": "Genre shelf",
+    "pt": "Genre shelf"
+  },
+  "author": "dd-bug",
+  "icon": "gem",
+  "description": {
+    "en": "One category per genre, each with the moments that genre is made of. One preset for the whole shelf.",
+    "pt": "Uma categoria por gênero, cada uma com os momentos típicos dele. Um preset só pra estante inteira."
+  },
+  "types": [
+    {
+      "slot": 1,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "romance",
+        "pt": "romance"
+      },
+      "explanation": {
+        "en": "The beats of a love story, from the first look to the happy ending.",
+        "pt": "Os momentos de uma história de amor, do primeiro olhar ao final feliz."
+      },
+      "mask": "highlighter",
+      "margin": {
+        "kind": "icon",
+        "icon": "heart"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "first kiss",
+            "pt": "beijo"
+          },
+          "support": {
+            "en": "finally!",
+            "pt": "finalmente!"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "tension",
+            "pt": "tensão"
+          },
+          "support": {
+            "en": "will they, won't they",
+            "pt": "vai ou não vai"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "confession",
+            "pt": "declaração"
+          },
+          "support": {
+            "en": "feelings said out loud",
+            "pt": "sentimentos ditos em voz alta"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "banter",
+            "pt": "zoeira"
+          },
+          "support": {
+            "en": "teasing each other",
+            "pt": "um provocando o outro"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "jealousy",
+            "pt": "ciúme"
+          },
+          "support": {
+            "en": "pretending not to care",
+            "pt": "fingindo que não liga"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "swoon",
+            "pt": "suspiro"
+          },
+          "support": {
+            "en": "hand on heart",
+            "pt": "mão no peito"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "breakup",
+            "pt": "separação"
+          },
+          "support": {
+            "en": "it had to hurt a little",
+            "pt": "tinha que apertar o coração"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "slow burn",
+            "pt": "sem pressa"
+          },
+          "support": {
+            "en": "one tiny step closer",
+            "pt": "um passinho mais perto"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "mystery",
+        "pt": "mistério"
+      },
+      "explanation": {
+        "en": "Play detective: mark clues as you read, then check who was right.",
+        "pt": "Brinque de detetive: marque as pistas durante a leitura e confira depois quem acertou."
+      },
+      "mask": "dashed",
+      "margin": {
+        "kind": "icon",
+        "icon": "search"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "suspect",
+            "pt": "suspeito"
+          },
+          "support": {
+            "en": "I have my eye on you",
+            "pt": "estou de olho em você"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "clue",
+            "pt": "pista"
+          },
+          "support": {
+            "en": "this will matter later",
+            "pt": "isso vai importar depois"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "twist",
+            "pt": "virada"
+          },
+          "support": {
+            "en": "I did not see that coming",
+            "pt": "por essa eu não esperava"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "theory",
+            "pt": "teoria"
+          },
+          "support": {
+            "en": "my guess so far",
+            "pt": "meu palpite até aqui"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "alibi",
+            "pt": "álibi"
+          },
+          "support": {
+            "en": "where they say they were",
+            "pt": "onde diz que estava"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "false clue",
+            "pt": "falsa"
+          },
+          "support": {
+            "en": "it fooled me",
+            "pt": "me enganou direitinho"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "reveal",
+            "pt": "revelação"
+          },
+          "support": {
+            "en": "so that is what happened",
+            "pt": "então foi isso"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "loose end",
+            "pt": "em aberto"
+          },
+          "support": {
+            "en": "still not explained",
+            "pt": "ainda sem explicação"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "fantasy",
+        "pt": "fantasia"
+      },
+      "explanation": {
+        "en": "The rules and the places of an invented world, so you never have to flip back to remember.",
+        "pt": "As regras e os lugares de um mundo inventado, pra não precisar voltar páginas pra lembrar."
+      },
+      "mask": "outline",
+      "margin": {
+        "kind": "icon",
+        "icon": "sparkle"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "creature",
+            "pt": "criatura"
+          },
+          "support": {
+            "en": "dragons and friends",
+            "pt": "dragões e companhia"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "prophecy",
+            "pt": "profecia"
+          },
+          "support": {
+            "en": "it is written",
+            "pt": "está escrito"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "magic",
+            "pt": "magia"
+          },
+          "support": {
+            "en": "how it works and what it costs",
+            "pt": "como funciona e quanto custa"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "artifact",
+            "pt": "artefato"
+          },
+          "support": {
+            "en": "a ring, a sword, a map",
+            "pt": "um anel, uma espada, um mapa"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "place",
+            "pt": "lugar"
+          },
+          "support": {
+            "en": "I would live here",
+            "pt": "eu moraria aqui"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "history",
+            "pt": "história"
+          },
+          "support": {
+            "en": "old wars and old kings",
+            "pt": "antigas guerras e antigos reis"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "people",
+            "pt": "povo"
+          },
+          "support": {
+            "en": "customs, clothes, food",
+            "pt": "costumes, roupas, comidas"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "quest",
+            "pt": "missão"
+          },
+          "support": {
+            "en": "what they set out to do",
+            "pt": "o que saíram pra fazer"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tab": 4,
+      "enabled": true,
+      "name": {
+        "en": "sci-fi",
+        "pt": "sci-fi"
+      },
+      "explanation": {
+        "en": "Ideas and inventions: what is possible in this future, and what it says about us.",
+        "pt": "Ideias e invenções: o que é possível nesse futuro e o que isso diz sobre nós."
+      },
+      "mask": "double",
+      "margin": {
+        "kind": "icon",
+        "icon": "bolt"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "dilemma",
+            "pt": "dilema"
+          },
+          "support": {
+            "en": "should we, even if we can?",
+            "pt": "podemos, mas devemos?"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "big idea",
+            "pt": "ideia"
+          },
+          "support": {
+            "en": "what if...",
+            "pt": "e se..."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "alien",
+            "pt": "alienígena"
+          },
+          "support": {
+            "en": "not from around here",
+            "pt": "não é daqui"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "invention",
+            "pt": "invenção"
+          },
+          "support": {
+            "en": "I want one",
+            "pt": "quero um"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "planet",
+            "pt": "planeta"
+          },
+          "support": {
+            "en": "new world, new rules",
+            "pt": "mundo novo, regras novas"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "science",
+            "pt": "ciência"
+          },
+          "support": {
+            "en": "could this be real?",
+            "pt": "será que dá mesmo?"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "society",
+            "pt": "sociedade"
+          },
+          "support": {
+            "en": "how people live there",
+            "pt": "como se vive lá"
+          }
+        }
+      ]
+    }
+  ]
+}

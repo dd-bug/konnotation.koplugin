@@ -1,0 +1,354 @@
+{
+  "format": 1,
+  "id": "vanilla-plus",
+  "name": {
+    "en": "Vanilla+",
+    "pt": "Vanilla+"
+  },
+  "description": {
+    "en": "KOReader's own highlights, a little better: each category is a style and each label is a color. Simple, with everything else the plugin does.",
+    "pt": "Os destaques do KOReader, um pouco melhores: cada categoria é um estilo e cada rótulo é uma cor. Simples, com tudo o que o plugin faz a mais."
+  },
+  "types": [
+    {
+      "slot": 1,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "Highlight",
+        "pt": "Marca-texto"
+      },
+      "mask": "highlighter",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "red",
+            "pt": "vermelho"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "orange",
+            "pt": "laranja"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "purple",
+            "pt": "roxo"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "yellow",
+            "pt": "amarelo"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "green",
+            "pt": "verde"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "pink",
+            "pt": "rosa"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "blue",
+            "pt": "azul"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "turquoise",
+            "pt": "turquesa"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "brown",
+            "pt": "marrom"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "gray",
+            "pt": "cinza"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "Underline",
+        "pt": "Sublinhado"
+      },
+      "mask": "underline",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "red",
+            "pt": "vermelho"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "orange",
+            "pt": "laranja"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "purple",
+            "pt": "roxo"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "yellow",
+            "pt": "amarelo"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "green",
+            "pt": "verde"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "pink",
+            "pt": "rosa"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "blue",
+            "pt": "azul"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "turquoise",
+            "pt": "turquesa"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "brown",
+            "pt": "marrom"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "gray",
+            "pt": "cinza"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "Strikeout",
+        "pt": "Riscado"
+      },
+      "mask": "strike",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "red",
+            "pt": "vermelho"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "orange",
+            "pt": "laranja"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "purple",
+            "pt": "roxo"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "yellow",
+            "pt": "amarelo"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "green",
+            "pt": "verde"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "pink",
+            "pt": "rosa"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "blue",
+            "pt": "azul"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "turquoise",
+            "pt": "turquesa"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "brown",
+            "pt": "marrom"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "gray",
+            "pt": "cinza"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 4,
+      "enabled": true,
+      "name": {
+        "en": "Invert",
+        "pt": "Invertido"
+      },
+      "mask": "invert",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "red",
+            "pt": "vermelho"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "orange",
+            "pt": "laranja"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "purple",
+            "pt": "roxo"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "yellow",
+            "pt": "amarelo"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "green",
+            "pt": "verde"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "pink",
+            "pt": "rosa"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "blue",
+            "pt": "azul"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "turquoise",
+            "pt": "turquesa"
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "brown",
+            "pt": "marrom"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "gray",
+            "pt": "cinza"
+          }
+        }
+      ]
+    }
+  ]
+}

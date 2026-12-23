@@ -1,0 +1,283 @@
+{
+  "format": 1,
+  "id": "writers-eye",
+  "name": {
+    "en": "Writer's eye",
+    "pt": "Writer's eye"
+  },
+  "author": "dd-bug",
+  "icon": "key",
+  "description": {
+    "en": "For people who write: collect how the author did it, not only what happened.",
+    "pt": "Pra quem escreve: guarde como o autor fez, e não só o que aconteceu."
+  },
+  "types": [
+    {
+      "slot": 1,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "sentence",
+        "pt": "frase"
+      },
+      "explanation": {
+        "en": "Sentences to study. Try rewriting one of them your way.",
+        "pt": "Frases pra estudar. Experimente reescrever uma delas do seu jeito."
+      },
+      "mask": "stripes2",
+      "margin": {
+        "kind": "icon",
+        "icon": "quotes"
+      },
+      "labels": [
+        {
+          "color": "orange",
+          "label": {
+            "en": "rhythm",
+            "pt": "ritmo"
+          },
+          "support": {
+            "en": "read it aloud",
+            "pt": "ler em voz alta"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "metaphor",
+            "pt": "metáfora"
+          },
+          "support": {
+            "en": "a new way of seeing it",
+            "pt": "um jeito novo de ver"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "humor",
+            "pt": "humor"
+          },
+          "support": {
+            "en": "the timing!",
+            "pt": "que tempo de comédia!"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "right word",
+            "pt": "a palavra"
+          },
+          "support": {
+            "en": "no other word would do",
+            "pt": "nenhuma outra serviria"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "image",
+            "pt": "imagem"
+          },
+          "support": {
+            "en": "I could see it",
+            "pt": "deu pra ver"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "dialogue",
+        "pt": "diálogo"
+      },
+      "explanation": {
+        "en": "Conversations that work, and why.",
+        "pt": "Conversas que funcionam, e por quê."
+      },
+      "mask": "wavy",
+      "margin": {
+        "kind": "icon",
+        "icon": "laugh"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "clash",
+            "pt": "embate"
+          },
+          "support": {
+            "en": "two people, two wishes",
+            "pt": "duas pessoas, duas vontades"
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "subtext",
+            "pt": "subtexto"
+          },
+          "support": {
+            "en": "what they don't say",
+            "pt": "o que não é dito"
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "voice",
+            "pt": "voz"
+          },
+          "support": {
+            "en": "I know who is speaking",
+            "pt": "sei quem está falando"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "reply",
+            "pt": "resposta"
+          },
+          "support": {
+            "en": "the perfect answer",
+            "pt": "a resposta perfeita"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "structure",
+        "pt": "estrutura"
+      },
+      "explanation": {
+        "en": "Where the story turns. Together, these highlights are a map of the book.",
+        "pt": "Onde a história vira. Juntos, estes destaques são um mapa do livro."
+      },
+      "mask": "frame",
+      "margin": {
+        "kind": "icon",
+        "icon": "puzzle"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "hook",
+            "pt": "gancho"
+          },
+          "support": {
+            "en": "I had to turn the page",
+            "pt": "tive que virar a página"
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "setup",
+            "pt": "preparação"
+          },
+          "support": {
+            "en": "it pays off later",
+            "pt": "vai render depois"
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "payoff",
+            "pt": "recompensa"
+          },
+          "support": {
+            "en": "remember chapter 2?",
+            "pt": "lembra do capítulo 2?"
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "pause",
+            "pt": "pausa"
+          },
+          "support": {
+            "en": "a moment to breathe",
+            "pt": "um respiro"
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "scene cut",
+            "pt": "corte"
+          },
+          "support": {
+            "en": "it ended at the right time",
+            "pt": "acabou na hora certa"
+          }
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tab": 4,
+      "enabled": true,
+      "name": {
+        "en": "try this",
+        "pt": "testar"
+      },
+      "explanation": {
+        "en": "Tricks to borrow for your own text.",
+        "pt": "Truques pra usar no seu texto."
+      },
+      "mask": "dotted",
+      "margin": {
+        "kind": "icon",
+        "icon": "lightbulb"
+      },
+      "labels": [
+        {
+          "color": "yellow",
+          "label": {
+            "en": "exercise",
+            "pt": "exercício"
+          },
+          "support": {
+            "en": "write one page like this",
+            "pt": "escrever uma página assim"
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "for my WIP",
+            "pt": "meu livro"
+          },
+          "support": {
+            "en": "it helps my current draft",
+            "pt": "ajuda no que estou escrevendo"
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "look up",
+            "pt": "pesquisar"
+          },
+          "support": {
+            "en": "find out how it is done",
+            "pt": "descobrir como se faz"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,488 @@
+{
+  "format": 1,
+  "id": "how-to-mark-a-book-inspired",
+  "name": {
+    "en": "How to Mark a Book inspired",
+    "pt": "How to Mark a Book inspired"
+  },
+  "author": "dd-bug",
+  "description": {
+    "en": "For nonfiction and study, inspired by Mortimer Adler: follow the author's reasoning, learn the key words, answer back and keep what is essential.",
+    "pt": "Para não ficção e estudo, inspirado em Mortimer Adler: seguir o raciocínio do autor, aprender as palavras-chave, responder a ele e guardar o essencial."
+  },
+  "types": [
+    {
+      "slot": 1,
+      "tab": 1,
+      "enabled": true,
+      "name": {
+        "en": "idea",
+        "pt": "ideia"
+      },
+      "explanation": {
+        "en": "What the author is saying, step by step. Adler underlined the main points; here, the color shows the role of each one. Reread only these marks and you can follow the whole reasoning again.",
+        "pt": "O que o autor está dizendo, passo a passo. Adler sublinhava os pontos principais; aqui, a cor mostra o papel de cada um. Releia só essas marcas e você refaz o raciocínio inteiro."
+      },
+      "mask": "underline",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "objection",
+            "pt": "objeção"
+          },
+          "support": {
+            "en": "An argument against the idea, brought up by the author.",
+            "pt": "Um argumento contra a ideia, trazido pelo próprio autor."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "reason",
+            "pt": "razão"
+          },
+          "support": {
+            "en": "One of the reasons that hold up the main point.",
+            "pt": "Um dos motivos que sustentam o ponto principal."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "conclusion",
+            "pt": "conclusão"
+          },
+          "support": {
+            "en": "What the author concludes after showing the reasons.",
+            "pt": "O que o autor conclui depois de mostrar os motivos."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "main point",
+            "pt": "principal"
+          },
+          "support": {
+            "en": "If I had to summarize this section, I'd use this passage.",
+            "pt": "Se eu tivesse que resumir esta seção, usaria este trecho."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "evidence",
+            "pt": "prova"
+          },
+          "support": {
+            "en": "Data, research or a fact that supports the idea.",
+            "pt": "Um dado, uma pesquisa ou um fato que apoia a ideia."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "background",
+            "pt": "contexto"
+          },
+          "support": {
+            "en": "History or context that helps me understand the rest.",
+            "pt": "História ou contexto que ajuda a entender o resto."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "example",
+            "pt": "exemplo"
+          },
+          "support": {
+            "en": "A case or a comparison that makes the idea clear.",
+            "pt": "Um caso ou uma comparação que deixa a ideia clara."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "problem",
+            "pt": "problema"
+          },
+          "support": {
+            "en": "The question behind the chapter, or behind the whole book.",
+            "pt": "A pergunta por trás do capítulo, ou do livro inteiro."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outra"
+          },
+          "support": {
+            "en": "It has another role in the reasoning. I'll explain in the note.",
+            "pt": "Tem outro papel no raciocínio. Explico na nota."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "tab": 2,
+      "enabled": true,
+      "name": {
+        "en": "term",
+        "pt": "termo"
+      },
+      "explanation": {
+        "en": "The words that open the book. Adler circled them, and here they get an outline. Understanding what the author means by each one is half the way to understanding the rest.",
+        "pt": "As palavras que abrem o livro. Adler as circulava, e aqui elas ganham um contorno. Entender o que o autor quer dizer com cada uma é meio caminho para entender o resto."
+      },
+      "mask": "outline",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "orange",
+          "label": {
+            "en": "new word",
+            "pt": "novo"
+          },
+          "support": {
+            "en": "A word I want to add to my vocabulary.",
+            "pt": "Uma palavra que quero levar para o meu vocabulário."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "author's",
+            "pt": "do autor"
+          },
+          "support": {
+            "en": "A common word that the author uses with a meaning of their own.",
+            "pt": "Uma palavra comum que o autor usa com um sentido só dele."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "key term",
+            "pt": "chave"
+          },
+          "support": {
+            "en": "Without this word, I can't follow the author's reasoning.",
+            "pt": "Sem esta palavra, não dá para seguir o raciocínio do autor."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "synonym",
+            "pt": "sinônimo"
+          },
+          "support": {
+            "en": "A different word for something the author has already named.",
+            "pt": "Uma palavra diferente para algo que o autor já nomeou."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "name",
+            "pt": "nome"
+          },
+          "support": {
+            "en": "A person, a place or a work I want to remember.",
+            "pt": "Uma pessoa, um lugar ou uma obra que quero lembrar."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "definition",
+            "pt": "definição"
+          },
+          "support": {
+            "en": "The passage where the meaning of the word is given.",
+            "pt": "O trecho em que o significado da palavra aparece."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "concept",
+            "pt": "conceito"
+          },
+          "support": {
+            "en": "A theory, a method or an idea that is known by this name.",
+            "pt": "Uma teoria, um método ou uma ideia conhecida por este nome."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "unclear",
+            "pt": "obscuro"
+          },
+          "support": {
+            "en": "I'm not sure what it means here. I'll look it up later.",
+            "pt": "Não tenho certeza do que significa aqui. Pesquiso depois."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "It matters for another reason. I'll explain in the note.",
+            "pt": "Importa por outro motivo. Explico na nota."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "tab": 3,
+      "enabled": true,
+      "name": {
+        "en": "dialogue",
+        "pt": "diálogo"
+      },
+      "explanation": {
+        "en": "Your answer to the author. For Adler, reading is a conversation, and the margin is where you speak. Agree, doubt, ask, connect: the color says what you answered, and the note tells the rest.",
+        "pt": "A sua resposta ao autor. Para Adler, ler é uma conversa, e a margem é o lugar onde você fala. Concorde, duvide, pergunte, conecte: a cor diz o que você respondeu, e a nota conta o resto."
+      },
+      "mask": "sidebar",
+      "margin": {
+        "kind": "none"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "disagree",
+            "pt": "discordo"
+          },
+          "support": {
+            "en": "I don't think so, and I can say why in the note.",
+            "pt": "Não penso assim, e posso dizer o porquê na nota."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "really?",
+            "pt": "será?"
+          },
+          "support": {
+            "en": "It may be true, but I need better reasons.",
+            "pt": "Pode ser verdade, mas preciso de motivos melhores."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "changed me",
+            "pt": "me mudou"
+          },
+          "support": {
+            "en": "The author made me change my mind, or see it from another side.",
+            "pt": "O autor me fez mudar de ideia, ou ver por outro lado."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "well said",
+            "pt": "bem dito"
+          },
+          "support": {
+            "en": "The author found the exact words for it.",
+            "pt": "O autor achou as palavras exatas para isso."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "agree",
+            "pt": "concordo"
+          },
+          "support": {
+            "en": "It matches what I know or what I have lived.",
+            "pt": "Combina com o que sei ou com o que já vivi."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "try it",
+            "pt": "testar"
+          },
+          "support": {
+            "en": "Something to use in my work, my studies or my daily life.",
+            "pt": "Algo para usar no trabalho, nos estudos ou no dia a dia."
+          }
+        },
+        {
+          "color": "blue",
+          "label": {
+            "en": "check",
+            "pt": "conferir"
+          },
+          "support": {
+            "en": "A number, a date or a claim I want to confirm somewhere else.",
+            "pt": "Um número, uma data ou uma afirmação que quero confirmar em outro lugar."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "connects",
+            "pt": "conecta"
+          },
+          "support": {
+            "en": "It connects with another book, a class, a movie or a conversation.",
+            "pt": "Conversa com outro livro, uma aula, um filme ou uma conversa."
+          }
+        },
+        {
+          "color": "brown",
+          "label": {
+            "en": "why?",
+            "pt": "por quê?"
+          },
+          "support": {
+            "en": "A question I would ask if the author were here.",
+            "pt": "Uma pergunta que eu faria se o autor estivesse aqui."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "I have something else to say. I'll explain in the note.",
+            "pt": "Tenho outra coisa a dizer. Explico na nota."
+          }
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "tab": 4,
+      "enabled": true,
+      "name": {
+        "en": "essential",
+        "pt": "essencial"
+      },
+      "explanation": {
+        "en": "The best of the book. Adler saved the star for the few passages that matter most: about a dozen in the whole book. Before marking, ask yourself: would I want to find only this one year from now?",
+        "pt": "O melhor do livro. Adler guardava a estrela para os poucos trechos que mais importam: cerca de uma dúzia no livro inteiro. Antes de marcar, pergunte: eu gostaria de reencontrar só isto daqui a um ano?"
+      },
+      "mask": "highlighter",
+      "margin": {
+        "kind": "icon",
+        "icon": "star"
+      },
+      "labels": [
+        {
+          "color": "red",
+          "label": {
+            "en": "warning",
+            "pt": "alerta"
+          },
+          "support": {
+            "en": "An important warning: what can go wrong, and why.",
+            "pt": "Um aviso importante: o que pode dar errado, e por quê."
+          }
+        },
+        {
+          "color": "orange",
+          "label": {
+            "en": "summary",
+            "pt": "resumo"
+          },
+          "support": {
+            "en": "The author sums up a chapter, or the whole book, in a few lines.",
+            "pt": "O autor resume um capítulo, ou o livro inteiro, em poucas linhas."
+          }
+        },
+        {
+          "color": "lilac",
+          "label": {
+            "en": "thesis",
+            "pt": "tese"
+          },
+          "support": {
+            "en": "The idea the whole book was written to prove.",
+            "pt": "A ideia que o livro inteiro foi escrito para provar."
+          }
+        },
+        {
+          "color": "yellow",
+          "label": {
+            "en": "the heart",
+            "pt": "coração"
+          },
+          "support": {
+            "en": "If I could keep only one passage, it would be this one.",
+            "pt": "Se eu só pudesse guardar um trecho, seria este."
+          }
+        },
+        {
+          "color": "green",
+          "label": {
+            "en": "answer",
+            "pt": "resposta"
+          },
+          "support": {
+            "en": "The author answers the question that opened the book or the chapter.",
+            "pt": "O autor responde à pergunta que abriu o livro ou o capítulo."
+          }
+        },
+        {
+          "color": "pink",
+          "label": {
+            "en": "for me",
+            "pt": "para mim"
+          },
+          "support": {
+            "en": "What this changes in my life, my work or my studies.",
+            "pt": "O que isto muda na minha vida, no meu trabalho ou nos meus estudos."
+          }
+        },
+        {
+          "color": "turquoise",
+          "label": {
+            "en": "structure",
+            "pt": "estrutura"
+          },
+          "support": {
+            "en": "It shows how the parts of the book fit together.",
+            "pt": "Mostra como as partes do livro se encaixam."
+          }
+        },
+        {
+          "color": "gray",
+          "label": {
+            "en": "other",
+            "pt": "outro"
+          },
+          "support": {
+            "en": "It's essential for another reason. I'll explain in the note.",
+            "pt": "É essencial por outro motivo. Explico na nota."
+          }
+        }
+      ]
+    }
+  ]
+}
