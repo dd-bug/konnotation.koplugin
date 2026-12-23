@@ -15,7 +15,7 @@ sem mudar o que fica guardado no livro (o estilo do KOReader continua o mesmo).
   crosshatch   trama
 
 Os dois últimos grupos (de thin a crosshatch) são adaptados dos estilos do FloatDict
-(MIT, veja CREDITOS.md), nos tamanhos deste plugin.
+(MIT, veja CREDITS.md), nos tamanhos deste plugin.
 
 E o símbolo na margem (ícone ou etiqueta de até 3 letras), na altura da 1ª linha.
 

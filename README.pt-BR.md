@@ -310,7 +310,7 @@ Os presets são a leitura de dd-bug sobre esses métodos. Não são oficiais nem
 
 Encontrei estas 36 ilustrações no Pinterest e não sei quem as fez. Só as preparei para funcionarem como figurinhas. Os direitos são de quem criou, e a licença do plugin não vale para elas. **Foi você quem fez, ou sabe quem foi?** Abra uma issue neste repositório: quero muito dar o crédito, e retiro as figurinhas se você preferir.
 
-A lista completa, com as licenças, está em [CREDITOS.md](CREDITOS.md).
+A lista completa, com as licenças, está em [CREDITS.pt-BR.md](CREDITS.pt-BR.md).
 
 ## Licença
 

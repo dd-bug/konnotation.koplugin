@@ -309,7 +309,7 @@ The presets are dd-bug's take on these methods. They are not official or endorse
 
 I found these 36 drawings on Pinterest and don't know who made them. I only prepared them to work as stickers. All rights belong to the artist, and the plugin's license does not cover them. **Did you draw them, or do you know who did?** Please open an issue in this repository: I'd love to credit you, and I'll remove them if you prefer.
 
-The complete list, with licenses, is in [CREDITOS.md](CREDITOS.md).
+The complete list, with licenses, is in [CREDITS.md](CREDITS.md).
 
 ## License
 

@@ -1,5 +1,7 @@
 # Créditos
 
+[English](CREDITS.md) · Português
+
 Pessoas, projetos e instituições cujo trabalho o KOnnotation Suite usa, adapta ou em que se inspira.
 Esta lista é atualizada a cada vez que algo de fora entra no plugin.
 
@@ -44,7 +46,7 @@ Esta lista é atualizada a cada vez que algo de fora entra no plugin.
 | [FloatDict](https://github.com/imanubdesigner/FloatDict.koplugin) (imanubdesigner e colaboradores; a partir do Floating Dictionary, de DisastrousPatience83) | Dez disfarces adaptados dos estilos dele: sublinhado fino e grosso, contorno grosso, listras leves e densas, pontinhos, ondas, diagonal, quadriculado e trama. MIT (`konnotation/LICENSE-floatdict.txt`). O botão de destacar dele abre o painel |
 | [KOPencil](https://github.com/yanllsama/kopencil.koplugin) (yanllsama) | Ideia de a figurinha acompanhar o tamanho da letra. MIT |
 | [Book Nook Charms](https://github.com/KitanaCode/booknookcharms.koplugin) (KitanaCode) | Testado junto; o plugin redesenha a orelhinha do marcador quando ele apaga |
-| SimpleUI, Aleph, Icon Pack Manager | Os botões do painel usam o pacote de ícones da interface que a pessoa tem (nada copiado). *Links a confirmar.* |
+| [Icon Pack Manager](https://github.com/THE-XSX/iconpackmanager.koplugin) (THE-XSX) | Os botões do painel usam o pacote de ícones que a pessoa tem. Nada copiado. AGPL-3.0 |
 
 ## Métodos que inspiraram os presets
 
