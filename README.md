@@ -245,6 +245,7 @@ KOReader already saves a style and a color with each highlight. KOnnotation Suit
 
 1. Go to the [latest release](../../releases/latest) and download `konnotation.koplugin.zip`.
 2. Unzip it and copy the whole `konnotation.koplugin` folder to `koreader/plugins/`.
+   **Watch out for a folder inside a folder:** some unzip programs create an extra one. If you open `konnotation.koplugin` and find another `konnotation.koplugin` inside, copy only the inner one, or KOReader won't find the plugin.
 3. Restart KOReader and open a book. The quick setup appears once.
 
 | To… | Do this |

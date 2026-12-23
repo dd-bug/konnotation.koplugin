@@ -246,6 +246,7 @@ O KOReader já guarda um estilo e uma cor em cada destaque. O KOnnotation Suite 
 
 1. Abra a [versão mais recente](../../releases/latest) e baixe o `konnotation.koplugin.zip`.
 2. Descompacte e copie a pasta `konnotation.koplugin` inteira para `koreader/plugins/`.
+   **Cuidado com uma pasta dentro da outra:** alguns programas criam uma pasta a mais ao descompactar. Se você abrir a `konnotation.koplugin` e encontrar outra `konnotation.koplugin` dentro, copie só a de dentro, senão o KOReader não encontra o plugin.
 3. Reinicie o KOReader e abra um livro. A configuração rápida aparece uma vez.
 
 | Para… | Faça isto |
