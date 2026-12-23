@@ -313,4 +313,4 @@ The complete list, with licenses, is in [CREDITS.md](CREDITS.md).
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE). Icons, fonts and images keep their own licenses.
+AGPL-3.0. See [LICENSE](LICENSE). Icons, fonts and images keep their own licenses.

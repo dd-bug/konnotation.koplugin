@@ -314,4 +314,4 @@ A lista completa, com as licenças, está em [CREDITS.pt-BR.md](CREDITS.pt-BR.md
 
 ## Licença
 
-GPL-3.0. Veja [LICENSE](LICENSE). Ícones, fontes e imagens mantêm as licenças deles.
+AGPL-3.0. Veja [LICENSE](LICENSE). Ícones, fontes e imagens mantêm as licenças deles.
