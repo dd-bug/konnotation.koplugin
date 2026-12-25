@@ -34,6 +34,7 @@ Esta página é o passeio. Para o passo a passo de cada coisa, há uma [wiki](ht
 | **Mudar as cores** | Nove temas de cores, com nomes de livros |
 | **Ler sem depender da cor** | Um símbolo para cada cor, se algumas parecem iguais para você ou se a sua tela não tem cor |
 | **Escolher um preset** | Quatro incluídos, cinco exemplos para copiar, ou o seu. Um por livro, se quiser |
+| **Ter mais figurinhas** | Uma [biblioteca com 14 pacotes grátis](https://dd-bug.github.io/#/biblioteca), prontos para baixar |
 | **Criar no navegador** | Um [criador de presets e um de figurinhas](https://dd-bug.github.io/), sem instalar nada |
 | **Reencontrar** | Busca e filtro por categoria ou rótulo |
 | **Exportar** | Os destaques saem do KOReader com a categoria e o rótulo |
@@ -118,7 +119,9 @@ O Auto é um aviso, não um botão de ligar: toque nele para ver o que significa
 
 Só abrir um livro não muda nada. Para trocar a resposta: menu do plugin › *Figurinhas* › *Figurinha maior que a margem*, neste livro ou em todos.
 
-**Seus pacotes:** uma pasta com imagens já é um pacote. Ponha a pasta, ou um `.zip`, em `koreader/konnotation/figurinhas/` e abra a janela de figurinhas. O [criador de figurinhas](https://dd-bug.github.io/) prepara as imagens e o `.zip` para você. Veja o [guia](docs/guia-para-criar-figurinhas.md).
+**Mais figurinhas:** a [biblioteca de figurinhas](https://dd-bug.github.io/#/biblioteca) tem 14 pacotes grátis. Escolha um, baixe o `.zip` e copie para `koreader/konnotation/figurinhas/`.
+
+**Seus pacotes:** uma pasta com imagens já é um pacote. Ponha a pasta, ou um `.zip`, em `koreader/konnotation/figurinhas/` e abra a janela de figurinhas. O [criador de figurinhas](https://dd-bug.github.io/#/figurinhas) prepara as imagens e o `.zip` para você. Veja o [guia](docs/guia-para-criar-figurinhas.md).
 
 ### Reencontrar
 
@@ -233,7 +236,9 @@ O preset muda o jeito de ver a mesma página. Este é o primeiro capítulo de *O
 
 ## Crie presets e figurinhas no navegador
 
-Digitar no Kindle pede paciência. Em **[dd-bug.github.io](https://dd-bug.github.io/)** você faz isso no computador ou no celular, e leva o arquivo pronto para o aparelho. Não precisa instalar nada, e a página funciona em português e em inglês.
+Digitar no Kindle pede paciência. Em **[dd-bug.github.io](https://dd-bug.github.io/)** você faz isso no computador ou no celular, e leva o arquivo pronto para o aparelho. Não precisa instalar nada, e o site fala os mesmos cinco idiomas do plugin.
+
+Lá também ficam uma [biblioteca](#biblioteca-de-figurinhas) de figurinhas prontas e a [wiki](https://dd-bug.github.io/wiki/), tudo no mesmo lugar.
 
 ### Criador de presets
 
@@ -251,7 +256,17 @@ Solte as imagens e a página faz a parte chata: recorta a sobra, ajusta o tamanh
 
 **Quando terminar:** copie o `.zip` para `koreader/konnotation/figurinhas/` e abra a janela de figurinhas. O próprio KOReader descompacta, sem reiniciar.
 
-Tudo acontece no seu navegador: nenhum texto e nenhuma imagem é enviada para lugar nenhum. Ao compartilhar, assine com um apelido e use só imagens suas ou que você possa usar. Os pacotes de figurinhas feitos ali saem com a licença CC BY 4.0: qualquer pessoa pode usar e mudar, dando o crédito.
+### Biblioteca de figurinhas
+
+<img src="docs/readme/library.webp" width="900" alt="A biblioteca de figurinhas: seis pacotes, cada um com as figurinhas, o tema, a autoria, a licença e o botão de baixar">
+
+Não quer criar as suas? São 14 pacotes grátis, de carinhas e balões de fala a dragões, gatos e xícaras de chá. Filtre por tema, abra um pacote para ver todas as figurinhas e baixe os que você gostar. Eles se instalam como qualquer outro pacote, e cada um mostra quem fez a arte e a licença.
+
+**Você desenha?** Eu adoraria ter suas figurinhas lá, com todo o crédito. [Abra uma issue](https://github.com/dd-bug/konnotation.koplugin/issues) e me conte sobre elas.
+
+### Seus arquivos ficam com você
+
+Nos criadores, tudo acontece no seu navegador: nenhum texto e nenhuma imagem é enviada para lugar nenhum. Ao compartilhar, assine com um apelido e use só imagens suas ou que você possa usar. Os pacotes de figurinhas feitos ali saem com a licença CC BY 4.0: qualquer pessoa pode usar e mudar, dando o crédito.
 
 ## Como funciona
 

@@ -34,6 +34,7 @@ This page is the tour. For step-by-step instructions, there is a [wiki](https://
 | **Change the colors** | Nine color themes, named after books |
 | **Read without relying on color** | A symbol for each color, if some look alike to you or your screen has no color |
 | **Choose a preset** | Four included, five examples to copy, or your own. One per book, if you like |
+| **Get more stickers** | A [library with 14 free packs](https://dd-bug.github.io/#/biblioteca), ready to download |
 | **Create in the browser** | A [preset maker and a sticker maker](https://dd-bug.github.io/), with nothing to install |
 | **Find it again** | Search and filter by category or label |
 | **Export** | Highlights leave KOReader with their category and label |
@@ -118,7 +119,9 @@ Auto is a sign, not a switch: tap it to see what it means. It never changes the 
 
 Just opening a book never changes anything. To change your answer: plugin menu › *Stickers* › *Sticker wider than the margin*, for this book or for all of them.
 
-**Your own packs:** a folder with images is a pack. Put the folder, or a `.zip`, in `koreader/konnotation/figurinhas/` and open the sticker window. The [sticker maker](https://dd-bug.github.io/) prepares the images and the `.zip` for you. PNG with a transparent background and a white border works best, also in night mode.
+**More stickers:** the [sticker library](https://dd-bug.github.io/#/biblioteca) has 14 free packs. Pick one, download the `.zip` and copy it to `koreader/konnotation/figurinhas/`.
+
+**Your own packs:** a folder with images is a pack. Put the folder, or a `.zip`, in `koreader/konnotation/figurinhas/` and open the sticker window. The [sticker maker](https://dd-bug.github.io/#/figurinhas) prepares the images and the `.zip` for you. PNG with a transparent background and a white border works best, also in night mode.
 
 ### Find it again
 
@@ -233,7 +236,9 @@ The preset changes how you see the same page. This is the first chapter of *Prid
 
 ## Make presets and stickers in your browser
 
-Typing on a Kindle takes patience. On **[dd-bug.github.io](https://dd-bug.github.io/)** you do it on your computer or phone, and take the finished file to the device. There is nothing to install, and the page works in English and Portuguese.
+Typing on a Kindle takes patience. On **[dd-bug.github.io](https://dd-bug.github.io/)** you do it on your computer or phone, and take the finished file to the device. There is nothing to install, and the site speaks the same five languages as the plugin.
+
+There is also a [library](#sticker-library) of ready-made stickers and the [wiki](https://dd-bug.github.io/wiki/), all in the same place.
 
 ### Preset maker
 
@@ -251,7 +256,17 @@ Drop your images and the page does the boring part: it crops the empty space, ad
 
 **When it's done:** copy the `.zip` to `koreader/konnotation/figurinhas/` and open the sticker window. KOReader unpacks it by itself, without a restart.
 
-Everything happens in your browser: nothing you write and no image is sent anywhere. When you share, sign with a nickname, and use only images that are yours or that you may use. Sticker packs made there carry the CC BY 4.0 license: anyone may use and change them, giving credit.
+### Sticker library
+
+<img src="docs/readme/library.webp" width="900" alt="The sticker library: six packs, each with its stickers, theme, author, license and download button">
+
+Don't feel like making your own? There are 14 free packs, from emoji faces and speech balloons to dragons, cats and cups of tea. Filter by theme, open a pack to see every sticker, and download the ones you like. They install like any other pack, and each one shows who made the art and its license.
+
+**Do you draw?** I'd love to have your stickers there, with full credit to you. Please [open an issue](https://github.com/dd-bug/konnotation.koplugin/issues) and tell me about them.
+
+### Your files stay with you
+
+In the makers, everything happens in your browser: nothing you write and no image is sent anywhere. When you share, sign with a nickname, and use only images that are yours or that you may use. Sticker packs made there carry the CC BY 4.0 license: anyone may use and change them, giving credit.
 
 ## How it works
 
