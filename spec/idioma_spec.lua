@@ -25,23 +25,31 @@ describe("trocar o idioma", function()
         assert.are.same({ en = "iconic", pt = "icônica" }, o.label)
     end)
 
-    it("conserta o preset editado em versões antigas", function()
-        local base = make({ en = "quote", pt = "citação" }, { en = "iconic", pt = "icônica" })
-        local p = make({ en = "quote", pt = "citação" }, { en = "iconic", pt = "lorem" })
-        Preset.keepOwnWords(p, base)
-        assert.are.equal("lorem", Preset.text(p.types[1].labels[1].label, "en"))
-        assert.are.equal("quote", Preset.text(p.types[1].name, "en")) -- não foi mexido
+    it("corrigir uma tradução do original não muda os outros idiomas do preset que a pessoa editou", function()
+        for _i, fixed in ipairs({ "es", "en", "pt" }) do
+            local old = { en = "witty", pt = "sagaz", es = "ingeniosa" }
+            local new = { en = "witty", pt = "sagaz", es = "ingeniosa" }
+            new[fixed] = "lorem"
+            local p = make({ pt = "ipsum" }, old)
+            Preset.addLanguages(p, make({ en = "quote", pt = "citação" }, new))
+            for lang, s in pairs(old) do assert.are.equal(s, Preset.text(p.types[1].labels[1].label, lang)) end
+            assert.are.equal("ipsum", Preset.text(p.types[1].name, "es"))
+        end
     end)
 
-    it("conserta o preset feito a partir do branco, e não estraga tradução de verdade", function()
-        local p = make({ en = "Highlight", pt = "lorem" }, { en = "red", pt = "ipsum" })
-        Preset.keepOwnWords(p)
-        assert.are.equal("lorem", Preset.text(p.types[1].name, "en"))
-        assert.are.equal("ipsum", Preset.text(p.types[1].labels[1].label, "en"))
-        local base = make({ en = "quote" }, { en = "iconic" })
-        local q = make({ en = "quote", pt = "citação" }, { en = "iconic", pt = "icônica" })
-        Preset.keepOwnWords(q, base)
-        assert.are.equal("quote", Preset.text(q.types[1].name, "en"))
+    it("o que veio da página em vários idiomas fica como a pessoa escreveu", function()
+        local p = make({ en = "quote", pt = "citação" }, { en = "iconic", pt = "icônica", es = "lorem" })
+        Preset.addLanguages(p, make({ en = "quote", pt = "citação" }, { en = "iconic", pt = "icônica", es = "icónica" }))
+        assert.are.equal("lorem", Preset.text(p.types[1].labels[1].label, "es"))
+        assert.are.equal("icônica", Preset.text(p.types[1].labels[1].label, "pt"))
+    end)
+
+    it("o preset gravado só em inglês e português ganha as traduções novas, menos no que a pessoa mudou", function()
+        local base = make({ en = "quote", pt = "citação", es = "cita" }, { en = "iconic", pt = "icônica", es = "icónica" })
+        local p = make({ en = "quote", pt = "citação" }, { pt = "lorem" })
+        Preset.addLanguages(p, base)
+        assert.are.equal("cita", Preset.text(p.types[1].name, "es"))
+        assert.are.equal("lorem", Preset.text(p.types[1].labels[1].label, "es"))
     end)
 end)
 

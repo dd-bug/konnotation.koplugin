@@ -11,7 +11,7 @@ Preset adjust helper window.
 
 local Blitbuffer = require("ffi/blitbuffer")
 local ButtonDialog = require("ui/widget/buttondialog")
-local ConfirmBox = require("ui/widget/confirmbox")
+local ConfirmBox = require("konnotation/notice").Ask
 local TextBoxWidget = require("ui/widget/textboxwidget")
 local UIManager = require("ui/uimanager")
 
@@ -233,7 +233,7 @@ function Helper:pickLabel(x, is_group, c)
     local rows = {}
     for _i, l in ipairs(c.labels) do
         local slot = Palette.byId(l.color)
-        local cname = slot and Preset.text(slot.name, I18n.lang()) or l.color
+        local cname = slot and require("konnotation/themes").colorName(slot.key) or l.color
         rows[#rows + 1] = { { text = l.name .. "   · " .. cname, align = "left", callback = function()
             UIManager:close(d)
             if is_group then m:setGroup(x, c.drawer, l.color) else m:setItem(x, c.drawer, l.color) end

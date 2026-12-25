@@ -219,3 +219,20 @@ describe("ícone do KS special", function()
         assert.are.equal("ddbug_sparkle", assert(Preset.normalize(d)).icon)
     end)
 end)
+
+describe("Store:listWithLabels", function()
+    local function ids(list) local o = {} for i, p in ipairs(list) do o[i] = p.id end return table.concat(o, ",") end
+    local tree = { plugin = { ["va.json"] = preset_json("vanilla-plus", "Vanilla+"), ["b.json"] = preset_json("b", "B") } }
+
+    it("sem o Vanilla+, a não ser que esteja em uso", function()
+        local st = new_store(tree)
+        assert.are.equal("b", ids(st:listWithLabels{ "b" }))
+        assert.are.equal("b,vanilla-plus", ids(st:listWithLabels{ "b", false, "vanilla-plus" }))
+        assert.are.equal("b,vanilla-plus", ids(st:list()))
+    end)
+
+    it("o Vanilla+ que a pessoa mudou aparece", function()
+        local st = new_store{ plugin = tree.plugin, user = { ["va.json"] = preset_json("vanilla-plus", "Meu") } }
+        assert.are.equal("b,vanilla-plus", ids(st:listWithLabels{ "b" }))
+    end)
+end)

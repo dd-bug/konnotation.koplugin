@@ -115,6 +115,39 @@ describe("setup_model", function()
         assert.is_false(m:isOriginal())
     end)
 
+    it("segurar tira a cor do painel com o rótulo guardado, e põe de volta igual", function()
+        local Preset = require("konnotation/preset")
+        local n = #m:type(1).labels
+        local before = m:label(1, "red").label
+        m:toggleLabel(1, "red", "vermelho", "pt")
+        assert.is_false(m:isLabelOn(1, "red"))
+        local p = Preset.normalize(m.draft)
+        assert.are.equal(n - 1, #p.types[1].labels)
+        assert.is_nil(p.types[1].label_by_id.red)
+        -- vai para o arquivo e volta do arquivo
+        local again = Preset.normalize(json.decode(json.encode(Preset.serialize(p))))
+        assert.are.equal(1, #again.types[1].hidden)
+        assert.are.same(before, again.types[1].hidden[1].label)
+        m:toggleLabel(1, "red", "vermelho", "pt")
+        assert.is_true(m:isLabelOn(1, "red"))
+        assert.is_true(m:isOriginal())
+        -- a que nunca teve rótulo entra com o nome da cor
+        m:setLabel(1, "red", { label = "" }, "pt")
+        m:toggleLabel(1, "red", "framboesa", "pt")
+        assert.are.same(require("konnotation/palette").byKey("red").name, m:label(1, "red").label) -- na tela, acompanha o tema
+    end)
+
+    it("a cor que volta ao painel entra no lugar dela, na ordem das cores", function()
+        local before = {}
+        for i, l in ipairs(m:type(1).labels) do before[i] = l.color end
+        m:setLabel(1, before[2], { label = " " }, "pt")
+        assert.are.equal(#before - 1, #m:type(1).labels)
+        m:setLabel(1, before[2], { label = "lorem", support = "" }, "pt")
+        local after = {}
+        for i, l in ipairs(m:type(1).labels) do after[i] = l.color end
+        assert.are.same(before, after)
+    end)
+
     it("salvar como meu preset cria um arquivo com id novo", function()
         local path, id = m:saveAs("Romance de época", "pt")
         assert.truthy(id:match("^romance%-de%-epoca%-....$"))
@@ -140,7 +173,7 @@ describe("setup_model", function()
         assert.is_nil(m.preset_id)
         local types = m:types()
         assert.are.equal(4, #types)
-        assert.are.equal("Marca-texto", types[1].name.pt)
+        assert.are.equal("Realce", types[1].name.pt)
         assert.are.equal("strike", types[3].mask)
         assert.are.equal(10, #types[1].labels)
         assert.are.equal("vermelho", m:label(1, "red").label.pt)
@@ -185,6 +218,13 @@ describe("setup_model", function()
         assert.are.equal("vanilla-plus", m:finish())
         assert.is_nil(next(files))
         m:startBlank()
+        m:setMask(1, "wavy")
+        assert.are.equal("Ondulado", m:type(1).name.pt)
+        m:setMask(1, "highlighter") -- voltou: o nome também
+        assert.is_true(m:isPlainVanilla())
+        m:setName(2, "lorem", "pt")
+        m:setMask(2, "dots")
+        assert.are.equal("lorem", m:type(2).name.pt)
         m:setMask(1, "wavy")
         assert.is_false(m:isPlainVanilla())
         local id = m:finish()

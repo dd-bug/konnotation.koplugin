@@ -145,17 +145,28 @@ end)
 
 describe("presets que vêm com o plugin", function()
     for _i, id in ipairs({ "ks-special", "notice-and-note-inspired", "how-to-mark-a-book-inspired", "vanilla-plus" }) do
-        it(id .. " é válido, tem 4 tipos e textos em pt e en", function()
+        it(id .. " é válido, tem 4 tipos e textos nos cinco idiomas", function()
             local data = json.decode(read("konnotation.koplugin/presets/" .. id .. ".json"))
             local p, err = Preset.normalize(data)
             assert.truthy(p, err)
             assert.are.equal(id, p.id)
             for slot = 1, 4 do
                 local t = p.types[slot]
-                assert.truthy(t.name.pt and t.name.en)
+                local function all_langs(field, where)
+                    for _k, lang in ipairs({ "en", "pt", "es", "fr", "it" }) do
+                        assert.truthy(field[lang], id .. " " .. where .. ": falta " .. lang)
+                    end
+                end
+                all_langs(t.name, "nome")
+                for _k, v in pairs(t.name) do assert.is_nil(Preset.tooLong(v, Preset.MAX_NAME), id .. ": nome comprido: " .. v) end
+                if next(t.explanation) then all_langs(t.explanation, "sobre") end
+                for _k, v in pairs(t.explanation) do
+                    assert.is_nil(Preset.tooLong(v, Preset.MAX_ABOUT), id .. ": sobre comprido: " .. v)
+                end
                 assert.truthy(#t.labels > 0)
                 for _j, l in ipairs(t.labels) do
-                    assert.truthy(l.label.pt and l.label.en, id .. " " .. slot .. " " .. l.key)
+                    all_langs(l.label, slot .. " " .. l.key)
+                    if next(l.support) then all_langs(l.support, slot .. " " .. l.key .. " texto") end
                     for _k, v in pairs(l.support) do
                         assert.is_nil(Preset.tooLong(v, Preset.MAX_SUPPORT), id .. ": texto comprido: " .. v)
                     end
@@ -163,10 +174,8 @@ describe("presets que vêm com o plugin", function()
                         assert.is_nil(Preset.tooLong(v, Preset.MAX_LABEL), id .. ": rótulo comprido: " .. v)
                     end
                 end
-                -- O nome do estilo do KOReader ("Marca-texto") pode passar do limite.
-                for k, v in pairs(t.name) do
-                    local style = (Preset.BLANK_NAMES[slot] or {})[k] == v
-                    assert.is_nil(not style and Preset.tooLong(v, Preset.MAX_NAME) or nil, id .. ": nome de categoria comprido: " .. v)
+                for _k, v in pairs(t.name) do
+                    assert.is_nil(Preset.tooLong(v, Preset.MAX_NAME), id .. ": nome de categoria comprido: " .. v)
                 end
             end
         end)
@@ -288,5 +297,48 @@ describe("ícone do preset", function()
     it("o ícone só de preset não vale na margem", function()
         assert.are.equal("ddbug_sparkle", assert(Preset.normalize(data("ddbug_sparkle"))).icon)
         assert.is_nil(Preset.ICONS.ddbug_sparkle)
+    end)
+end)
+
+describe("nomes que espelham", function()
+    local function preset(name, mask, label)
+        return Preset.normalize{ format = 1, id = "x", name = { en = "X" }, types = {
+            { slot = 1, name = name, mask = mask, labels = { { color = "red", label = label or { en = "red", pt = "vermelho" } } } } } }.types[1]
+    end
+
+    it("todo disfarce tem nome curto em todos os idiomas, sem repetir", function()
+        for _i, lang in ipairs({ "pt", "en", "es", "fr", "it" }) do
+            local seen = {}
+            for mask in pairs(Preset.MASKS) do
+                local name = Preset.MASK_NAMES[mask][lang]
+                assert.is_nil(Preset.tooLong(name, Preset.MAX_NAME), name)
+                assert.is_nil(seen[name], name)
+                seen[name] = true
+            end
+        end
+    end)
+
+    it("a categoria com nome de disfarce acompanha o disfarce; a que tem nome próprio, não", function()
+        assert.are.equal("Véu", preset({ en = "Highlight", pt = "Realce" }, "stripes2").name.pt)
+        assert.are.equal("Realce", preset({ en = "Highlight", pt = "Marca-texto" }, "highlighter").name.pt)
+        assert.are.equal("Realce", preset({ pt = "Realce" }, "wavy").name.pt)
+        assert.are.equal("frase", preset({ en = "Highlight", pt = "frase" }, "wavy").name.pt)
+        assert.are.equal("trama", preset({ en = "plot", pt = "trama" }, "wavy").name.pt)
+        -- O par antigo (só inglês e português) também ganha os outros idiomas.
+        assert.are.equal("Ondulé", preset({ en = "Highlight", pt = "Realce" }, "wavy").name.fr)
+        assert.are.equal("Velo", preset(Preset.MASK_NAMES.highlighter, "stripes2").name.es)
+        -- Um idioma diferente do de fábrica fica como está e não trava os outros.
+        local mixed = preset({ en = "Highlight", pt = "Realce", es = "mío" }, "wavy").name
+        assert.are.equal("Wavy", mixed.en)
+        assert.are.equal("mío", mixed.es)
+    end)
+
+    it("só o rótulo com o nome de fábrica da cor espelha", function()
+        assert.are.equal("red", Preset.mirroredColor({ en = "red", pt = "vermelho" }))
+        assert.is_nil(Preset.mirroredColor({ pt = "vermelho" }))
+        assert.is_nil(Preset.mirroredColor({ en = "red", pt = "debater" }))
+        local old = { en = "red", pt = "vermelho", es = "colorado" }
+        assert.are.equal("red", Preset.mirroredColor(old, "pt"))
+        assert.is_nil(Preset.mirroredColor(old, "es"))
     end)
 end)

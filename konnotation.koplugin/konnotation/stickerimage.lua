@@ -10,6 +10,8 @@ local RenderImage = require("ui/renderimage")
 local Screen = require("device").screen
 local ffi = require("ffi")
 
+local Stickers = require("konnotation/stickers")
+
 local StickerImage = {
     MIN_SIDE = 100,
     MAX_SIDE = 4000, -- maior que isso pode faltar memória no Kindle
@@ -173,9 +175,25 @@ local function invert(bb)
     end
 end
 
+-- Transparência: quanto sai do branco e quanto fica do resto está em Stickers.fadeParts.
+local function fade_out(bb, percent)
+    local n = channels(bb)
+    local white, ink = Stickers.fadeParts(percent, Screen.night_mode)
+    for y = 0, bb:getHeight() - 1 do
+        local p = row(bb, y)
+        for _x = 1, bb:getWidth() do
+            local lo = 255
+            for c = 0, n - 2 do lo = math.min(lo, p[c]) end
+            for c = 0, n - 1 do p[c] = math.floor((p[c] - lo * white) * ink + 0.5) end
+            p = p + n
+        end
+    end
+end
+
 --- Abre a imagem dentro de uma caixa w × h (w pode faltar), mantendo a proporção, e gira.
+-- fade: transparência em % (nil ou 0 = cheia).
 -- Devolve { bb, w, h } ou nil e o motivo ("open" | "small" | "huge").
-function StickerImage.render(path, w, h, degrees)
+function StickerImage.render(path, w, h, degrees, fade)
     local bb, straight
     if path:lower():match("%.svg$") then
         local ok
@@ -204,16 +222,17 @@ function StickerImage.render(path, w, h, degrees)
     bb = normalize(bb, straight)
     if degrees and degrees % 360 ~= 0 then bb = rotate(bb, degrees) end
     clean(bb)
+    if fade and fade > 0 then fade_out(bb, fade) end
     if Screen.night_mode then invert(bb) end
     return { bb = bb, w = bb:getWidth(), h = bb:getHeight() }
 end
 
 --- O mesmo, guardando na memória.
-function StickerImage.get(item, w, h, degrees)
-    local key = table.concat({ item.path, tostring(item.mtime), tostring(item.size), tostring(w), h, degrees or 0,
+function StickerImage.get(item, w, h, degrees, fade)
+    local key = table.concat({ item.path, tostring(item.mtime), tostring(item.size), tostring(w), h, degrees or 0, fade or 0,
         tostring(Screen.night_mode and true or false) }, "|")
     if cache[key] then return cache[key] end
-    local img, why = StickerImage.render(item.path, w, h, degrees)
+    local img, why = StickerImage.render(item.path, w, h, degrees, fade)
     if not img then return nil, why end
     cache[key] = img
     cache_order[#cache_order + 1] = key
@@ -226,6 +245,18 @@ end
 
 --- Pinta com o canto em (x, y): as partes transparentes deixam ver o fundo.
 function StickerImage.paint(bb, img, x, y)
+    if bb.getInverse and bb:getInverse() == 1 then
+        -- À noite, em aparelhos onde quem inverte é o KOReader: a mistura das bordas erra a conta e fica
+        -- serrilhada. Pinta com as cores que se veem, direto no que está na tela.
+        if not img.seen then
+            img.seen = img.bb:copy()
+            invert(img.seen)
+        end
+        bb:invert()
+        bb:pmulalphablitFrom(img.seen, x, y, 0, 0, img.w, img.h)
+        bb:invert()
+        return
+    end
     bb:pmulalphablitFrom(img.bb, x, y, 0, 0, img.w, img.h)
 end
 

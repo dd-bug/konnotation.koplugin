@@ -3,11 +3,17 @@
   "id": "vanilla-plus",
   "name": {
     "en": "Vanilla+",
-    "pt": "Vanilla+"
+    "pt": "Vanilla+",
+    "es": "Vanilla+",
+    "fr": "Vanilla+",
+    "it": "Vanilla+"
   },
   "description": {
     "en": "KOReader's own highlights, a little better: each category is a style and each label is a color. Simple, with everything else the plugin does.",
-    "pt": "Os destaques do KOReader, um pouco melhores: cada categoria é um estilo e cada rótulo é uma cor. Simples, com tudo o que o plugin faz a mais."
+    "pt": "Os destaques do KOReader, um pouco melhores: cada categoria é um estilo e cada rótulo é uma cor. Simples, com tudo o que o plugin faz a mais.",
+    "es": "Los destacados de KOReader, un poco mejores: cada categoría es un estilo y cada etiqueta es un color. Sencillo, con todo lo demás que hace el plugin.",
+    "fr": "Les surlignages de KOReader, en un peu mieux : chaque catégorie est un style et chaque étiquette est une couleur. Simple, avec tout ce que le plugin fait en plus.",
+    "it": "Le evidenziazioni di KOReader, un po’ migliori: ogni categoria è uno stile e ogni etichetta è un colore. Semplice, con tutto il resto che fa il plugin."
   },
   "types": [
     {
@@ -16,7 +22,10 @@
       "enabled": true,
       "name": {
         "en": "Highlight",
-        "pt": "Marca-texto"
+        "pt": "Realce",
+        "es": "Resaltado",
+        "fr": "Surlignage",
+        "it": "Evidenzia"
       },
       "mask": "highlighter",
       "margin": {
@@ -27,70 +36,100 @@
           "color": "red",
           "label": {
             "en": "red",
-            "pt": "vermelho"
+            "pt": "vermelho",
+            "es": "rojo",
+            "fr": "rouge",
+            "it": "rosso"
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "orange",
-            "pt": "laranja"
+            "pt": "laranja",
+            "es": "naranja",
+            "fr": "orange",
+            "it": "arancione"
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "purple",
-            "pt": "roxo"
+            "pt": "roxo",
+            "es": "morado",
+            "fr": "violet",
+            "it": "viola"
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "yellow",
-            "pt": "amarelo"
+            "pt": "amarelo",
+            "es": "amarillo",
+            "fr": "jaune",
+            "it": "giallo"
           }
         },
         {
           "color": "green",
           "label": {
             "en": "green",
-            "pt": "verde"
+            "pt": "verde",
+            "es": "verde",
+            "fr": "vert",
+            "it": "verde"
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "pink",
-            "pt": "rosa"
+            "pt": "rosa",
+            "es": "rosa",
+            "fr": "rose",
+            "it": "rosa"
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "blue",
-            "pt": "azul"
+            "pt": "azul",
+            "es": "azul",
+            "fr": "bleu",
+            "it": "blu"
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "turquoise",
-            "pt": "turquesa"
+            "pt": "turquesa",
+            "es": "turquesa",
+            "fr": "turquoise",
+            "it": "turchese"
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "brown",
-            "pt": "marrom"
+            "pt": "marrom",
+            "es": "marrón",
+            "fr": "marron",
+            "it": "marrone"
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "gray",
-            "pt": "cinza"
+            "pt": "cinza",
+            "es": "gris",
+            "fr": "gris",
+            "it": "grigio"
           }
         }
       ]
@@ -101,7 +140,10 @@
       "enabled": true,
       "name": {
         "en": "Underline",
-        "pt": "Sublinhado"
+        "pt": "Sublinhado",
+        "es": "Subrayado",
+        "fr": "Souligné",
+        "it": "Sottolinea"
       },
       "mask": "underline",
       "margin": {
@@ -112,70 +154,100 @@
           "color": "red",
           "label": {
             "en": "red",
-            "pt": "vermelho"
+            "pt": "vermelho",
+            "es": "rojo",
+            "fr": "rouge",
+            "it": "rosso"
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "orange",
-            "pt": "laranja"
+            "pt": "laranja",
+            "es": "naranja",
+            "fr": "orange",
+            "it": "arancione"
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "purple",
-            "pt": "roxo"
+            "pt": "roxo",
+            "es": "morado",
+            "fr": "violet",
+            "it": "viola"
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "yellow",
-            "pt": "amarelo"
+            "pt": "amarelo",
+            "es": "amarillo",
+            "fr": "jaune",
+            "it": "giallo"
           }
         },
         {
           "color": "green",
           "label": {
             "en": "green",
-            "pt": "verde"
+            "pt": "verde",
+            "es": "verde",
+            "fr": "vert",
+            "it": "verde"
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "pink",
-            "pt": "rosa"
+            "pt": "rosa",
+            "es": "rosa",
+            "fr": "rose",
+            "it": "rosa"
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "blue",
-            "pt": "azul"
+            "pt": "azul",
+            "es": "azul",
+            "fr": "bleu",
+            "it": "blu"
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "turquoise",
-            "pt": "turquesa"
+            "pt": "turquesa",
+            "es": "turquesa",
+            "fr": "turquoise",
+            "it": "turchese"
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "brown",
-            "pt": "marrom"
+            "pt": "marrom",
+            "es": "marrón",
+            "fr": "marron",
+            "it": "marrone"
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "gray",
-            "pt": "cinza"
+            "pt": "cinza",
+            "es": "gris",
+            "fr": "gris",
+            "it": "grigio"
           }
         }
       ]
@@ -186,7 +258,10 @@
       "enabled": true,
       "name": {
         "en": "Strikeout",
-        "pt": "Riscado"
+        "pt": "Riscado",
+        "es": "Tachado",
+        "fr": "Barré",
+        "it": "Barrato"
       },
       "mask": "strike",
       "margin": {
@@ -197,70 +272,100 @@
           "color": "red",
           "label": {
             "en": "red",
-            "pt": "vermelho"
+            "pt": "vermelho",
+            "es": "rojo",
+            "fr": "rouge",
+            "it": "rosso"
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "orange",
-            "pt": "laranja"
+            "pt": "laranja",
+            "es": "naranja",
+            "fr": "orange",
+            "it": "arancione"
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "purple",
-            "pt": "roxo"
+            "pt": "roxo",
+            "es": "morado",
+            "fr": "violet",
+            "it": "viola"
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "yellow",
-            "pt": "amarelo"
+            "pt": "amarelo",
+            "es": "amarillo",
+            "fr": "jaune",
+            "it": "giallo"
           }
         },
         {
           "color": "green",
           "label": {
             "en": "green",
-            "pt": "verde"
+            "pt": "verde",
+            "es": "verde",
+            "fr": "vert",
+            "it": "verde"
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "pink",
-            "pt": "rosa"
+            "pt": "rosa",
+            "es": "rosa",
+            "fr": "rose",
+            "it": "rosa"
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "blue",
-            "pt": "azul"
+            "pt": "azul",
+            "es": "azul",
+            "fr": "bleu",
+            "it": "blu"
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "turquoise",
-            "pt": "turquesa"
+            "pt": "turquesa",
+            "es": "turquesa",
+            "fr": "turquoise",
+            "it": "turchese"
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "brown",
-            "pt": "marrom"
+            "pt": "marrom",
+            "es": "marrón",
+            "fr": "marron",
+            "it": "marrone"
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "gray",
-            "pt": "cinza"
+            "pt": "cinza",
+            "es": "gris",
+            "fr": "gris",
+            "it": "grigio"
           }
         }
       ]
@@ -271,7 +376,10 @@
       "enabled": true,
       "name": {
         "en": "Invert",
-        "pt": "Invertido"
+        "pt": "Invertido",
+        "es": "Invertido",
+        "fr": "Inversé",
+        "it": "Invertito"
       },
       "mask": "invert",
       "margin": {
@@ -282,70 +390,100 @@
           "color": "red",
           "label": {
             "en": "red",
-            "pt": "vermelho"
+            "pt": "vermelho",
+            "es": "rojo",
+            "fr": "rouge",
+            "it": "rosso"
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "orange",
-            "pt": "laranja"
+            "pt": "laranja",
+            "es": "naranja",
+            "fr": "orange",
+            "it": "arancione"
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "purple",
-            "pt": "roxo"
+            "pt": "roxo",
+            "es": "morado",
+            "fr": "violet",
+            "it": "viola"
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "yellow",
-            "pt": "amarelo"
+            "pt": "amarelo",
+            "es": "amarillo",
+            "fr": "jaune",
+            "it": "giallo"
           }
         },
         {
           "color": "green",
           "label": {
             "en": "green",
-            "pt": "verde"
+            "pt": "verde",
+            "es": "verde",
+            "fr": "vert",
+            "it": "verde"
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "pink",
-            "pt": "rosa"
+            "pt": "rosa",
+            "es": "rosa",
+            "fr": "rose",
+            "it": "rosa"
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "blue",
-            "pt": "azul"
+            "pt": "azul",
+            "es": "azul",
+            "fr": "bleu",
+            "it": "blu"
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "turquoise",
-            "pt": "turquesa"
+            "pt": "turquesa",
+            "es": "turquesa",
+            "fr": "turquoise",
+            "it": "turchese"
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "brown",
-            "pt": "marrom"
+            "pt": "marrom",
+            "es": "marrón",
+            "fr": "marron",
+            "it": "marrone"
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "gray",
-            "pt": "cinza"
+            "pt": "cinza",
+            "es": "gris",
+            "fr": "gris",
+            "it": "grigio"
           }
         }
       ]

@@ -3,12 +3,18 @@
   "id": "notice-and-note-inspired",
   "name": {
     "en": "Notice and Note inspired",
-    "pt": "Notice and Note inspired"
+    "pt": "Notice and Note inspired",
+    "es": "Notice and Note inspired",
+    "fr": "Notice and Note inspired",
+    "it": "Notice and Note inspired"
   },
   "author": "dd-bug",
   "description": {
     "en": "For fiction, inspired by the method of Kylene Beers and Robert Probst: notice the signs, get to know the characters and find out what the book is saying.",
-    "pt": "Para ficção, inspirado no método de Kylene Beers e Robert Probst: notar os sinais, conhecer os personagens e descobrir o que o livro está dizendo."
+    "pt": "Para ficção, inspirado no método de Kylene Beers e Robert Probst: notar os sinais, conhecer os personagens e descobrir o que o livro está dizendo.",
+    "es": "Para ficción, inspirado en el método de Kylene Beers y Robert Probst: fíjate en las señales, conoce a los personajes y descubre qué dice el libro.",
+    "fr": "Pour la fiction, inspiré de la méthode de Kylene Beers et Robert Probst : repérez les signaux, apprenez à connaître les personnages et découvrez ce que dit le livre.",
+    "it": "Per la narrativa, ispirato al metodo di Kylene Beers e Robert Probst: nota i segnali, conosci i personaggi e scopri che cosa dice il libro."
   },
   "types": [
     {
@@ -17,11 +23,17 @@
       "enabled": true,
       "name": {
         "en": "signpost",
-        "pt": "sinal"
+        "pt": "sinal",
+        "es": "señal",
+        "fr": "signal",
+        "it": "segnale"
       },
       "explanation": {
         "en": "The six signs from the Notice and Note method. They show up in almost every novel and ask for a short pause. Each one brings a question: hold the label to read it, think for a moment and go back to the story.",
-        "pt": "Os seis sinais do método Notice and Note. Aparecem em quase todo romance e pedem uma pausa curta. Cada um traz uma pergunta: segure o rótulo para ler, pense um instante e volte para a história."
+        "pt": "Os seis sinais do método Notice and Note. Aparecem em quase todo romance e pedem uma pausa curta. Cada um traz uma pergunta: segure o rótulo para ler, pense um instante e volte para a história.",
+        "es": "Las seis señales del método Notice and Note. Aparecen en casi todas las novelas y piden una pausa corta. Cada una trae una pregunta: mantén pulsada la etiqueta para leerla, piensa un momento y vuelve a la historia.",
+        "fr": "Les six signaux de la méthode Notice and Note. Presque tous les romans en contiennent, et ils invitent à une courte pause. Chacun pose une question : maintenez l’étiquette pour la lire, réfléchissez un instant et reprenez l’histoire.",
+        "it": "I sei segnali del metodo Notice and Note. Compaiono in quasi tutti i romanzi e chiedono una breve pausa. Ognuno porta una domanda: tieni premuta l’etichetta per leggerla, pensaci un attimo e torna alla storia."
       },
       "mask": "highlighter",
       "margin": {
@@ -33,77 +45,119 @@
           "color": "orange",
           "label": {
             "en": "aha moment",
-            "pt": "estalo"
+            "pt": "estalo",
+            "es": "revelación",
+            "fr": "déclic",
+            "it": "intuizione"
           },
           "support": {
             "en": "A character understands something important. What changes from here on?",
-            "pt": "Um personagem entende algo importante. O que muda daqui para a frente?"
+            "pt": "Um personagem entende algo importante. O que muda daqui para a frente?",
+            "es": "Un personaje comprende algo importante. ¿Qué cambia a partir de aquí?",
+            "fr": "Un personnage comprend une chose importante. Qu’est-ce qui change à partir d’ici ?",
+            "it": "Un personaggio capisce qualcosa di importante. Che cosa cambia da qui in poi?"
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "contrast",
-            "pt": "contraste"
+            "pt": "contraste",
+            "es": "contraste",
+            "fr": "contraste",
+            "it": "contrasto"
           },
           "support": {
             "en": "Someone acts in a way that doesn't match who they are. Why would they do that?",
-            "pt": "Alguém age de um jeito que não combina com quem é. Por que faria isso?"
+            "pt": "Alguém age de um jeito que não combina com quem é. Por que faria isso?",
+            "es": "Alguien actúa de un modo que no encaja con quien es. ¿Por qué lo haría?",
+            "fr": "Quelqu’un agit d’une façon qui ne lui ressemble pas. Pourquoi ferait-il cela ?",
+            "it": "Qualcuno agisce in un modo che non gli somiglia. Perché lo farebbe?"
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "wise words",
-            "pt": "conselho"
+            "pt": "conselho",
+            "es": "sabiduría",
+            "fr": "sagesse",
+            "it": "saggezza"
           },
           "support": {
             "en": "Someone wiser shares a lesson. What is it, and how does it help the character?",
-            "pt": "Alguém mais sábio ensina uma lição. Qual é, e como ela ajuda o personagem?"
+            "pt": "Alguém mais sábio ensina uma lição. Qual é, e como ela ajuda o personagem?",
+            "es": "Alguien con más experiencia da una lección. ¿Cuál es, y cómo ayuda al personaje?",
+            "fr": "Une personne plus sage partage une leçon. Laquelle, et en quoi aide-t-elle le personnage ?",
+            "it": "Una persona più saggia dà una lezione. Qual è, e come aiuta il personaggio?"
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "memory",
-            "pt": "lembrança"
+            "pt": "lembrança",
+            "es": "recuerdo",
+            "fr": "souvenir",
+            "it": "ricordo"
           },
           "support": {
             "en": "A memory interrupts the story. Why does it matter right now?",
-            "pt": "Uma lembrança interrompe a história. Por que ela importa justo agora?"
+            "pt": "Uma lembrança interrompe a história. Por que ela importa justo agora?",
+            "es": "Un recuerdo interrumpe la historia. ¿Por qué importa justo ahora?",
+            "fr": "Un souvenir interrompt l’histoire. Pourquoi compte-t-il à cet instant ?",
+            "it": "Un ricordo interrompe la storia. Perché conta proprio adesso?"
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "again!",
-            "pt": "de novo!"
+            "pt": "de novo!",
+            "es": "¡otra vez!",
+            "fr": "encore !",
+            "it": "di nuovo!"
           },
           "support": {
             "en": "A word, an image or a situation comes back. Why does the author insist on it?",
-            "pt": "Uma palavra, uma imagem ou uma situação volta. Por que o autor insiste nela?"
+            "pt": "Uma palavra, uma imagem ou uma situação volta. Por que o autor insiste nela?",
+            "es": "Una palabra, una imagen o una situación vuelve. ¿Por qué insiste quien escribe?",
+            "fr": "Un mot, une image ou une situation revient. Pourquoi l’auteur y tient-il ?",
+            "it": "Una parola, un’immagine o una situazione ritorna. Perché chi scrive insiste?"
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "question",
-            "pt": "pergunta"
+            "pt": "pergunta",
+            "es": "pregunta",
+            "fr": "question",
+            "it": "domanda"
           },
           "support": {
             "en": "A character asks something hard. What does it tell me about what's troubling them?",
-            "pt": "Um personagem se pergunta algo difícil. O que isso diz sobre o que o preocupa?"
+            "pt": "Um personagem se pergunta algo difícil. O que isso diz sobre o que o preocupa?",
+            "es": "Un personaje se pregunta algo difícil. ¿Qué me dice de lo que le preocupa?",
+            "fr": "Un personnage se pose une question difficile. Que dit-elle de ce qui le tourmente ?",
+            "it": "Un personaggio si chiede qualcosa di difficile. Che cosa mi dice di ciò che lo turba?"
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "other",
-            "pt": "outro"
+            "pt": "outro",
+            "es": "otra",
+            "fr": "autre",
+            "it": "altro"
           },
           "support": {
             "en": "Something else made me stop. I'll explain in the note.",
-            "pt": "Outra coisa me fez parar. Explico na nota."
+            "pt": "Outra coisa me fez parar. Explico na nota.",
+            "es": "Otra cosa me hizo parar. Lo explico en la nota.",
+            "fr": "Autre chose m’a fait m’arrêter. J’explique dans la note.",
+            "it": "Qualcos’altro mi ha fatto fermare. Lo spiego nella nota."
           }
         }
       ]
@@ -114,11 +168,17 @@
       "enabled": true,
       "name": {
         "en": "character",
-        "pt": "personagem"
+        "pt": "personagem",
+        "es": "personaje",
+        "fr": "personnage",
+        "it": "personaggi"
       },
       "explanation": {
         "en": "Who these people really are. A character shows it in what they want, what they hide and how they treat others. Together, these marks draw a portrait, and show how much someone changed along the way.",
-        "pt": "Quem são essas pessoas de verdade. Um personagem se mostra no que quer, no que esconde e em como trata os outros. Juntas, essas marcas formam um retrato, e mostram o quanto alguém mudou no caminho."
+        "pt": "Quem são essas pessoas de verdade. Um personagem se mostra no que quer, no que esconde e em como trata os outros. Juntas, essas marcas formam um retrato, e mostram o quanto alguém mudou no caminho.",
+        "es": "Quiénes son de verdad. Un personaje se muestra en lo que quiere, en lo que esconde y en cómo trata a los demás. Juntas, estas marcas trazan un retrato y muestran cuánto cambió alguien por el camino.",
+        "fr": "Qui sont vraiment ces gens. Un personnage se montre dans ce qu’il veut, ce qu’il cache et sa façon de traiter les autres. Ensemble, ces marques font un portrait et montrent combien quelqu’un a changé en chemin.",
+        "it": "Chi sono davvero i personaggi. Si mostrano in ciò che vogliono, in ciò che nascondono e in come trattano gli altri. Insieme, questi segni fanno un ritratto e mostrano quanto qualcuno è cambiato lungo la strada."
       },
       "mask": "underline",
       "margin": {
@@ -129,110 +189,170 @@
           "color": "red",
           "label": {
             "en": "desire",
-            "pt": "desejo"
+            "pt": "desejo",
+            "es": "deseo",
+            "fr": "désir",
+            "it": "desiderio"
           },
           "support": {
             "en": "What drives this character, even when they don't admit it.",
-            "pt": "O que move este personagem, mesmo quando ele não admite."
+            "pt": "O que move este personagem, mesmo quando ele não admite.",
+            "es": "Lo que mueve a este personaje, aunque no lo admita.",
+            "fr": "Ce qui pousse ce personnage, même quand il ne l’avoue pas.",
+            "it": "Ciò che muove questo personaggio, anche quando non lo ammette."
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "true self",
-            "pt": "se revela"
+            "pt": "se revela",
+            "es": "su verdad",
+            "fr": "vrai moi",
+            "it": "vero io"
           },
           "support": {
             "en": "For a moment, I see who this person really is.",
-            "pt": "Por um instante, vejo quem essa pessoa é de verdade."
+            "pt": "Por um instante, vejo quem essa pessoa é de verdade.",
+            "es": "Por un momento, veo quién es realmente.",
+            "fr": "L’espace d’un instant, je vois qui est vraiment cette personne.",
+            "it": "Per un attimo vedo chi è davvero questa persona."
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "secret",
-            "pt": "segredo"
+            "pt": "segredo",
+            "es": "secreto",
+            "fr": "secret",
+            "it": "segreto"
           },
           "support": {
             "en": "What they say and what they feel don't match. They're hiding something.",
-            "pt": "O que diz e o que sente não combinam. Está escondendo alguma coisa."
+            "pt": "O que diz e o que sente não combinam. Está escondendo alguma coisa.",
+            "es": "Lo que dice y lo que siente no coinciden. Esconde algo.",
+            "fr": "Ce qui est dit et ce qui est ressenti ne collent pas. Il y a quelque chose de caché.",
+            "it": "Ciò che dice e ciò che prova non coincidono. Nasconde qualcosa."
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "values",
-            "pt": "valores"
+            "pt": "valores",
+            "es": "valores",
+            "fr": "valeurs",
+            "it": "valori"
           },
           "support": {
             "en": "A belief this character holds on to, even when it costs them.",
-            "pt": "Uma crença que este personagem mantém, mesmo quando custa caro."
+            "pt": "Uma crença que este personagem mantém, mesmo quando custa caro.",
+            "es": "Una creencia que mantiene aunque le cueste caro.",
+            "fr": "Une conviction à laquelle ce personnage tient, même quand elle lui coûte.",
+            "it": "Una convinzione a cui resta fedele, anche quando gli costa."
           }
         },
         {
           "color": "green",
           "label": {
             "en": "growth",
-            "pt": "mudança"
+            "pt": "mudança",
+            "es": "evolución",
+            "fr": "évolution",
+            "it": "crescita"
           },
           "support": {
             "en": "A step in their transformation. At the beginning, they would have acted differently.",
-            "pt": "Um passo na transformação. No começo da história, teria agido diferente."
+            "pt": "Um passo na transformação. No começo da história, teria agido diferente.",
+            "es": "Un paso en su transformación. Al principio habría actuado de otra forma.",
+            "fr": "Un pas dans sa transformation. Au début, il aurait agi autrement.",
+            "it": "Un passo nella sua trasformazione. All’inizio avrebbe agito in modo diverso."
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "bond",
-            "pt": "laço"
+            "pt": "laço",
+            "es": "vínculo",
+            "fr": "lien",
+            "it": "legame"
           },
           "support": {
             "en": "Affection, jealousy, loyalty, contempt: this relationship says a lot about them.",
-            "pt": "Afeto, ciúme, lealdade, desprezo: esta relação diz muito sobre quem é."
+            "pt": "Afeto, ciúme, lealdade, desprezo: esta relação diz muito sobre quem é.",
+            "es": "Afecto, celos, lealtad, desprecio: esta relación dice mucho de ambos.",
+            "fr": "Affection, jalousie, loyauté, mépris : cette relation en dit long.",
+            "it": "Affetto, gelosia, lealtà, disprezzo: questa relazione dice molto di loro."
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "wound",
-            "pt": "ferida"
+            "pt": "ferida",
+            "es": "herida",
+            "fr": "blessure",
+            "it": "ferita"
           },
           "support": {
             "en": "Something from the past that still hurts and explains who they became.",
-            "pt": "Algo do passado que ainda dói e explica quem o personagem se tornou."
+            "pt": "Algo do passado que ainda dói e explica quem o personagem se tornou.",
+            "es": "Algo del pasado que todavía duele y explica en quién se convirtió.",
+            "fr": "Une chose du passé qui fait encore mal et explique ce qu’il est devenu.",
+            "it": "Qualcosa del passato che fa ancora male e spiega chi è diventato."
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "habit",
-            "pt": "mania"
+            "pt": "mania",
+            "es": "rasgo",
+            "fr": "habitude",
+            "it": "abitudine"
           },
           "support": {
             "en": "A gesture, a phrase or a way of speaking that is theirs alone.",
-            "pt": "Um gesto, uma frase ou um jeito de falar que é só dele."
+            "pt": "Um gesto, uma frase ou um jeito de falar que é só dele.",
+            "es": "Un gesto, una frase o una forma de hablar que es solo suya.",
+            "fr": "Un geste, une phrase ou une façon de parler qui n’appartient qu’à lui.",
+            "it": "Un gesto, una frase o un modo di parlare che è solo suo."
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "fear",
-            "pt": "medo"
+            "pt": "medo",
+            "es": "miedo",
+            "fr": "peur",
+            "it": "paura"
           },
           "support": {
             "en": "What this character is afraid of, and what they do to avoid it.",
-            "pt": "O que este personagem teme, e o que faz para evitar."
+            "pt": "O que este personagem teme, e o que faz para evitar.",
+            "es": "Lo que teme este personaje, y lo que hace para evitarlo.",
+            "fr": "Ce que ce personnage redoute, et ce qu’il fait pour l’éviter.",
+            "it": "Ciò che questo personaggio teme, e che cosa fa per evitarlo."
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "other",
-            "pt": "outro"
+            "pt": "outro",
+            "es": "otro",
+            "fr": "autre",
+            "it": "altro"
           },
           "support": {
             "en": "It tells me something else about them. I'll explain in the note.",
-            "pt": "Mostra outra coisa sobre o personagem. Explico na nota."
+            "pt": "Mostra outra coisa sobre o personagem. Explico na nota.",
+            "es": "Me dice otra cosa sobre alguien. Lo explico en la nota.",
+            "fr": "Cela m’apprend autre chose sur quelqu’un. J’explique dans la note.",
+            "it": "Mi dice qualcos’altro su qualcuno. Lo spiego nella nota."
           }
         }
       ]
@@ -243,11 +363,17 @@
       "enabled": true,
       "name": {
         "en": "conflict",
-        "pt": "conflito"
+        "pt": "conflito",
+        "es": "conflicto",
+        "fr": "conflit",
+        "it": "conflitto"
       },
       "explanation": {
         "en": "What stands in the way. It can be a person, the world or something inside the character. Follow these marks from beginning to end and you'll see how the story gets tangled, and how it untangles.",
-        "pt": "O que está no caminho. Pode ser uma pessoa, o mundo ou algo dentro do próprio personagem. Siga essas marcas do começo ao fim e você verá como a história se enrola, e como se desenrola."
+        "pt": "O que está no caminho. Pode ser uma pessoa, o mundo ou algo dentro do próprio personagem. Siga essas marcas do começo ao fim e você verá como a história se enrola, e como se desenrola.",
+        "es": "Lo que se interpone. Puede ser una persona, el mundo o algo dentro del personaje. Sigue estas marcas de principio a fin y verás cómo se enreda la historia, y cómo se desenreda.",
+        "fr": "Ce qui barre la route. Ce peut être une personne, le monde ou quelque chose dans le personnage. Suivez ces marques du début à la fin et vous verrez comment l’histoire se noue, et comment elle se dénoue.",
+        "it": "Ciò che si mette di mezzo. Può essere una persona, il mondo o qualcosa dentro il personaggio. Segui questi segni dall’inizio alla fine e vedrai come la storia si intreccia, e come si scioglie."
       },
       "mask": "wavy",
       "margin": {
@@ -258,110 +384,170 @@
           "color": "red",
           "label": {
             "en": "clash",
-            "pt": "embate"
+            "pt": "embate",
+            "es": "choque",
+            "fr": "choc",
+            "it": "scontro"
           },
           "support": {
             "en": "An argument, a fight, two sides that can't both win.",
-            "pt": "Uma discussão, uma briga, dois lados que não podem ganhar juntos."
+            "pt": "Uma discussão, uma briga, dois lados que não podem ganhar juntos.",
+            "es": "Una discusión, una pelea, dos lados que no pueden ganar a la vez.",
+            "fr": "Une dispute, une bagarre, deux camps qui ne peuvent pas gagner tous les deux.",
+            "it": "Una discussione, una lite, due parti che non possono vincere entrambe."
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "discovery",
-            "pt": "descoberta"
+            "pt": "descoberta",
+            "es": "hallazgo",
+            "fr": "découverte",
+            "it": "scoperta"
           },
           "support": {
             "en": "Someone finds out what they weren't supposed to know.",
-            "pt": "Alguém fica sabendo do que não deveria saber."
+            "pt": "Alguém fica sabendo do que não deveria saber.",
+            "es": "Alguien descubre lo que no debía saber.",
+            "fr": "Quelqu’un apprend ce qu’il ne devait pas savoir.",
+            "it": "Qualcuno scopre ciò che non doveva sapere."
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "twist",
-            "pt": "virada"
+            "pt": "virada",
+            "es": "giro",
+            "fr": "tournant",
+            "it": "svolta"
           },
           "support": {
             "en": "The problem changes direction, and nobody was ready for it.",
-            "pt": "O problema muda de direção, e ninguém estava pronto para isso."
+            "pt": "O problema muda de direção, e ninguém estava pronto para isso.",
+            "es": "El problema cambia de rumbo, y nadie se lo esperaba.",
+            "fr": "Le problème change de direction, et personne ne s’y attendait.",
+            "it": "Il problema cambia direzione, e nessuno se l’aspettava."
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "sacrifice",
-            "pt": "sacrifício"
+            "pt": "sacrifício",
+            "es": "sacrificio",
+            "fr": "sacrifice",
+            "it": "sacrificio"
           },
           "support": {
             "en": "Someone gives up what they want for something bigger.",
-            "pt": "Alguém abre mão do que quer por algo maior."
+            "pt": "Alguém abre mão do que quer por algo maior.",
+            "es": "Alguien renuncia a lo que quiere por algo más grande.",
+            "fr": "Quelqu’un renonce à ce qu’il veut pour quelque chose de plus grand.",
+            "it": "Qualcuno rinuncia a ciò che vuole per qualcosa di più grande."
           }
         },
         {
           "color": "green",
           "label": {
             "en": "way out",
-            "pt": "saída"
+            "pt": "saída",
+            "es": "salida",
+            "fr": "issue",
+            "it": "soluzione"
           },
           "support": {
             "en": "The problem starts to be solved, or someone finds a new path.",
-            "pt": "O problema começa a se resolver, ou alguém encontra um novo caminho."
+            "pt": "O problema começa a se resolver, ou alguém encontra um novo caminho.",
+            "es": "El problema empieza a resolverse, o alguien encuentra otro camino.",
+            "fr": "Le problème commence à se régler, ou quelqu’un trouve un autre chemin.",
+            "it": "Il problema comincia a risolversi, o qualcuno trova una nuova strada."
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "heartbreak",
-            "pt": "mágoa"
+            "pt": "mágoa",
+            "es": "desamor",
+            "fr": "déchirure",
+            "it": "crepacuore"
           },
           "support": {
             "en": "The conflict is between people who care about each other, so it hurts more.",
-            "pt": "O conflito é entre pessoas que se gostam, e por isso dói mais."
+            "pt": "O conflito é entre pessoas que se gostam, e por isso dói mais.",
+            "es": "El conflicto es entre personas que se quieren, y por eso duele más.",
+            "fr": "Le conflit oppose des gens qui tiennent l’un à l’autre, alors il fait plus mal.",
+            "it": "Il conflitto è tra persone che si vogliono bene, e perciò fa più male."
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "loss",
-            "pt": "perda"
+            "pt": "perda",
+            "es": "pérdida",
+            "fr": "perte",
+            "it": "perdita"
           },
           "support": {
             "en": "The conflict took its price: a person, a place, a dream.",
-            "pt": "O conflito cobrou seu preço: uma pessoa, um lugar, um sonho."
+            "pt": "O conflito cobrou seu preço: uma pessoa, um lugar, um sonho.",
+            "es": "El conflicto se cobró su precio: una persona, un lugar, un sueño.",
+            "fr": "Le conflit a eu un prix : une personne, un lieu, un rêve.",
+            "it": "Il conflitto ha avuto un prezzo: una persona, un luogo, un sogno."
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "tension",
-            "pt": "tensão"
+            "pt": "tensão",
+            "es": "tensión",
+            "fr": "tension",
+            "it": "tensione"
           },
           "support": {
             "en": "Nothing has exploded yet, but it's getting closer.",
-            "pt": "Nada explodiu ainda, mas está cada vez mais perto."
+            "pt": "Nada explodiu ainda, mas está cada vez mais perto.",
+            "es": "Todavía no ha estallado nada, pero falta poco.",
+            "fr": "Rien n’a encore éclaté, mais cela approche.",
+            "it": "Non è ancora esploso nulla, ma manca poco."
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "dilemma",
-            "pt": "dilema"
+            "pt": "dilema",
+            "es": "dilema",
+            "fr": "dilemme",
+            "it": "dilemma"
           },
           "support": {
             "en": "The fight is inside the character: whatever they choose, something is lost.",
-            "pt": "A briga é por dentro: qualquer que seja a escolha, algo se perde."
+            "pt": "A briga é por dentro: qualquer que seja a escolha, algo se perde.",
+            "es": "La lucha está dentro del personaje: elija lo que elija, algo se pierde.",
+            "fr": "La lutte est à l’intérieur : quel que soit le choix, quelque chose sera perdu.",
+            "it": "La lotta è dentro il personaggio: qualunque cosa scelga, qualcosa si perde."
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "other",
-            "pt": "outro"
+            "pt": "outro",
+            "es": "otro",
+            "fr": "autre",
+            "it": "altro"
           },
           "support": {
             "en": "Another kind of problem. I'll explain in the note.",
-            "pt": "Outro tipo de problema. Explico na nota."
+            "pt": "Outro tipo de problema. Explico na nota.",
+            "es": "Otro tipo de problema. Lo explico en la nota.",
+            "fr": "Un autre genre de problème. J’explique dans la note.",
+            "it": "Un altro tipo di problema. Lo spiego nella nota."
           }
         }
       ]
@@ -372,11 +558,17 @@
       "enabled": true,
       "name": {
         "en": "theme",
-        "pt": "tema"
+        "pt": "tema",
+        "es": "tema",
+        "fr": "thème",
+        "it": "tema"
       },
       "explanation": {
         "en": "What the book is saying underneath the story. It's rarely written in plain words: it hides in symbols, ironies and questions left in the air. When you finish, read these marks together and the theme shows up.",
-        "pt": "O que o livro está dizendo por baixo da história. Raramente vem com todas as letras: está nos símbolos, nas ironias, nas perguntas que ficam no ar. No fim, leia essas marcas juntas e o tema aparece."
+        "pt": "O que o livro está dizendo por baixo da história. Raramente vem com todas as letras: está nos símbolos, nas ironias, nas perguntas que ficam no ar. No fim, leia essas marcas juntas e o tema aparece.",
+        "es": "Lo que el libro dice por debajo de la historia. Pocas veces está escrito con todas las letras: se esconde en símbolos, ironías y preguntas en el aire. Al terminar, lee estas marcas juntas y el tema aparece.",
+        "fr": "Ce que le livre dit sous l’histoire. C’est rarement écrit noir sur blanc : cela se cache dans des symboles, des ironies et des questions en suspens. À la fin, lisez ces marques ensemble et le thème apparaît.",
+        "it": "Ciò che il libro dice sotto la storia. Raramente è scritto a chiare lettere: si nasconde in simboli, ironie e domande lasciate in sospeso. Alla fine, leggi insieme questi segni e il tema viene fuori."
       },
       "mask": "sidebar",
       "margin": {
@@ -388,110 +580,170 @@
           "color": "red",
           "label": {
             "en": "critique",
-            "pt": "crítica"
+            "pt": "crítica",
+            "es": "crítica",
+            "fr": "critique",
+            "it": "critica"
           },
           "support": {
             "en": "The book questions a custom, an injustice or a whole society.",
-            "pt": "O livro questiona um costume, uma injustiça ou uma sociedade inteira."
+            "pt": "O livro questiona um costume, uma injustiça ou uma sociedade inteira.",
+            "es": "El libro cuestiona una costumbre, una injusticia o toda una sociedad.",
+            "fr": "Le livre remet en cause une coutume, une injustice ou toute une société.",
+            "it": "Il libro mette in discussione un’usanza, un’ingiustizia o un’intera società."
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "insight",
-            "pt": "sacada"
+            "pt": "sacada",
+            "es": "ahora veo",
+            "fr": "compris !",
+            "it": "ho capito"
           },
           "support": {
             "en": "Here I understood what the book is really about.",
-            "pt": "Aqui entendi do que o livro fala de verdade."
+            "pt": "Aqui entendi do que o livro fala de verdade.",
+            "es": "Aquí entendí de qué trata realmente el libro.",
+            "fr": "Ici, j’ai compris de quoi parle vraiment le livre.",
+            "it": "Qui ho capito di che cosa parla davvero il libro."
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "irony",
-            "pt": "ironia"
+            "pt": "ironia",
+            "es": "ironía",
+            "fr": "ironie",
+            "it": "ironia"
           },
           "support": {
             "en": "What happens is the opposite of what was said or expected.",
-            "pt": "O que acontece é o contrário do que foi dito ou esperado."
+            "pt": "O que acontece é o contrário do que foi dito ou esperado.",
+            "es": "Lo que ocurre es lo contrario de lo que se dijo o se esperaba.",
+            "fr": "Ce qui arrive est le contraire de ce qui était dit ou attendu.",
+            "it": "Succede il contrario di ciò che era stato detto o ci si aspettava."
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "message",
-            "pt": "mensagem"
+            "pt": "mensagem",
+            "es": "mensaje",
+            "fr": "message",
+            "it": "messaggio"
           },
           "support": {
             "en": "A truth about life that goes beyond this story.",
-            "pt": "Uma verdade sobre a vida que vai além desta história."
+            "pt": "Uma verdade sobre a vida que vai além desta história.",
+            "es": "Una verdad sobre la vida que va más allá de esta historia.",
+            "fr": "Une vérité sur la vie qui dépasse cette histoire.",
+            "it": "Una verità sulla vita che va oltre questa storia."
           }
         },
         {
           "color": "green",
           "label": {
             "en": "hope",
-            "pt": "esperança"
+            "pt": "esperança",
+            "es": "esperanza",
+            "fr": "espoir",
+            "it": "speranza"
           },
           "support": {
             "en": "The book shows that things can be different.",
-            "pt": "O livro mostra que as coisas podem ser diferentes."
+            "pt": "O livro mostra que as coisas podem ser diferentes.",
+            "es": "El libro muestra que las cosas pueden ser distintas.",
+            "fr": "Le livre montre que les choses peuvent être différentes.",
+            "it": "Il libro mostra che le cose possono essere diverse."
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "love",
-            "pt": "amor"
+            "pt": "amor",
+            "es": "amor",
+            "fr": "amour",
+            "it": "amore"
           },
           "support": {
             "en": "How the book sees love, family or friendship.",
-            "pt": "Como o livro enxerga o amor, a família ou a amizade."
+            "pt": "Como o livro enxerga o amor, a família ou a amizade.",
+            "es": "Cómo ve el libro el amor, la familia o la amistad.",
+            "fr": "Comment le livre voit l’amour, la famille ou l’amitié.",
+            "it": "Come il libro vede l’amore, la famiglia o l’amicizia."
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "era",
-            "pt": "época"
+            "pt": "época",
+            "es": "época",
+            "fr": "époque",
+            "it": "epoca"
           },
           "support": {
             "en": "It shows how people lived and thought back then.",
-            "pt": "Mostra como as pessoas viviam e pensavam naquele tempo."
+            "pt": "Mostra como as pessoas viviam e pensavam naquele tempo.",
+            "es": "Muestra cómo se vivía y se pensaba en aquel tiempo.",
+            "fr": "Cela montre comment on vivait et pensait en ce temps-là.",
+            "it": "Mostra come si viveva e si pensava a quel tempo."
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "symbol",
-            "pt": "símbolo"
+            "pt": "símbolo",
+            "es": "símbolo",
+            "fr": "symbole",
+            "it": "simbolo"
           },
           "support": {
             "en": "An object, a place or a color that keeps coming back with a meaning of its own.",
-            "pt": "Um objeto, um lugar ou uma cor que sempre volta, com um significado próprio."
+            "pt": "Um objeto, um lugar ou uma cor que sempre volta, com um significado próprio.",
+            "es": "Un objeto, un lugar o un color que vuelve una y otra vez con un sentido propio.",
+            "fr": "Un objet, un lieu ou une couleur qui revient sans cesse avec un sens bien à lui.",
+            "it": "Un oggetto, un luogo o un colore che continua a tornare con un significato suo."
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "what if?",
-            "pt": "e se?"
+            "pt": "e se?",
+            "es": "¿y si…?",
+            "fr": "et si ?",
+            "it": "e se…?"
           },
           "support": {
             "en": "The book leaves me with a question I'll keep thinking about.",
-            "pt": "O livro me deixa uma pergunta em que vou continuar pensando."
+            "pt": "O livro me deixa uma pergunta em que vou continuar pensando.",
+            "es": "El libro me deja una pregunta en la que voy a seguir pensando.",
+            "fr": "Le livre me laisse une question à laquelle je vais encore penser.",
+            "it": "Il libro mi lascia una domanda a cui continuerò a pensare."
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "other",
-            "pt": "outro"
+            "pt": "outro",
+            "es": "otro",
+            "fr": "autre",
+            "it": "altro"
           },
           "support": {
             "en": "Another idea beneath the story. I'll explain in the note.",
-            "pt": "Outra ideia por baixo da história. Explico na nota."
+            "pt": "Outra ideia por baixo da história. Explico na nota.",
+            "es": "Otra idea por debajo de la historia. Lo explico en la nota.",
+            "fr": "Une autre idée sous l’histoire. J’explique dans la note.",
+            "it": "Un’altra idea sotto la storia. Lo spiego nella nota."
           }
         }
       ]

@@ -1,0 +1,34 @@
+name: Feature request
+description: An idea to make the plugin better. (Uma sugestão.)
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        I love reading ideas! I can't promise all of them, but I read every one. If someone already had yours, leave a 👍 there. Write in English or Portuguese.
+        *Pode escrever em português.*
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: Tell me about the moment in your reading when you miss it.
+      placeholder: When I mark a lot of passages in a row, I'd like the panel to open by itself.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How do you imagine it?
+      description: Only if you have something in mind. A drawing or a screenshot is welcome.
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Another plugin, another app, or no way at all.
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: Screens differ in color, size and stylus, so this helps me plan.
+      placeholder: Kobo Libra Colour, Kindle Paperwhite 5…

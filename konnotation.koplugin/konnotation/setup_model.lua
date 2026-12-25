@@ -65,22 +65,14 @@ end
 
 -- Começar em branco ------------------------------------------------------------------------
 
--- As 4 categorias com o nome e o desenho dos estilos nativos do KOReader.
-local BLANK_TYPES = {
-    { mask = "highlighter", name = Preset.BLANK_NAMES[1] },
-    { mask = "underline",   name = Preset.BLANK_NAMES[2] },
-    { mask = "strike",      name = Preset.BLANK_NAMES[3] },
-    { mask = "invert",      name = Preset.BLANK_NAMES[4] },
-}
-
 --- Preset em branco: categorias e disfarces nativos do KOReader, rótulo = nome da cor.
 -- Os textos são só exemplo (placeholder) até a pessoa escrever os dela.
 function Model.blankPreset()
     local Palette = require("konnotation/palette")
     local data = { format = Preset.FORMAT, id = "meu-preset",
-        name = { en = "My preset", pt = "Meu preset" }, types = {} }
-    for i, b in ipairs(BLANK_TYPES) do
-        local t = { slot = i, tab = i, name = copy(b.name), mask = b.mask, margin = { kind = "none" }, labels = {} }
+        name = { en = "My preset", pt = "Meu preset", es = "Mi preset", fr = "Mon preset", it = "Il mio preset" }, types = {} }
+    for i, mask in ipairs(Preset.NATIVE_MASK) do
+        local t = { slot = i, tab = i, name = copy(Preset.MASK_NAMES[mask]), mask = mask, margin = { kind = "none" }, labels = {} }
         for _j, c in ipairs(Palette.slots) do
             t.labels[#t.labels + 1] = { color = c.key, label = copy(c.name) }
         end
@@ -169,9 +161,12 @@ function Model:setExplanation(slot, value, lang)
     if t then Model.setText(t, "explanation", value, lang) end
 end
 
+--- Troca o disfarce. A categoria que ainda tem o nome do disfarce antigo passa a ter o do novo.
 function Model:setMask(slot, mask)
     local t = self:type(slot)
-    if t and Preset.MASKS[mask] then t.mask = mask end
+    if not (t and Preset.MASKS[mask]) then return end
+    t.mask = mask
+    if type(t.name) == "table" then t.name = Preset.mirrorName(t.name, mask) end
 end
 
 --- @param m table { kind = "none" } | { kind = "icon", icon = "warning" } | { kind = "tag", text = "TW" }
@@ -195,7 +190,7 @@ function Model:label(slot, key)
     for _i, l in ipairs(t.labels) do if l.color == key then return l end end
 end
 
---- Muda o rótulo de uma cor num tipo. Rótulo vazio tira a cor do tipo.
+--- Muda o rótulo de uma cor num tipo. Rótulo vazio tira a cor do painel (ela segue nos ajustes, com o nome da cor).
 -- @param f table { label, support } (textos no idioma da interface)
 function Model:setLabel(slot, key, f, lang)
     local t = self:type(slot)
@@ -208,13 +203,38 @@ function Model:setLabel(slot, key, f, lang)
         return
     end
     if not l then
+        -- Entra no lugar dela, na ordem das cores.
+        local order = {}
+        for i, c in ipairs(require("konnotation/palette").slots) do order[c.key] = i end
+        local at = #t.labels + 1
+        for i, x in ipairs(t.labels) do
+            if (order[x.color] or 0) > (order[key] or math.huge) then at = i break end
+        end
         l = { color = key }
-        t.labels[#t.labels + 1] = l
+        table.insert(t.labels, at, l)
     end
     -- Só mexe nos campos que vieram.
     for _i, k in ipairs({ "label", "support" }) do
         if f[k] ~= nil then Model.setText(l, k, f[k], lang) end
     end
+end
+
+--- A cor aparece no painel nesta categoria?
+function Model:isLabelOn(slot, key)
+    local l = self:label(slot, key)
+    return l ~= nil and l.enabled ~= false
+end
+
+--- Tira a cor do painel, guardando o rótulo e o texto, ou põe de volta. A que nunca teve rótulo entra com o nome da cor.
+function Model:toggleLabel(slot, key, color_name, lang)
+    local l = self:label(slot, key)
+    if not l then
+        self:setLabel(slot, key, { label = color_name }, lang)
+        -- Fica o nome de fábrica: na tela ele acompanha o tema em uso.
+        self:label(slot, key).label = copy(require("konnotation/palette").byKey(key).name)
+        return
+    end
+    if l.enabled == false then l.enabled = nil else l.enabled = false end
 end
 
 -- Desfazer e comparar -----------------------------------------------------------------------

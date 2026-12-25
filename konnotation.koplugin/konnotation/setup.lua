@@ -1,9 +1,10 @@
 --[[--
-Configuração rápida: 5 telas numa janela por cima do livro. Nada é aplicado até "Concluir".
+Configuração rápida: poucos passos numa janela por cima do livro. Nada é aplicado até "Concluir".
 Ela serve só pra escolher; nomes e textos se editam na visão geral do preset (tela 12).
 
-  1 Boas-vindas (e idioma) · 2 Ponto de partida · 3 Suas categorias
-  4 Como você marca · 5 Tudo pronto · 12 Visão geral do preset (fora do caminho)
+  1 Boas-vindas (e idioma) · 2 Como você gosta de marcar? · 3 Como diferenciar as cores (tela sem cor)
+  4 Seu jeito de marcar · 5 Ao selecionar um trecho · 6 Experimente
+  Fora do caminho: 12 Visão geral do preset · 13 Escolher o disfarce · 14 Todos os presets
 
 A tela é desenhada à mão (como o painel), numa lista de itens com posição e toque.
 O conteúdo rola com um deslizar quando não cabe.
@@ -13,14 +14,13 @@ Quick setup wizard.
 
 local Blitbuffer = require("ffi/blitbuffer")
 local ButtonDialog = require("ui/widget/buttondialog")
-local ConfirmBox = require("ui/widget/confirmbox")
+local ConfirmBox = require("konnotation/notice").Ask
 local Device = require("device")
-local Font = require("ui/font")
 local UIFont = require("konnotation/uifont")
 local Geom = require("ui/geometry")
 local GestureRange = require("ui/gesturerange")
 local IconWidget = require("ui/widget/iconwidget")
-local InfoMessage = require("ui/widget/infomessage")
+local InfoMessage = require("konnotation/notice").Info
 local InputContainer = require("ui/widget/container/inputcontainer")
 local TextBoxWidget = require("ui/widget/textboxwidget")
 local TextWidget = require("ui/widget/textwidget")
@@ -33,19 +33,24 @@ local Model = require("konnotation/setup_model")
 local Palette = require("konnotation/palette")
 local Preset = require("konnotation/preset")
 local Store = require("konnotation/store")
+local Symbols = require("konnotation/symbols")
+local Themes = require("konnotation/themes")
 
 local tr = I18n.tr
 
 local floor, max, min = math.floor, math.max, math.min
 local function S(v) return Screen:scaleBySize(v) end
 
-local LAST = 5
+local LAST = 6
 local OVERVIEW = 12
 local MASKS = 13
+local LIST = 14
 local BLACK, WHITE = Blitbuffer.COLOR_BLACK, Blitbuffer.COLOR_WHITE
 local function GRAY_E() return Blitbuffer.COLOR_GRAY_E or Blitbuffer.COLOR_LIGHT_GRAY end
 local function GRAY_D() return Blitbuffer.COLOR_GRAY_D or Blitbuffer.COLOR_LIGHT_GRAY end
-local function GRAY_TEXT() return Blitbuffer.COLOR_DARK_GRAY end
+-- Texto de apoio: escuro o bastante para ler em papel eletrônico. O mais claro é só do que está desligado.
+local function GRAY_TEXT() return Blitbuffer.COLOR_GRAY_6 or Blitbuffer.COLOR_DARK_GRAY end
+local function GRAY_OFF() return Blitbuffer.COLOR_DARK_GRAY end
 
 local MASK_ORDER = { "highlighter", "sidebar", "underline", "thin", "thick", "double", "wavy", "zigzag",
     "dashed", "dotted", "strike", "outline", "frame", "stripes", "stripes2", "dots", "waves",
@@ -79,7 +84,7 @@ local Setup = InputContainer:extend{
     lang = "en",
     screen = nil,
     options = nil,
-    has_bookorbit = false,
+    wide = false,        -- a configuração rápida é mais larga: o painel de treino precisa caber
     user_dir = nil,
     on_finish = nil,     -- function(preset_id, options)
     first_run = false,   -- primeira vez: o botão da esquerda da tela 1 é "Usar o padrão"
@@ -98,7 +103,7 @@ end
 function Setup:initWindow()
     local sw, sh = Screen:getWidth(), Screen:getHeight()
     -- Janela (modal) por cima do livro, com uma folga em volta: não ocupa a tela toda.
-    self.W = min(floor(sw * 0.88), S(620))
+    self.W = min(self.wide and sw - 2 * S(10) or floor(sw * 0.88), S(620))
     self.H = min(floor(sh * 0.84), S(900))
     self.ox = floor((sw - self.W) / 2)
     self.oy = floor((sh - self.H) / 2)
@@ -118,7 +123,7 @@ function Setup:initWindow()
     self.f_body = UIFont.face(15)
     self.f_small = UIFont.face(12)
     self.f_button = UIFont.face(16, true)
-    self.f_serif = Font:getFace("noto/NotoSerif-Regular.ttf", 15) or self.f_body
+    self.f_serif = UIFont.reader(self.plugin and self.plugin.ui, 15) or self.f_body -- as amostras usam a letra do livro
     self.scroll = 0
     self._widgets = {}
     self:loadColors()
@@ -179,7 +184,7 @@ function Setup:loadColors()
     end
 end
 
-function Setup:colorValue(key)
+function Setup:rawColorValue(key)
     local id = Palette.idFor(key) or key
     local v = self.color_value[id]
     if v then return v end
@@ -196,6 +201,13 @@ function Setup:colorValue(key)
     return Blitbuffer.COLOR_GRAY_9 or Blitbuffer.COLOR_DARK_GRAY
 end
 
+--- Cor pronta para pintar na janela. O KOReader pré-inverte as cores à noite, mas não o cinza.
+function Setup:colorValue(key)
+    local c = self:rawColorValue(key)
+    if Screen.night_mode and Blitbuffer.isColor8(c) then c = c:invert() end
+    return c
+end
+
 function Setup:t(v) return Preset.text(v, self.lang) or "" end
 
 -- Widgets de texto (liberados a cada redesenho).
@@ -208,6 +220,17 @@ end
 
 function Setup:textw(text, face, max_w, color)
     return self:keep(TextWidget:new{ text = text, face = face, max_width = max_w, fgcolor = color or BLACK, padding = 0 })
+end
+
+--- Um texto de uma linha que não cabe na largura diminui a letra, de size até smallest, antes de ser cortado.
+-- @param face_at  function(tamanho) -> a letra
+function Setup:fitw(text, face_at, size, smallest, max_w, color)
+    for sz = size, smallest + 1, -1 do
+        local tw = TextWidget:new{ text = text, face = face_at(sz), fgcolor = color or BLACK, padding = 0 }
+        if tw:getSize().w <= max_w then return self:keep(tw) end
+        tw:free()
+    end
+    return self:textw(text, face_at(smallest), max_w, color)
 end
 
 function Setup:boxw(text, face, width, color, bg)
@@ -260,6 +283,20 @@ function Setup:title(text)
     self.y = self.y + tw:getSize().h + S(6)
 end
 
+--- Título com o assunto em letra normal e o nome em negrito: "Destaque de: frase".
+function Setup:titleOf(subject, name)
+    local lead = self:textw(subject .. " ", UIFont.face(22), floor(self.inner * 0.7))
+    local lead_w = lead:getSize().w
+    local tw = self:textw(name, self.f_title, self.inner - lead_w)
+    local base = max(lead:getBaseline(), tw:getBaseline())
+    local h = max(lead:getSize().h, tw:getSize().h)
+    self:add{ x = self.pad, y = self.y, w = self.inner, h = h, draw = function(bb, x, y)
+        lead:paintTo(bb, x, y + base - lead:getBaseline())
+        tw:paintTo(bb, x + lead_w, y + base - tw:getBaseline())
+    end }
+    self.y = self.y + h + S(6)
+end
+
 function Setup:para(text, o)
     o = o or {}
     local x = o.x or self.pad
@@ -276,7 +313,8 @@ function Setup:iconPara(file, text)
     local isz, gap = S(22), S(12)
     local x = self.pad + isz + gap
     local w = self.inner - isz - gap
-    local head, rest = text:match("^(.-): (.+)$")
+    local head, rest = text:match("^(.-)[\194\160]*: (.+)$") -- em francês, há um espaço antes dos dois-pontos
+    local first = rest and rest:match("^[%z\1-\127\194-\244][\128-\191]*") -- a primeira letra, mesmo com acento
     if self.plugin then
         local icon = self:keep(IconWidget:new{ file = self.plugin.path .. "/icons/" .. file .. ".svg",
             width = isz, height = isz, alpha = true })
@@ -284,7 +322,7 @@ function Setup:iconPara(file, text)
             draw = function(bb, ax, ay) icon:paintTo(bb, ax, ay) end }
     end
     if head then self:para(head, { x = x, w = w, face = self.f_h2, after = 0 }) end
-    self:para(rest and (rest:sub(1, 1):upper() .. rest:sub(2)) or text, { x = x, w = w, face = self.f_small, after = 9 })
+    self:para(rest and (upper(first) .. rest:sub(#first + 1)) or text, { x = x, w = w, face = self.f_small, after = 9 })
 end
 
 --- Caixa cinza com texto (dica).
@@ -342,27 +380,6 @@ function Setup:row(label, value, tap, o)
     self.y = self.y + h
 end
 
---- Botão redondo de opção (marcado ou não), com título e explicação.
-function Setup:radio(label, sub, selected, tap, o)
-    o = o or {}
-    local r = S(11)
-    local tx = self.pad + 2 * r + S(12)
-    local tw = self:boxw(label, self.f_body, self.inner - (tx - self.pad) - (o.right_w or 0))
-    local sw = sub and self:boxw(sub, self.f_small, self.inner - (tx - self.pad), GRAY_TEXT())
-    local h = tw:getSize().h + (sw and sw:getSize().h + S(2) or 0) + S(16)
-    self:add{ x = self.pad, y = self.y, w = self.inner, h = h, tap = tap, draw = function(bb, x, y)
-        local cy = y + S(8)
-        border(bb, x, cy, 2 * r, 2 * r, strong(), BLACK, r)
-        if selected then fill(bb, x + S(5), cy + S(5), 2 * r - S(10), 2 * r - S(10), BLACK, r) end
-        local ox = x + (tx - self.pad)
-        tw:paintTo(bb, ox, y + S(8))
-        if sw then sw:paintTo(bb, ox, y + S(8) + tw:getSize().h + S(2)) end
-        if o.right then o.right(bb, x + self.inner, y + S(8)) end
-        bb:paintRect(x, y + h - 1, self.inner, 1, GRAY_D())
-    end }
-    self.y = self.y + h
-end
-
 --- Interruptor liga/desliga desenhado em (x, y).
 local function toggle(bb, x, y, on)
     local w, h = S(46), S(26)
@@ -374,16 +391,17 @@ local function toggle(bb, x, y, on)
 end
 
 --- Linha com título, explicação e interruptor à direita.
-function Setup:toggleRow(label, sub, on, tap)
-    local tw_w = self.inner - S(62)
+function Setup:toggleRow(label, sub, on, tap, in_card)
+    local inner = self.inner -- dentro de um cartão ela muda, e a pintura vem depois
+    local tw_w = inner - S(62)
     local tw = self:boxw(label, self.f_body, tw_w)
-    local sw = sub and self:boxw(sub, self.f_small, tw_w, GRAY_TEXT())
+    local sw = sub and self:boxw(sub, self.f_small, tw_w, in_card and BLACK or GRAY_TEXT())
     local h = tw:getSize().h + (sw and sw:getSize().h + S(2) or 0) + S(16)
     self:add{ x = self.pad, y = self.y, w = self.inner, h = h, tap = tap, draw = function(bb, x, y)
         tw:paintTo(bb, x, y + S(8))
         if sw then sw:paintTo(bb, x, y + S(8) + tw:getSize().h + S(2)) end
-        toggle(bb, x + self.inner - S(46), y + floor((h - S(26)) / 2), on)
-        bb:paintRect(x, y + h - 1, self.inner, 1, GRAY_D())
+        toggle(bb, x + inner - S(46), y + floor((h - S(26)) / 2), on)
+        if not in_card then bb:paintRect(x, y + h - 1, inner, 1, GRAY_D()) end
     end }
     self.y = self.y + h
 end
@@ -413,8 +431,9 @@ function Setup:segmented(opts)
         self:add(it)
         if o.selected then chosen = it end
     end
-    self:add{ x = self.pad, y = self.y, w = self.inner, h = h, draw = function(bb, x, y)
-        border(bb, x, y, self.inner, h, strong(), BLACK, S(8))
+    local inner = self.inner -- dentro de um cartão ela muda, e a pintura vem depois
+    self:add{ x = self.pad, y = self.y, w = inner, h = h, draw = function(bb, x, y)
+        border(bb, x, y, inner, h, strong(), BLACK, S(8))
     end }
     self.y = self.y + h + S(10)
     return chosen
@@ -473,30 +492,272 @@ end
 function Setup:paintSample(bb, tw, x, y, mask, color)
     local s = tw:getSize()
     local rect = { x = x, y = y, w = s.w, h = s.h }
+    -- A cor chega pré-invertida à noite, e o Draw inverte de novo: aqui ela volta a ser a de verdade.
+    if Screen.night_mode and color then color = color:invert() end
     local th = max(1, S(2))
+    local height = Draw.heightNow(mask)
+    local fh = floor(s.h * (height or 100) / 100 + 0.5)
+    local fy = y + math.ceil((s.h - fh) / 2)
     if mask == "highlighter" then
-        Draw.paint(bb, x - S(2), y, s.w + S(4), s.h, color, GRAY_D())
+        if Screen.night_mode then Draw.paint(bb, x - S(2), fy, s.w + S(4), fh, Draw.tone(color, "fill"), GRAY_D())
+        else
+            if color and not Blitbuffer.isColor8(color) then color = Draw.tone(color, "fill") end
+            Draw.paint(bb, x - S(2), fy, s.w + S(4), fh, color, GRAY_D())
+        end
     elseif mask == "invert" then
-        fill(bb, x - S(2), y, s.w + S(4), s.h, BLACK, 0)
+        fill(bb, x - S(2), fy, s.w + S(4), fh, BLACK, 0)
     end
     tw.fgcolor = mask == "invert" and WHITE or BLACK
     tw:paintTo(bb, x, y)
     if mask == "underline" then
-        Draw.paint(bb, x, y + s.h - th, s.w, th, color)
+        Draw.paint(bb, x, y + s.h - th, s.w, th, Draw.lineColor(color))
     elseif mask == "strike" then
-        Draw.paint(bb, x, y + floor(s.h * 0.55), s.w, th, color)
+        Draw.paint(bb, x, y + floor(s.h * 0.55), s.w, th, Draw.tone(color, "strike"))
     elseif mask ~= "highlighter" and mask ~= "invert" and mask ~= "none" then
-        Draw.line(bb, rect, mask, color, function() end, { margin_x = x - S(2), bar_gap = S(4) })
+        Draw.line(bb, rect, mask, color, function() end, { margin_x = x - S(2), bar_gap = S(4), height = height })
     end
 end
 
---- Cor de amostra de um tipo: a do primeiro rótulo dele.
---- Cor das amostras de disfarce: sempre roxo (escolha de dd-bug), seja qual for a primeira cor dos rótulos.
-function Setup:typeColor(_t)
-    return self:colorValue("purple")
+--- A Barra na borda do texto, como no livro, e contínua nas linhas seguidas da mesma marca. Devolve onde ela acabou.
+function Setup:paintEdgeBar(bb, x, y, h, color, prev_bottom)
+    if Screen.night_mode and color then color = color:invert() end -- como em paintSample
+    Draw.line(bb, { x = x, y = y, w = 0, h = h }, "sidebar", color, function() end,
+        { margin_x = x, bar_gap = S(4), height = Draw.heightNow("sidebar"), prev_bottom = prev_bottom })
+    return y + h
+end
+
+-- Os passos da configuração rápida ---------------------------------------------------------------
+
+-- O hábito de leitura de cada preset do plugin (a frase e a explicação, em lang/). O último é o Vanilla+.
+local HABITS = {
+    { "ks-special", "qs_heart" },
+    { "notice-and-note-inspired", "qs_clues" },
+    { "how-to-mark-a-book-inspired", "qs_study" },
+    { Store.FALLBACK_DEFAULT, "qs_simple", vanilla = true },
+}
+-- As amostras: uma cor diferente para cada categoria, na ordem das abas.
+local VARIED = {
+    ["ks-special"] = { "pink", "yellow", "blue", "orange" },
+    ["notice-and-note-inspired"] = { "orange", "green", "red", "blue" },
+    ["how-to-mark-a-book-inspired"] = { "turquoise", "lilac", "red", "green" },
+    ["vanilla-plus"] = { "pink", "turquoise", "red", "gray" },
+}
+local WHEEL = { "pink", "yellow", "blue", "orange", "green", "lilac", "red", "turquoise" }
+-- Como o disfarce pinta, para saber o cinza que aparece de verdade (o resto é linha).
+local ROLE = { highlighter = "fill", strike = "strike", frame = "frame", grid = "grid", stripes = "pattern",
+    stripes2 = "pattern", dots = "pattern", waves = "pattern", diagonal = "pattern", crosshatch = "pattern" }
+
+--- A tela não mostra cor?
+local function mono()
+    if type(Screen.isColorEnabled) ~= "function" then return false end
+    local ok, on = pcall(Screen.isColorEnabled, Screen)
+    return ok and not on
+end
+
+function Setup:grayOf(key, mask)
+    if mask == "invert" then return 0 end
+    local ok, g = pcall(function()
+        local c = Draw.tone(self:rawColorValue(key), ROLE[mask] or "line")
+        return 0.299 * tonumber(c:getR()) + 0.587 * tonumber(c:getG()) + 0.114 * tonumber(c:getB())
+    end)
+    return ok and g or 128
+end
+
+--- A cor da amostra de cada categoria: { slot = chave da cor }. Em tela com cor, uma diferente para cada;
+-- sem cor, os tons de cinza mais distantes entre si, dentre as cores que a categoria usa.
+-- @param types  as categorias, na ordem das abas
+function Setup:samplesFor(id, types)
+    local used = {}
+    for i, t in ipairs(types) do
+        used[i] = {}
+        for _j, l in ipairs(t.labels or {}) do
+            local key = l.key or l.color
+            if l.enabled ~= false and key then used[i][#used[i] + 1] = key; used[i][key] = true end
+        end
+    end
+    local out = {}
+    if not mono() then
+        local wanted, taken = VARIED[id] or {}, {}
+        for i, t in ipairs(types) do
+            local pick
+            local function try(key)
+                if not pick and key and used[i][key] and not taken[key] then pick = key end
+            end
+            try(wanted[i])
+            for k = 0, #WHEEL - 1 do try(WHEEL[(i - 1 + k) % #WHEEL + 1]) end
+            pick = pick or used[i][1] or WHEEL[(i - 1) % #WHEEL + 1]
+            taken[pick], out[t.slot] = true, pick
+        end
+        return out
+    end
+    local opts = {}
+    for i, t in ipairs(types) do
+        opts[i] = {}
+        for _j, key in ipairs(used[i]) do opts[i][#opts[i] + 1] = { key = key, g = self:grayOf(key, t.mask) } end
+        if t.mask == "invert" or #opts[i] == 0 then opts[i] = { { key = "gray", g = self:grayOf("gray", t.mask) } } end
+    end
+    local score, pick = -1, {}
+    local function try(i)
+        if i <= #types then
+            for _j, o in ipairs(opts[i]) do pick[i] = o; try(i + 1) end
+            pick[i] = nil
+            return
+        end
+        local least, sum = 999, 0
+        for a = 1, #types do
+            for b = a + 1, #types do
+                local d = math.abs(pick[a].g - pick[b].g)
+                least, sum = min(least, d), sum + d
+            end
+        end
+        if least * 1000 + sum > score then
+            score = least * 1000 + sum
+            for k, t in ipairs(types) do out[t.slot] = pick[k].key end
+        end
+    end
+    try(1)
+    return out
+end
+
+--- Cor da amostra de disfarce de uma categoria. Na escolha do disfarce, todas iguais (roxo), para comparar só o disfarce.
+function Setup:typeColor(t)
+    if not (t and self.model) or self.screen == MASKS then return self:colorValue("purple") end
+    local id = self.model.blank and Store.FALLBACK_DEFAULT or self.model.preset_id
+    if not self.sample_of or self.sample_of.id ~= id then
+        self.sample_of = { id = id, colors = self:samplesFor(id, self.model:types()) }
+    end
+    return self:colorValue(self.sample_of.colors[t.slot] or "purple")
+end
+
+--- Um ícone do plugin, liberado a cada redesenho.
+function Setup:ownIcon(name, size)
+    return self:keep(IconWidget:new{ file = self.plugin.path .. "/icons/" .. name .. ".svg", width = size, height = size, alpha = true })
+end
+
+--- Uma figurinha do primeiro pacote, ou nil.
+function Setup:stickerImage(size)
+    local ok, img = pcall(function()
+        for _i, it in ipairs(self.plugin:stickerPacks()[1].items) do
+            if it.name == "enchanted" then return require("konnotation/stickerimage").get(it, size, size) end
+        end
+    end)
+    return ok and img or nil
+end
+
+--- Um pedaço de página, com a letra do livro. No texto, "[1:trecho]" veste o estilo 1 de `styles`.
+-- @param styles  { { mask =, color = (chave ou id), icon = (na margem), sticker = true }, ... }
+function Setup:page(text, by, styles, after)
+    local face = UIFont.reader(self.plugin and self.plugin.ui, 16)
+    local mw, pad = S(40), S(12)
+    local room = self.inner - mw - S(12)
+    local measured = {}
+    local function width(str)
+        if not measured[str] then
+            local tw = TextWidget:new{ text = str, face = face, padding = 0 }
+            measured[str] = tw:getSize().w
+            tw:free()
+        end
+        return measured[str]
+    end
+    -- As palavras, cada uma com o estilo dela; pontuação colada fica na mesma palavra visual ("glue").
+    local words = {}
+    local function put(str, style)
+        for space, word in str:gmatch("(%s*)(%S+)") do
+            words[#words + 1] = { text = word, style = style, glue = space == "" and #words > 0 }
+        end
+    end
+    local at = 1
+    while at <= #text do
+        local a, b, n, inside_text = text:find("%[(%d):([^%]]+)%]", at)
+        put(text:sub(at, (a or #text + 1) - 1))
+        if not a then break end
+        local before = text:sub(a - 1, a - 1)
+        local first = #words + 1
+        put(inside_text, tonumber(n))
+        if words[first] then words[first].glue = a > 1 and not before:match("%s") end
+        at = b + 1
+    end
+    -- Quebra em linhas do tamanho da página; palavras seguidas do mesmo estilo viram um trecho só.
+    local lines, line, x, seen = {}, nil, 0, {}
+    local i = 1
+    while i <= #words do
+        local last, piece = i, words[i].text
+        while words[last + 1] and words[last + 1].glue do last = last + 1; piece = piece .. words[last].text end
+        local gap = line and width(" ") or 0
+        if not line or x + gap + width(piece) > room then
+            line, x, gap = {}, 0, 0
+            lines[#lines + 1] = line
+        end
+        for k = i, last do
+            local w = words[k]
+            local lead = k == i and gap > 0 and " " or ""
+            local seg = line[#line]
+            if seg and seg.style == w.style then seg.text = seg.text .. lead .. w.text
+            else
+                -- O espaço entre um trecho marcado e o texto comum fica do lado do texto comum.
+                if lead ~= "" and seg and w.style then
+                    if seg.style then line[#line + 1] = { text = " " } else seg.text = seg.text .. " " end
+                    lead = ""
+                end
+                line[#line + 1] = { text = lead .. w.text, style = w.style }
+            end
+            -- Um símbolo por linha: o segundo desce para a linha seguinte do trecho dele.
+            if w.style and not seen[w.style] and not line.mark then seen[w.style], line.mark = true, w.style end
+        end
+        x = 0
+        for _j, seg in ipairs(line) do x = x + width(seg.text) end
+        i = last + 1
+    end
+    local lh = floor(self:textw("Ág", face):getSize().h * 1.25)
+    local by_tw = by and self:textw(by, self.f_small, room, GRAY_TEXT())
+    local h = #lines * lh + 2 * pad + (by_tw and by_tw:getSize().h or 0)
+    for _j, l in ipairs(lines) do
+        local lx = 0
+        for _k, seg in ipairs(l) do
+            seg.x, seg.tw = lx, self:textw(seg.text, face)
+            lx = lx + seg.tw:getSize().w
+            seg.st = styles[seg.style]
+            seg.color = seg.st and seg.st.color and self:colorValue(seg.st.color)
+        end
+        local st = l.mark and styles[l.mark]
+        l.icon = st and st.icon and self.plugin and self:ownIcon(st.icon, S(18))
+        l.img = st and st.sticker and self:stickerImage(S(34))
+    end
+    self:add{ x = self.pad, y = self.y, w = self.inner, h = h, draw = function(bb, ax, ay)
+        border(bb, ax, ay, self.inner, h, lw(), GRAY_D(), S(10))
+        if by_tw then by_tw:paintTo(bb, ax + self.inner - S(12) - by_tw:getSize().w, ay + h - pad - by_tw:getSize().h + S(4)) end
+        local bottom = {}
+        for k, l in ipairs(lines) do
+            local y = ay + pad + (k - 1) * lh
+            if l.icon then l.icon:paintTo(bb, ax + S(12), y + floor((lh - S(18)) / 2) - S(2)) end
+            if l.img then require("konnotation/stickerimage").paint(bb, l.img, ax + S(4), y - S(2)) end
+            for _k, seg in ipairs(l) do
+                local px = ax + mw + seg.x
+                if seg.st and seg.st.mask == "sidebar" then
+                    bottom[seg.style] = self:paintEdgeBar(bb, ax + mw, y, seg.tw:getSize().h, seg.color, bottom[seg.style])
+                    seg.tw.fgcolor = BLACK
+                    seg.tw:paintTo(bb, px, y)
+                elseif seg.st and seg.st.mask then self:paintSample(bb, seg.tw, px, y, seg.st.mask, seg.color)
+                else
+                    -- Sem disfarce ainda: o cinza de um trecho selecionado.
+                    if seg.st then local sz = seg.tw:getSize(); fill(bb, px, y, sz.w, sz.h, GRAY_D(), 0) end
+                    seg.tw.fgcolor = BLACK
+                    seg.tw:paintTo(bb, px, y)
+                end
+            end
+        end
+    end }
+    self.y = self.y + h + S(after or 12)
 end
 
 -- Telas --------------------------------------------------------------------------------------
+
+--- As alturas do cabeçalho e do rodapé, e o que sobra entre os dois (sem a faixa de "ver mais").
+function Setup:barHeights() return (self.screen == 1 or self.adjust) and S(10) or S(44), S(84) end
+function Setup:viewHeight()
+    local header, footer = self:barHeights()
+    return self.H - header - footer
+end
 
 function Setup:build()
     self:freeWidgets()
@@ -508,9 +769,8 @@ function Setup:build()
     local fn = self["screen" .. self.screen]
     fn(self)
     self.content_h = self.y
-    self.header_h = (self.screen == 1 or self.adjust) and S(10) or S(44)
-    self.footer_h = S(84)
-    local view = self.H - self.header_h - self.footer_h
+    self.header_h, self.footer_h = self:barHeights()
+    local view = self:viewHeight()
     if self.content_h > view then
         -- Uma faixa a mais em cima dos botões, para o aviso de "ver mais".
         self.footer_h = self.footer_h + S(22)
@@ -535,14 +795,21 @@ function Setup:build()
     end
 end
 
-function Setup:go(n)
-    self.screen = max(1, min(LAST, n))
-    self.scroll = 0
+function Setup:open(n)
+    self.screen, self.scroll = n, 0
     self:rebuild()
 end
 
+--- Vai para um passo. O dos símbolos das cores só faz parte do caminho em tela sem cor.
+function Setup:go(n)
+    local from = self.screen == LIST and 2 or self.screen
+    n = max(1, min(LAST, n))
+    if n == 3 and not mono() then n = from < 3 and 4 or 2 end
+    self:open(n)
+end
+
 function Setup:nextScreen()
-    self:go(self.screen + 1)
+    self:go((self.screen == LIST and 2 or self.screen) + 1)
 end
 
 function Setup:rebuild()
@@ -557,107 +824,130 @@ function Setup:footerNav(right_text, right_tap, left_text, left_tap)
     }
 end
 
--- 1 · Boas-vindas: leitura ativa, "por baixo é tudo do KOReader" e o idioma.
+-- 1 · Boas-vindas: o que muda na página, com um trecho marcado, e o idioma.
 function Setup:screen1()
     self:gap(8)
     -- O símbolo e o nome lado a lado, no meio.
     local isz = S(36)
-    local icon = self:keep(IconWidget:new{ file = self.plugin and (self.plugin.path .. "/icons/konnotation_highlighter.svg"),
-        icon = not self.plugin and "appbar.textsize" or nil, width = isz, height = isz, alpha = true })
+    local icon = self.plugin and self:ownIcon("konnotation_highlighter", isz)
     local name = self:textw(tr("plugin_name"), self.f_title, self.inner - isz - S(10))
-    local nh, all = name:getSize().h, isz + S(10) + name:getSize().w
-    local hh = max(isz, nh)
-    self:add{ x = floor((self.W - all) / 2), y = self.y, w = all, h = hh, draw = function(bb, x, y)
-        icon:paintTo(bb, x, y + floor((hh - isz) / 2))
-        name:paintTo(bb, x + isz + S(10), y + floor((hh - nh) / 2))
+    local all = isz + S(10) + name:getSize().w
+    self:add{ x = floor((self.W - all) / 2), y = self.y, w = all, h = isz, draw = function(bb, x, y)
+        if icon then icon:paintTo(bb, x, y) end
+        name:paintTo(bb, x + isz + S(10), y + floor((isz - name:getSize().h) / 2))
     end }
-    self.y = self.y + hh + S(10)
+    self.y = self.y + isz + S(12)
     self:flex()
-    self:para(tr("w1_lead"), { after = 6 })
-    -- O que dá pra fazer: um ícone do próprio plugin, uma frase para cada coisa e, nos disfarces e
-    -- nas figurinhas, uma amostra de verdade.
-    for _i, it in ipairs({ { "konnotation_highlighter", "w1_mark" }, { "margin-sparkle", "w1_masks", self.maskStrip },
-            { "ui-note-pencil", "w1_note" }, { "ui-sticker", "w1_sticker", self.stickerStrip },
-            { "ui-magnifying-glass", "w1_find" } }) do
-        self:flex()
-        self:iconPara(it[1], tr(it[2]))
-        if it[3] then it[3](self) end
-    end
+    self:para(tr("w1_lead"), { after = 12 })
     self:flex()
-    self:gap(4)
-    self:para(tr("w1_koreader"), { after = 8, face = self.f_small })
+    self:page(tr("w1_page"), tr("w1_page_by"), {
+        { mask = "highlighter", color = "yellow", icon = "margin-heart" },
+        { mask = "wavy", color = "pink", icon = "margin-sparkle" },
+        { mask = "thick", color = "blue", sticker = true },
+    }, 16)
+    self:flex()
+    self:iconPara("konnotation_highlighter", tr("w1_mark"))
+    self:iconPara("ui-note-pencil", tr("w1_note"))
+    self:iconPara("ui-sticker", tr("w1_sticker"))
     self:flex()
     if self.plugin and self.plugin.setLanguage then
         local v = self.plugin:setting("konnotation_lang")
         self:row(tr("lang"), (v == nil or v == "auto") and tr("lang_auto") or I18n.languageName(v),
             function() self:chooseLanguage() end)
         self:gap(6)
+        self:para(tr("s1_lang_sub"), { face = self.f_small, color = GRAY_TEXT(), after = 4 })
     end
     self.footer = {
-        split = 0.62,
-        left = { text = tr("s1_default"), tap = function()
+        split = 0.42, -- "Começar" é o maior: é o caminho que a tela sugere
+        left = { text = tr(self.first_run and "s1_default" or "s1_close"), tap = function()
             if not self.first_run then return self:close() end
             -- O que foi mexido nas outras telas não conta: vale o padrão mesmo.
             self.model:choose(self.store:defaultId())
             self.model.options = Model.copy(self.options or {})
+            self.model.options = Model.copy(self.options or {})
             self.o = self.model.options
+            self.o.symbols, self.o.select_mode, self.o.more_open = nil, nil, nil
             self:finish()
         end },
         right = { text = tr("s1_start"), tap = function() self:go(2) end },
     }
 end
 
---- Alguns disfarces, cada um vestindo o próprio nome.
-function Setup:maskStrip()
-    local x0, gap = self.pad + S(34), S(20)
-    local right, x, list, h = self.pad + self.inner, x0, {}, 0
-    for _i, mask in ipairs({ "wavy", "stripes2", "frame", "zigzag", "dashed", "dotted" }) do
-        local tw = self:textw(tr("d_" .. mask), self.f_serif, self.inner)
-        local sz = tw:getSize()
-        if x + sz.w > right then break end
-        list[#list + 1] = { x = x - x0, tw = tw, mask = mask }
-        x, h = x + sz.w + gap, max(h, sz.h)
-    end
-    local color = self:typeColor()
-    self:add{ x = x0, y = self.y, w = right - x0, h = h + S(6), draw = function(bb, ax, ay)
-        for _i, m in ipairs(list) do self:paintSample(bb, m.tw, ax + m.x, ay, m.mask, color) end
-    end }
-    self.y = self.y + h + S(12)
+--- Escolhe o preset de partida (ou começa em branco). Tocar no que já está escolhido não perde as mudanças.
+function Setup:pick(id)
+    if id and (self.model.blank or self.model.preset_id ~= id) then self.model:choose(id)
+    elseif not id and not self.model.blank then self.model:startBlank() end
+    self.practice = nil
+    self.sample_of = nil
+    local first = self.model:enabledTypes()[1]
+    self.sel_slot = first and first.slot
+    self:rebuild()
 end
 
---- Algumas figurinhas do primeiro pacote (sem pacote, fica só a frase).
-function Setup:stickerStrip()
-    if not (self.plugin and self.plugin.stickerPacks) then return end
-    local ok, list = pcall(function()
-        local Image = require("konnotation/stickerimage")
-        local pack = self.plugin:stickerPacks()[1]
-        if not pack then return {} end
-        local wanted, picked = { celebrating = 1, enchanted = 2, crying = 3, excited = 4, ["thumbs-up"] = 5 }, {}
-        for _i, item in ipairs(pack.items) do
-            local n = wanted[item.name]
-            if n then picked[n] = item end
-        end
-        for n = 1, 5 do picked[n] = picked[n] or pack.items[n] end
-        local out = {}
-        for n = 1, 5 do
-            local img = picked[n] and Image.get(picked[n], S(42), S(42))
-            if img then out[#out + 1] = img end
-        end
-        return out
-    end)
-    if not ok or #list == 0 then return end
-    local x0 = self.pad + S(34)
-    self:add{ x = x0, y = self.y, w = self.inner - S(34), h = S(42), draw = function(bb, ax, ay)
-        for i, img in ipairs(list) do
-            require("konnotation/stickerimage").paint(bb, img, ax + (i - 1) * S(58), ay)
-        end
-    end }
-    self.y = self.y + S(48)
-end
-
--- 2 · Ponto de partida
+-- 2 · Como você gosta de marcar? Um cartão para cada hábito; o preset vem na frente.
 function Setup:screen2()
-    self:title(tr("s3_title"))
+    self:title(tr("qs_title"))
+    self:para(tr("qs_sub"), { color = GRAY_TEXT(), after = 10 })
+    local chosen
+    for _i, hb in ipairs(HABITS) do
+        local p = self.store:get(hb[1])
+        if p then
+            -- O Vanilla+ sem mudanças é o mesmo que começar em branco.
+            local blank = hb.vanilla and not self.store:isModified(hb[1])
+            local on
+            if blank then on = self.model.blank == true
+            else on = not self.model.blank and self.model.preset_id == hb[1] end
+            chosen = chosen or on
+            self:flex(10)
+            self:startCard{ selected = on, tap = function() self:pick(not blank and hb[1] or nil) end }
+            local isz = p.icon and self.plugin and S(18) or 0
+            local pic = isz > 0 and self:ownIcon(Draw.ICON_FILE[p.icon] or p.icon, isz)
+            local ix = pic and isz + S(8) or 0
+            local name = self:textw(self:t(p.name), self.f_h2, floor(self:cw() * 0.6))
+            local habit = self:textw("  ·  " .. tr(hb[2]), self.f_body, self:cw() - ix - name:getSize().w)
+            local base, h = max(name:getBaseline(), habit:getBaseline()), name:getSize().h
+            self:add{ x = self:cx(), y = self.y, w = self:cw(), h = h, draw = function(bb, x, y)
+                if pic then pic:paintTo(bb, x, y + floor((h - isz) / 2)) end
+                name:paintTo(bb, x + ix, y + base - name:getBaseline())
+                habit:paintTo(bb, x + ix + name:getSize().w, y + base - habit:getBaseline())
+            end }
+            self.y = self.y + h + S(2)
+            self:para(tr(hb[2] .. "_sub"), { x = self:cx(), w = self:cw(), face = UIFont.face(13), after = 6 })
+            self:categoryStrip(hb[1], p)
+            self:endCard()
+            self.y = self.y - S(4)
+        end
+    end
+    self:flex(10)
+    -- O preset em uso pode não estar nos cartões (um da pessoa): o botão diz qual é.
+    local other = not chosen and self:t(self.model.draft.name)
+    self:button(other and tr("qs_all_other", other) or tr("qs_all"), function()
+        self.screen, self.scroll = LIST, 0
+        self:rebuild()
+    end, { face = self.f_h2 })
+    self:footerNav()
+end
+
+--- Os nomes das categorias de um preset, cada um com o disfarce dela.
+function Setup:categoryStrip(id, p)
+    local types = Preset.enabledTypes(p)
+    local colors = self:samplesFor(id, types)
+    local list, x, h, room = {}, 0, 0, self:cw() - S(4)
+    for _i, t in ipairs(types) do
+        local tw = self:textw(self:t(t.name), self.f_serif)
+        if x > 0 and x + tw:getSize().w > room then break end
+        list[#list + 1] = { x = x, tw = tw, mask = t.mask, color = self:colorValue(colors[t.slot]) }
+        x, h = x + tw:getSize().w + S(16), max(h, tw:getSize().h)
+    end
+    self:add{ x = self:cx() + S(4), y = self.y, w = room, h = h, draw = function(bb, ax, ay)
+        for _i, m in ipairs(list) do self:paintSample(bb, m.tw, ax + m.x, ay, m.mask, m.color) end
+    end }
+    self.y = self.y + h + S(6)
+end
+
+-- 14 · Todos os presets
+function Setup:screen14()
+    self:title(tr("qs_all_title"))
     self:para(tr("s3_sub"), { color = GRAY_TEXT(), after = 12 })
     local list = {}
     -- O Vanilla+ e o "Começar em branco" têm o mesmo conteúdo: um cartão só, no fim.
@@ -668,15 +958,8 @@ function Setup:screen2()
     end
     for _i, p in ipairs(list) do
         local id = p.id
-        local tap = function()
-            if self.model.blank or self.model.preset_id ~= id then
-                self.model:choose(id)
-                local first = self.model:enabledTypes()[1]
-                self.sel_slot = first and first.slot
-            end
-            self:rebuild()
-        end
-        self:startCard{ selected = not self.model.blank and self.model.preset_id == id, tap = tap }
+        self:startCard{ selected = not self.model.blank and self.model.preset_id == id,
+            tap = function() self:pick(id) end }
         local name = self:t(p.name)
         if p.modified then name = name .. " (" .. tr("modified") .. ")" end
         if self.store:fromUserFolder(id) then name = name .. "   [" .. tr("s3_from_folder") .. "]" end
@@ -702,13 +985,7 @@ function Setup:screen2()
         self:colorDots(Preset.enabledTypes(p)[1])
         self:endCard()
     end
-    self:startCard{ selected = self.model.blank == true, tap = function()
-        if not self.model.blank then
-            self.model:startBlank()
-            self.sel_slot = 1
-        end
-        self:rebuild()
-    end }
+    self:startCard{ selected = self.model.blank == true, tap = function() self:pick(nil) end }
     self:para(tr("s3_blank") .. (vanilla and ("  ·  " .. self:t(vanilla.name)) or ""), { x = self:cx(), w = self:cw(), face = self.f_h2, after = 2 })
     self:para(tr("s3_blank_sub"), { x = self:cx(), w = self:cw(), face = self.f_small, color = GRAY_TEXT(), after = vanilla and 6 or 0 })
     if vanilla then
@@ -722,7 +999,7 @@ function Setup:screen2()
     self:para(tr("s3_browse"), { x = self:cx(), w = self:cw(), face = self.f_h2, after = 2 })
     self:para(tr("s3_browse_sub"), { x = self:cx(), w = self:cw(), face = self.f_small, color = GRAY_TEXT(), after = 0 })
     self:endCard()
-    self:footerNav()
+    self:footerNav(nil, nil, nil, function() self:go(2) end)
 end
 
 function Setup:browse()
@@ -764,19 +1041,92 @@ end
 --- As cores dos rótulos de uma categoria, em bolinhas (prévia das cores do preset).
 function Setup:colorDots(t)
     if not t or not t.labels or #t.labels == 0 then return end
+    if mono() then return self:gap(2) end -- em tela sem cor, seriam todas quase iguais
     local d, gap = S(14), S(6)
     local x = self:cx()
     for _i, l in ipairs(t.labels) do
-        local c = self:colorValue(l.key or l.color)
-        self:add{ x = x, y = self.y, w = d, h = d, draw = function(bb, ax, ay) fill(bb, ax, ay, d, d, c, floor(d / 2)) end }
-        x = x + d + gap
+        if l.enabled ~= false then
+            local c = self:colorValue(l.key or l.color)
+            self:add{ x = x, y = self.y, w = d, h = d, draw = function(bb, ax, ay) fill(bb, ax, ay, d, d, c, floor(d / 2)) end }
+            x = x + d + gap
+        end
     end
     self.y = self.y + d + S(4)
 end
 
--- 3 · Suas categorias: um cartão para cada. Em cima, ligar e escolher o disfarce; embaixo, os rótulos.
+-- 3 · Como diferenciar as cores. É um passo só em tela sem cor; com cor, abre pela linha da tela 4.
 function Setup:screen3()
-    self:title(tr("s5_title"))
+    local gray = mono()
+    self:title(tr("qs_sym_title"))
+    self:para(tr(gray and "qs_sym_sub" or "qs_sym_sub_color"), { color = GRAY_TEXT(), after = 12 })
+    self:flex()
+    local chosen = self.o.symbols
+    local set = chosen or Symbols.SETS[1]
+    self:startCard{ selected = chosen and true or false, tap = function() self.o.symbols = set; self:rebuild() end }
+    self:para(tr("sym_offer_title"), { x = self:cx(), w = self:cw(), face = self.f_h2, after = 2 })
+    self:para(tr("qs_sym_on"), { x = self:cx(), w = self:cw(), face = UIFont.face(13), after = 8 })
+    self:labelSamples(set)
+    if chosen then
+        local pad, inner = self.pad, self.inner
+        self.pad, self.inner = self:cx(), self:cw()
+        local sets = {}
+        for _i, v in ipairs(Symbols.SETS) do
+            sets[#sets + 1] = { text = tr("sym_" .. v), selected = set == v, tap = function() self.o.symbols = v; self:rebuild() end }
+        end
+        self:segmented(sets)
+        self.pad, self.inner = pad, inner
+    end
+    -- O aviso aparece antes da escolha: é a consequência mais importante.
+    local sz, ix = S(20), S(30)
+    local pic = self:ownIcon("margin-warning", sz)
+    self:add{ x = self:cx(), y = self.y + S(2), w = sz, h = sz, draw = function(bb, x, y) pic:paintTo(bb, x, y) end }
+    self:para(tr("qs_sym_warn"), { x = self:cx() + ix, w = self:cw() - ix, face = UIFont.face(14, UIFont.SEMI), after = 1 })
+    self:para(tr("qs_sym_warn_sub"), { x = self:cx() + ix, w = self:cw() - ix, face = UIFont.face(13), after = 2 })
+    self:endCard()
+    self:flex()
+    self:startCard{ selected = not chosen, tap = function() self.o.symbols = false; self:rebuild() end }
+    self:para(tr("w4_symbols"), { x = self:cx(), w = self:cw(), face = self.f_h2, after = 2 })
+    self:para(tr("qs_sym_off"), { x = self:cx(), w = self:cw(), face = UIFont.face(13), after = 8 })
+    self:labelSamples(nil)
+    self:endCard()
+    self:flex()
+    self:para(tr("qs_sym_later"), { face = self.f_small, color = GRAY_TEXT(), after = 4 })
+    if gray then return self:footerNav() end
+    local function back() self:open(4) end
+    self:footerNav(tr("adj_done"), back, nil, back)
+end
+
+--- Seis rótulos da primeira categoria, como no painel: com o símbolo da cor (set) ou sem.
+function Setup:labelSamples(set)
+    local t = self.model:enabledTypes()[1]
+    local gap, cols, h, n = S(6), 3, S(32), 0
+    local w = floor((self:cw() - (cols - 1) * gap) / cols)
+    for _i, c in ipairs(Palette.slots) do
+        local l = n < 6 and self.model:label(t.slot, c.key)
+        if l and l.enabled ~= false then
+            local color = self:colorValue(c.key)
+            local ink = Draw.inkOn(color)
+            local paper = ink == WHITE and BLACK or WHITE -- à noite a tinta vem invertida: o contorno acompanha
+            local tw = self:textw(self:t(l.label), UIFont.face(14, UIFont.SEMI), w - S(36), ink)
+            local ic = set and self:keep(IconWidget:new{ width = S(15), height = S(15), alpha = true,
+                file = Draw.iconFile(self.plugin.path, Symbols.icon(c.id, set)) })
+            self:add{ x = self:cx() + (n % cols) * (w + gap), y = self.y + floor(n / cols) * (h + gap), w = w, h = h,
+                draw = function(bb, x, y)
+                    fill(bb, x, y, w, h, color, S(10))
+                    local iw = ic and S(26) or 0
+                    local tx = x + floor((w - tw:getSize().w - iw) / 2)
+                    if ic then Draw.paintOutlined(bb, ic, tx + S(3), y + floor((h - S(15)) / 2), S(15), S(3.5), ink, paper) end
+                    tw:paintTo(bb, tx + iw, y + floor((h - tw:getSize().h) / 2))
+                end }
+            n = n + 1
+        end
+    end
+    self.y = self.y + max(1, math.ceil(n / cols)) * (h + gap) + S(4)
+end
+
+-- 4 · Seu jeito de marcar: um cartão para cada categoria. Em cima, ligar e escolher o disfarce; embaixo, os rótulos.
+function Setup:screen4()
+    self:title(tr("qs_yours"))
     self:para(tr("w3_sub"), { color = GRAY_TEXT(), after = 10 })
     for _i, t in ipairs(self.model:types()) do
         local slot = t.slot
@@ -786,7 +1136,7 @@ function Setup:screen3()
         self:startCard()
         self.y = self.y - S(8)
         local h, tx = S(44), S(58)
-        local name = self:textw(self:t(t.name), self.f_h2, floor(w0 * 0.22), on and BLACK or GRAY_TEXT())
+        local name = self:textw(self:t(t.name), self.f_h2, floor(w0 * 0.22), on and BLACK or GRAY_OFF())
         local sample = self:textw(tr("s2_sample"), self.f_serif, floor(w0 * 0.36))
         local value = self:textw(tr("d_" .. t.mask) .. "  ›", self.f_small, floor(w0 * 0.33), GRAY_TEXT())
         local color = self:typeColor(t)
@@ -810,6 +1160,21 @@ function Setup:screen3()
         self:endCard()
         self.y = self.y - S(4)
     end
+    if not mono() then
+        self:flex(16)
+        self:row(tr("qs_hard_colors"), self.o.symbols and tr("sym_" .. self.o.symbols) or tr("qs_use_symbols"),
+            function() self:open(3) end, { h = 36 })
+    end
+    -- Preset criado do zero: dá para registrar autoria com um apelido.
+    if self.model.blank and not self.model:isPlainVanilla() then
+        local author = self.model.draft.author
+        self:row(tr("w5_author"), author and tr("by_author", author) or tr("w5_author_btn"), function()
+            self:ask(tr("w5_author_ask"), author or "", function(v)
+                self.model:setAuthor(v)
+                self:rebuild()
+            end, { description = tr("w5_author_tip"), limit = Preset.MAX_AUTHOR })
+        end, { h = 36 })
+    end
     self:footerNav()
 end
 
@@ -822,13 +1187,15 @@ function Setup:labelsRow(t, x0, w0)
         width = isz, height = isz, alpha = true })
     local bw = edit:getSize().w + S(20) + (icon and isz + S(6) or 0)
     local right = x0 + w0 - bw - S(10)
-    local tap = function() self:openOverview(3, slot) end
+    local tap = function() self:openOverview(4, slot) end
     -- Quantos rótulos cabem na linha; os outros viram "+3".
-    local list, x, d = {}, x0, S(12)
+    local set = self.o.symbols or nil
+    -- Antes do nome vai o símbolo da cor, se a pessoa escolheu; sem ele, em tela sem cor, só o nome.
+    local list, x, d = {}, x0, set and S(16) or mono() and 0 or S(12)
     local labels = {}
     for _i, c in ipairs(Palette.slots) do
         local l = self.model:label(slot, c.key)
-        if l then labels[#labels + 1] = { key = c.key, text = self:t(l.label) } end
+        if l and l.enabled ~= false then labels[#labels + 1] = { key = c.key, text = self:t(l.label) } end
     end
     local shown = 0
     for i, l in ipairs(labels) do
@@ -836,7 +1203,8 @@ function Setup:labelsRow(t, x0, w0)
         local w = d + S(4) + tw:getSize().w
         local rest = i < #labels and S(30) or 0
         if x + w + rest > right then break end
-        list[#list + 1] = { x = x - x0, tw = tw, c = self:colorValue(l.key) }
+        list[#list + 1] = { x = x - x0, tw = tw, c = self:colorValue(l.key),
+            ic = set and self.plugin and self:ownIcon("color-" .. set .. "-" .. l.key, d) }
         x = x + w + S(10)
         shown = i
     end
@@ -844,7 +1212,8 @@ function Setup:labelsRow(t, x0, w0)
     local more_x = x - x0
     self:add{ x = x0, y = self.y, w = w0 - bw, h = bh, tap = tap, draw = function(bb, ax, ay)
         for _i, l in ipairs(list) do
-            fill(bb, ax + l.x, ay + floor((bh - d) / 2), d, d, l.c, floor(d / 2))
+            if l.ic then l.ic:paintTo(bb, ax + l.x, ay + floor((bh - d) / 2))
+            elseif d > 0 then fill(bb, ax + l.x, ay + floor((bh - d) / 2), d, d, l.c, floor(d / 2)) end
             l.tw:paintTo(bb, ax + l.x + d + S(4), ay + floor((bh - l.tw:getSize().h) / 2))
         end
         if more then more:paintTo(bb, ax + more_x, ay + floor((bh - more:getSize().h) / 2)) end
@@ -867,66 +1236,135 @@ function Setup:openOverview(back, slot)
     self:rebuild()
 end
 
--- 4 · A margem: quando os símbolos aparecem e o que fazer com as figurinhas em margem estreita.
-function Setup:screen4()
-    self:title(tr("w4_title"))
-    self:para(tr("w4_sub"), { color = GRAY_TEXT(), after = 14 })
-    self:flex(20)
-    self:tip("margin-star", tr("w4_symbols"), self.f_h2)
-    self:gap(4)
-    local space = self.o.margin_space or "auto"
-    local opts = {}
-    for _i, v in ipairs({ "auto", "always", "never" }) do
-        opts[#opts + 1] = { text = tr("sp_" .. v), selected = space == v,
-            tap = function() self.o.margin_space = v; self:rebuild() end }
+-- 5 · Ao selecionar um trecho: menu, painel ou marcar na hora.
+function Setup:screen5()
+    self:title(tr("select_menu"))
+    self:para(tr("qs_select_sub"), { color = GRAY_TEXT(), after = 12 })
+    self:flex()
+    for _i, how in ipairs({ "ask", "panel", "mark" }) do
+        self:startCard{ selected = self.o.select_mode == how, tap = function() self.o.select_mode = how; self:rebuild() end }
+        self:para(tr(how == "mark" and "qs_select_mark" or "select_" .. how), { x = self:cx(), w = self:cw(), face = self.f_h2, after = 2 })
+        self:para(tr("qs_select_" .. how .. "_sub"), { x = self:cx(), w = self:cw(), face = UIFont.face(13), after = 2 })
+        self:endCard()
+        self:flex(12)
     end
-    self:segmented(opts)
-    self:para(tr("w4_sp_" .. space), { face = self.f_small, after = 6 })
-    self:flex(28)
-    self:gap(12)
-    self:tip("ui-sticker", tr("w4_stickers"), self.f_h2)
-    self:toggleRow(tr("stk_fit"), tr("w4_fit_sub"), self.o.sticker_fit ~= false, function()
-        self.o.sticker_fit = self.o.sticker_fit == false
-        self:rebuild()
-    end)
-    self:flex(16)
-    self:gap(6)
-    self:para(tr("w4_room"), { after = 0 })
-    self:para(tr("w4_room_sub"), { face = self.f_small, color = GRAY_TEXT(), after = 2 })
-    local side = self.o.sticker_side or "ask"
-    for _i, v in ipairs({ "ask", "both", "left", "right", "keep" }) do
-        self:radio(tr(v == "both" and "stk_side_both_menu" or "stk_side_" .. v), nil, side == v,
-            function() self.o.sticker_side = v; self:rebuild() end)
-    end
+    self:flex()
+    self:para(tr("qs_select_later"), { face = self.f_small, color = GRAY_TEXT(), after = 4 })
     self:footerNav()
 end
 
--- 5 · Tudo pronto: como marcar, o preset resumido (tocar abre a visão geral) e o que mais vale saber.
-function Setup:screen5()
-    self:title(tr("s11_title"))
-    self:para(tr("w5_path"), { face = self.f_h2, after = 8 })
-    self:flex(12)
-    self:presetSummary()
-    self:flex(16)
-    if self.has_bookorbit then self:tip("ui-book-open", tr("w5_tip_sync")) end
-    self:tip("konnotation_highlighter", tr("w5_menu"))
-    self:flex(16)
-    self:gap(6)
-    -- Preset criado do zero: pergunta se quer registrar autoria com um apelido.
-    if self.model.blank and not self.model:isPlainVanilla() then
-        local author = self.model.draft.author
-        self:button(author and tr("w5_author_set", author) or tr("w5_author_btn"), function()
-            self:ask(tr("w5_author_ask"), author or "", function(v)
-                self.model:setAuthor(v)
-                self:rebuild()
-            end, { description = tr("w5_author_tip"), limit = Preset.MAX_AUTHOR })
-        end)
-        self:para(tr("w5_author_sub"), { face = self.f_small, color = GRAY_TEXT(), after = 10 })
+--- Os botões do "Mais" no treino: os que a pessoa tem agora; sem livro aberto, os do KOReader.
+function Setup:practiceButtons()
+    local draft = self.o.select_mode == "panel"
+    local list = self.plugin.previewMore and self.plugin:previewMore(draft)
+    if list then return list end
+    local _ = require("gettext")
+    list = {}
+    if not draft then list[1] = { id = "extend", text = tr("panel_extend") } end
+    for _i, text in ipairs({ "Dictionary", "Translate", "Wikipedia", "Search", "Copy" }) do
+        list[#list + 1] = { id = "example_" .. text, text = _(text) }
     end
-    self.footer = {
-        left = { text = tr("s_back"), tap = function() self:go(4) end },
-        right = { text = tr("s11_finish"), tap = function() self:finish() end },
+    return list
+end
+
+-- 6 · Experimente: o painel de verdade, com as escolhas feitas até aqui. Nada vai para o livro.
+function Setup:screen6()
+    local preset = Preset.normalize(Model.copy(self.model.draft))
+    local types = preset and Preset.enabledTypes(preset) or {}
+    local picked = self.practice
+    local t = picked and preset.types[picked.slot]
+    if t and t.enabled == false then picked, t = nil, nil end
+    self:title(tr("qs_try_title"))
+    self:para(tr("qs_try_sub"), { color = GRAY_TEXT(), after = 10 })
+    self:flex()
+    local m = t and Symbols.trying(self.o.symbols, Symbols.margin, t.margin, picked.color)
+    self:page(tr("qs_try_page"), tr("qs_try_page_by"), { t and { mask = t.mask, color = picked.color,
+        icon = m and m.kind == "icon" and (Draw.ICON_FILE[m.icon] or m.icon) or nil } or {} })
+    self:flex()
+    local more_open = self.practice_more
+    if more_open == nil then more_open = self.o.more_open == true end
+    if types[1] then self:practicePanel(preset, types, picked, more_open) end
+    self:flex()
+    local l = t and t.label_by_id[picked.color]
+    if l then
+        local name = self:textw(self:t(t.name) .. " › " .. self:t(l.label) .. "  ", self.f_h2, self.inner)
+        local support = self:textw(self:t(l.support), UIFont.face(13), max(S(10), self.inner - name:getSize().w))
+        local h = name:getSize().h
+        self:add{ x = self.pad, y = self.y, w = self.inner, h = h, draw = function(bb, x, y)
+            name:paintTo(bb, x, y)
+            support:paintTo(bb, x + name:getSize().w, y + name:getBaseline() - support:getBaseline())
+        end }
+        self.y = self.y + h + S(8)
+        -- Com o "Mais" aberto o painel é mais alto: as dicas saem, para caber sem deslizar.
+        if not more_open then
+            self:flex()
+            self:tip("ui-note-pencil", tr("qs_try_note"))
+            self:tip("ui-sticker", tr("qs_try_sticker"))
+            self:gap(4)
+        end
+    else
+        self:para(tr("qs_try_hold"), { face = UIFont.face(13), after = 12 })
+    end
+    self:flex()
+    self:tip("konnotation_highlighter", tr("qs_try_book_" .. (self.o.select_mode or "ask")), self.f_h2)
+    self:footerNav(tr("s11_finish"), function() self:finish() end)
+end
+
+--- O painel dentro da janela do treino.
+function Setup:practicePanel(preset, types, picked, more_open)
+    local Panel = require("konnotation/panel")
+    local setup, side = self, S(10)
+    local W = self.W - 2 * side
+    local Practice = Panel:extend{
+        panelWidth = function() return W end,
+        -- Sem livro aberto, o painel não acha as cores: valem as desta janela.
+        loadColors = function(p)
+            Panel.loadColors(p)
+            for _i, c in ipairs(Palette.slots) do
+                if not p.color_value[c.id] then p.color_value[c.id] = setup:rawColorValue(c.key) end
+            end
+        end,
+        place = function(p) p.px, p.py = 0, 0; p.dimen = Geom:new{ x = 0, y = 0, w = p.W, h = p.H } end,
     }
+    local pn = Symbols.trying(self.o.symbols, Practice.new, Practice, {
+        highlight = self.highlight or { ui = self.plugin.ui },
+        preset = preset, lang = self.lang, plugin_path = self.plugin.path,
+        choice = picked, tab = self.practice_tab and preset.types[self.practice_tab] and preset.types[self.practice_tab].enabled ~= false
+            and self.practice_tab or picked and picked.slot or types[1].slot,
+        note_button = { id = "note", text = tr("panel_write_note"), icon = self.plugin:iconFor("note") },
+        sticker_button = { id = "sticker", text = tr("panel_sticker"), icon = self.plugin:iconFor("sticker") },
+        trash_icon = self.plugin:iconFor("trash"),
+        on_adjust = function() end, show_adjust = true, start_open = more_open,
+        more = self:practiceButtons(),
+    })
+    self:keep({ free = function() pn:freeAll() end })
+    local top = self.y
+    self:add{ x = side, y = top, w = W, h = pn.H, draw = function(bb, x, y)
+        Symbols.trying(self.o.symbols, pn.paintTo, pn, bb, x, y)
+    end }
+    for _i, it in ipairs(pn.items) do
+        local tap, hold
+        if it.kind == "tab" then
+            tap = function() self.practice_tab = it.slot; self:rebuild() end
+            hold = function() self:practiceTip(preset.types[it.slot]) end
+        elseif it.kind == "pill" then
+            tap = function() self.practice, self.practice_tab = { slot = pn.tab, color = it.id }, pn.tab; self:rebuild() end
+            hold = function() self:practiceTip(preset.types[pn.tab], it.id) end
+        elseif it.id == "more_toggle" then tap = function() self.practice_more = not more_open; self:rebuild() end
+        elseif it.kind == "trash" then tap = function() self.practice = nil; self:rebuild() end end
+        if tap then
+            self:add{ x = side + it.x, y = top + it.y, w = it.w, h = it.h, tap = tap, hold = hold, draw = function() end }
+        end
+    end
+    self.y = top + pn.H + S(12)
+end
+
+--- Segurar uma categoria ou uma cor no treino: o que ela quer dizer.
+function Setup:practiceTip(t, color)
+    if not t then return end
+    local l = color and t.label_by_id[color]
+    local title, text = self:t(l and l.label or t.name), self:t(l and l.support or t.explanation)
+    UIManager:show(InfoMessage:new{ text = title .. "\n\n" .. (text ~= "" and text or tr("tip_empty")) })
 end
 
 --- Uma frase curta com um ícone pequeno.
@@ -941,48 +1379,6 @@ function Setup:tip(file, text, face)
         tw:paintTo(bb, x + isz + S(10), y)
     end }
     self.y = self.y + h + S(6)
-end
-
---- O preset resumido: cada categoria com o disfarce dela e os rótulos em até 2 linhas.
-function Setup:presetSummary()
-    local shown = self.model:isPlainVanilla() and self.store:get(Store.FALLBACK_DEFAULT) or self.model.draft
-    local pname = self:t(shown.name)
-    local credit = Preset.credit(shown)
-    self:startCard{ selected = true }
-    local x0, w0 = self:cx(), self:cw()
-    self:para(pname .. (credit and ("  ·  " .. tr("by_author", credit)) or ""), { x = x0, w = w0, face = self.f_h2, after = 6 })
-    local d, lh = S(11), S(21)
-    for _i, t in ipairs(self.model:enabledTypes()) do
-        local slot = t.slot
-        local name = self:textw(self:t(t.name), self.f_h2, w0 - S(8))
-        local nh = name:getSize().h
-        local color = self:typeColor(t)
-        local dots, x, row = {}, 0, 0
-        for _j, c in ipairs(Palette.slots) do
-            local l = self.model:label(slot, c.key)
-            if l then
-                local tw = self:textw(self:t(l.label), self.f_small, S(150))
-                local w = d + S(4) + tw:getSize().w
-                if x > 0 and x + w > w0 then x, row = 0, row + 1 end
-                dots[#dots + 1] = { x = x, y = row * lh, tw = tw, c = self:colorValue(c.key) }
-                x = x + w + S(9)
-            end
-        end
-        local h = S(7) + nh + S(5) + (row + 1) * lh + S(5)
-        self:add{ x = x0, y = self.y, w = w0, h = h, tap = function() self:openOverview(4, slot) end, draw = function(bb, ax, ay)
-            bb:paintRect(ax, ay, w0, 1, GRAY_D())
-            self:paintSample(bb, name, ax + S(2), ay + S(7), t.mask, color)
-            for _j, o in ipairs(dots) do
-                local oy = ay + S(7) + nh + S(5) + o.y
-                fill(bb, ax + o.x, oy + floor((lh - d) / 2), d, d, o.c, floor(d / 2))
-                o.tw:paintTo(bb, ax + o.x + d + S(4), oy + floor((lh - o.tw:getSize().h) / 2))
-            end
-        end }
-        self.y = self.y + h
-    end
-    self:para(tr("w5_tap"), { x = x0, w = w0, face = self.f_small, color = GRAY_TEXT(), after = 2,
-        tap = function() self:openOverview(4) end })
-    self:endCard()
 end
 
 --- Caixa de texto para editar um campo.
@@ -1010,7 +1406,7 @@ function Setup:ask(title, value, on_save, o)
 end
 
 --- Uma janela com vários campos (nome e texto). fields: { { value =, label =, limit =, limit_key = } }.
-function Setup:askFields(title, fields, on_save)
+function Setup:askFields(title, fields, on_save, description)
     local MultiInputDialog = require("ui/widget/multiinputdialog")
     local list = {}
     for _i, f in ipairs(fields) do
@@ -1020,6 +1416,7 @@ function Setup:askFields(title, fields, on_save)
     local d
     d = MultiInputDialog:new{
         title = title,
+        description = description,
         fields = list,
         buttons = { {
             { text = tr("cancel"), id = "close", callback = function() UIManager:close(d) end },
@@ -1047,18 +1444,40 @@ function Setup:warn(key)
     UIManager:show(InfoMessage:new{ text = tr(key), timeout = 3 })
 end
 
-function Setup:typeTabs()
-    local opts = {}
-    local types = self.model:enabledTypes()
-    local found = false
+--- As categorias em abas, como numa pasta: a faixa cinza vai de um lado a outro da janela e a aba
+--- escolhida se abre na folha branca. Cada nome veste o disfarce da categoria. Devolve a aba escolhida.
+function Setup:folderTabs()
+    local types, found = self.model:enabledTypes(), false
     for _i, t in ipairs(types) do if t.slot == self.sel_slot then found = true end end
     if not found then self.sel_slot = types[1] and types[1].slot end
-    for _i, t in ipairs(types) do
+    if #types == 0 then return end
+    local edge, h, top, r = strong(), S(42), S(5), S(10)
+    local cell = floor(self.inner / #types)
+    self:add{ x = edge, y = self.y, w = self.W - 2 * edge, h = h, draw = function(bb, x, y, it)
+        bb:paintRect(x, y, it.w, h, GRAY_E())
+    end }
+    local face = UIFont.face(16, true)
+    local current
+    for k, t in ipairs(types) do
         local slot = t.slot
-        opts[#opts + 1] = { text = self:t(t.name), selected = slot == self.sel_slot,
-            tap = function() self.sel_slot = slot; self:rebuild() end }
+        local selected = slot == self.sel_slot
+        local name = self:textw(self:t(t.name), face, cell - S(16))
+        local color = self:typeColor(t)
+        local it = { x = self.pad + (k - 1) * cell, y = self.y, w = cell, h = h,
+            tap = function() self.sel_slot = slot; self.scroll = 0; self:rebuild() end }
+        it.draw = function(bb, x, y)
+            if selected then
+                fill(bb, x, y + top, cell, h - top, WHITE, r)
+                bb:paintRect(x, y + top + r, cell, h - top - r, WHITE)
+            end
+            local s = name:getSize()
+            self:paintSample(bb, name, x + floor((cell - s.w) / 2), y + top + floor((h - top - s.h) / 2), t.mask, color)
+        end
+        self:add(it)
+        if selected then current = it end
     end
-    return self:segmented(opts)
+    self.y = self.y + h + S(8)
+    return current
 end
 
 --- Idioma do plugin: vale na hora, para as telas seguintes também.
@@ -1098,10 +1517,10 @@ end
 function Setup:screen13()
     local slot = self.draw_slot
     local t = self.model:type(slot)
-    local back = function() self.screen = self.draw_back or 3; self.scroll = 0; self:rebuild() end
+    local back = function() self.screen = self.draw_back or 4; self.scroll = 0; self:rebuild() end
     if self.mask_only then back = function() self:close() end end
     if not t then return self.mask_only and nil or back() end
-    self:title(self:t(t.name))
+    self:titleOf(tr("draw_pick_title"), self:t(t.name))
     self:para(tr("draw_pick_sub"), { color = GRAY_TEXT(), after = 10 })
     local color = self:typeColor(t)
     local gap = S(6)
@@ -1148,13 +1567,13 @@ end
 -- 12 · Visão geral do preset: as categorias (uma aba cada), com o nome, o disfarce e o texto
 -- delas, e os rótulos com o texto de cada um. Tocar ou segurar num nome ou texto abre a edição.
 -- Fica fora do caminho da configuração rápida: abre pela aba ("Visão geral do preset"), pelo
--- gesto do guia ou pelo lápis de uma categoria. O miolo aparece também na última tela.
+-- gesto do guia ou pelo lápis de uma categoria.
 function Setup:screen12()
     self:overviewBody()
     self:supportFooter()
 end
 
---- O miolo da visão geral (também na última tela da configuração rápida).
+--- O miolo da visão geral.
 function Setup:overviewBody()
     local pname = self.model.draft and self:t(self.model.draft.name) or ""
     -- O nome do preset: tocar ou segurar renomeia.
@@ -1165,56 +1584,28 @@ function Setup:overviewBody()
             self:rebuild()
         end)
     end
-    -- Uma linha só: o nome do preset (o título da tela) e, à direita, de quem é.
-    local credit = self.model.draft and Preset.credit(self.model.draft)
+    -- Uma linha só: o ícone, o nome do preset (o título da tela) e de quem é.
+    local draft = self.model.draft
+    local credit = draft and Preset.credit(draft)
     local by = credit and self:textw(tr("by_author", credit), self.f_small, floor(self.inner * 0.4), GRAY_TEXT())
-    local by_w = by and by:getSize().w + S(12) or 0
-    local head = self:textw(pname, self.f_title, self.inner - by_w)
+    local isz = draft and draft.icon and self.plugin and S(22) or 0
+    local icon = isz > 0 and self:keep(IconWidget:new{ file = self.plugin.path .. "/icons/" .. (Draw.ICON_FILE[draft.icon] or draft.icon) .. ".svg",
+        width = isz, height = isz, alpha = true })
+    local head = self:textw(pname, self.f_title, self.inner - isz - S(20) - (by and by:getSize().w or 0))
     local hh = head:getSize().h
     self:add{ x = self.pad, y = self.y, w = self.inner, h = hh, tap = rename, hold = rename, draw = function(bb, x, y)
+        if icon then
+            icon:paintTo(bb, x, y + floor((hh - isz) / 2))
+            x = x + isz + S(8)
+        end
         head:paintTo(bb, x, y)
-        if by then by:paintTo(bb, x + self.inner - by:getSize().w, y + floor((hh - by:getSize().h) * 0.65)) end
+        if by then by:paintTo(bb, x + head:getSize().w + S(10), y + head:getBaseline() - by:getBaseline()) end
     end }
     self.y = self.y + hh + S(8)
-    local tab = self:typeTabs()
+    local tab = self:folderTabs()
     local slot = self.sel_slot
     local t = self.model:type(slot)
     if not t then return end
-    -- Um rótulo: cor, nome e texto. w = largura do cartão.
-    local function card(title, sub, color, w)
-        -- Sem lápis: tocar ou segurar no cartão já muda (o aviso fica no fim da tela).
-        local tx = S(26)
-        local tw_w = w - tx - S(4)
-        local name = self:textw(title, self.f_body, tw_w)
-        local body = self:boxw(sub ~= "" and sub or tr("sup_empty"), self.f_small, tw_w, sub ~= "" and BLACK or GRAY_TEXT())
-        local h = S(6) + name:getSize().h + S(1) + body:getSize().h + S(6)
-        local function draw(bb, x, y)
-            fill(bb, x, y + S(8), S(18), S(18), color, S(4))
-            name:paintTo(bb, x + tx, y + S(6))
-            body:paintTo(bb, x + tx, y + S(6) + name:getSize().h + S(1))
-        end
-        return h, draw
-    end
-    -- Dois cartões lado a lado (os rótulos ficam em 2 colunas).
-    local function pair(a, b)
-        local gap = S(10)
-        local cw = floor((self.inner - gap) / 2)
-        local ha, da = card(a.title, a.sub, a.color, cw)
-        local hb, db
-        if b then hb, db = card(b.title, b.sub, b.color, cw) end
-        local h = math.max(ha, hb or 0)
-        self:add{ x = self.pad, y = self.y, w = cw, h = h, tap = a.tap, hold = a.tap, draw = function(bb, x, y)
-            da(bb, x, y)
-            bb:paintRect(x, y + h - 1, cw, 1, GRAY_D())
-        end }
-        if b then
-            self:add{ x = self.pad + cw + gap, y = self.y, w = cw, h = h, tap = b.tap, hold = b.tap, draw = function(bb, x, y)
-                db(bb, x, y)
-                bb:paintRect(x, y + h - 1, cw, 1, GRAY_D())
-            end }
-        end
-        self.y = self.y + h
-    end
     -- A categoria: só o texto dela (o nome já está na aba). Tocar no texto ou na aba escolhida muda os dois.
     local edit_category = function()
         self:askFields(self:t(t.name), {
@@ -1234,32 +1625,77 @@ function Setup:overviewBody()
     local about = self:t(t.explanation)
     self:para(about ~= "" and about or tr("sup_empty"), { face = self.f_small, color = about == "" and GRAY_TEXT() or nil,
         after = 6, tap = edit_category, hold = edit_category })
-    self:add{ x = self.pad, y = self.y, w = self.inner, h = S(2), draw = function(bb, x, y)
-        bb:paintRect(x, y, self.inner, S(2), GRAY_TEXT())
-    end }
-    self.y = self.y + S(2)
-    -- Os rótulos, em 2 colunas.
-    local cards = {}
+    self:labelRows(slot, t)
+    self:gap(6)
+    self:para(tr("ov_sub"), { face = self.f_small, color = GRAY_TEXT(), after = 0 })
+end
+
+--- As dez cores de uma categoria, uma por linha e sempre na mesma ordem. O nome veste o disfarce da
+--- categoria, com a letra do livro; a desativada fica em cinza, no mesmo lugar.
+--- Tocar muda; segurar desativa (o rótulo e o texto ficam guardados) ou ativa de novo.
+--- O respiro entre as linhas diminui até tudo caber sem rolar.
+function Setup:labelRows(slot, t)
+    local set = Symbols.current()
+    local ssz = S(22)
+    local box = S(set and 32 or 18) -- com os símbolos das cores, o quadradinho cresce para caber o símbolo
+    -- A barra lateral fica à esquerda do nome: ele chega um pouco para lá, para ela não encostar na cor.
+    local nx = box + S(t.mask == "sidebar" and 18 or 10)
+    local tx = floor(self.inner * (set and 0.31 or 0.27)) + S(12) + nx - box - S(10)
+    local function serif_at(size) return UIFont.reader(self.plugin and self.plugin.ui, size) end
+    local rows, sum = {}, 0
     for _i, c in ipairs(Palette.slots) do
         local key = c.key
         local l = self.model:label(slot, key)
-        if l then
-            local text = self:t(l.support)
-            cards[#cards + 1] = { title = self:t(l.label), sub = text, color = self:colorValue(key), tap = function()
-                self:askFields(self:t(l.label), {
-                    { value = self:t(l.label), label = tr("s6_f_label"), limit = Preset.MAX_LABEL, limit_key = "too_long_label" },
+        local on = self.model:isLabelOn(slot, key)
+        local cname = Themes.colorName(key)
+        local title = l and self:t(l.label) or cname
+        local text = l and self:t(l.support) or ""
+        local shown = text
+        if not on then shown = tr("ov_off") .. (text ~= "" and " · " .. text or "")
+        elseif text == "" then shown = tr("sup_empty") end
+        local name = self:fitw(title, serif_at, 17, 12, tx - S(12) - nx, not on and GRAY_OFF() or nil)
+        local body = self:boxw(shown, self.f_small, self.inner - tx, on and text ~= "" and BLACK or GRAY_TEXT())
+        local symbol = set and self.plugin and self:keep(IconWidget:new{
+            file = Draw.iconFile(self.plugin.path, Symbols.icon(c.id)), width = ssz, height = ssz, alpha = true })
+        local h = max(name:getSize().h, body:getSize().h, set and S(30) or 0)
+        sum = sum + h
+        rows[#rows + 1] = { h = h, on = on, name = name, body = body, symbol = symbol, color = self:colorValue(key),
+            hold = function() self.model:toggleLabel(slot, key, cname, self.lang); self:rebuild() end,
+            tap = function()
+                self:askFields(title, {
+                    { value = l and title or "", label = tr("s6_f_label"), limit = Preset.MAX_LABEL, limit_key = "too_long_label" },
                     { value = text, label = tr("text_field"), limit = Preset.MAX_SUPPORT, limit_key = "too_long_support" },
                 }, function(v)
-                    local label = (v[1] or "") ~= "" and v[1] or self:t(l.label)
-                    self.model:setLabel(slot, key, { label = label, support = v[2] or "" }, self.lang)
+                    self.model:setLabel(slot, key, { label = v[1] or "", support = v[2] or "" }, self.lang)
                     self:rebuild()
-                end)
+                end, l and tr("s6_empty_removes", cname) or tr("off_panel_give", self:t(t.name)))
             end }
-        end
     end
-    for i = 1, #cards, 2 do pair(cards[i], cards[i + 1]) end
-    self:gap(6)
-    self:para(tr("ov_sub"), { face = self.f_small, color = GRAY_TEXT(), after = 0 })
+    local hint = self:boxw(tr("ov_sub"), self.f_small, self.inner)
+    local room = self:viewHeight() - self.y - S(6) - hint:getSize().h - S(2)
+    local air = max(S(3), min(S(13), floor((room - sum) / #rows)))
+    local w = self.inner
+    local function line(bb, x, y) bb:paintRect(x, y, w, 1, GRAY_D()) end
+    self:add{ x = self.pad, y = self.y, w = w, h = 1, draw = line }
+    for _i, r in ipairs(rows) do
+        local h = r.h + air
+        self:add{ x = self.pad, y = self.y, w = w, h = h, tap = r.tap, hold = r.hold, draw = function(bb, x, y)
+            local cy = y + floor(h / 2)
+            local ny = cy - floor(r.name:getSize().h / 2)
+            if r.on then fill(bb, x, cy - floor(box / 2), box, box, r.color, S(set and 7 or 4))
+            elseif not r.symbol then border(bb, x + S(2), cy - S(7), S(14), S(14), S(2), GRAY_D(), S(3)) end
+            if r.symbol then
+                -- Direto na cor, sem contorno. À noite as cores não invertem: o símbolo escuro pede a tinta clara.
+                local ink = not r.on and GRAY_OFF() or Screen.night_mode and WHITE or BLACK
+                Draw.paintInk(bb, r.symbol, x + floor((box - ssz) / 2), cy - floor(ssz / 2), ssz, ink)
+            end
+            if r.on then self:paintSample(bb, r.name, x + nx, ny, t.mask, r.color)
+            else r.name:paintTo(bb, x + nx, ny) end
+            r.body:paintTo(bb, x + tx, cy - floor(r.body:getSize().h / 2))
+            line(bb, x, y + h - 1)
+        end }
+        self.y = self.y + h
+    end
 end
 
 function Setup:supportFooter()
@@ -1269,7 +1705,7 @@ function Setup:supportFooter()
             right = { text = tr("s_save"), tap = function() self:finish() end },
         }
     else
-        local back = function() self.screen = self.ov_back or 3; self.scroll = 0; self:rebuild() end
+        local back = function() self.screen = self.ov_back or 4; self.scroll = 0; self:rebuild() end
         self.footer = { left = { text = tr("s_back"), tap = back }, right = { text = tr("adj_done"), tap = back } }
     end
 end
@@ -1344,13 +1780,16 @@ function Setup:paintTo(bb, x, y)
 end
 
 function Setup:paintHeader(bb, x, y)
-    if self.screen == 1 or self.adjust or self.screen > LAST then return end
+    if self.screen == 1 or self.adjust or (self.screen > LAST and self.screen ~= LIST) then return end
     local d, gap = S(10), S(6)
-    local total = LAST * d + (LAST - 1) * gap
+    -- Em tela com cor são cinco passos: o dos símbolos (3) não conta.
+    local steps, at = LAST, self.screen == LIST and 2 or self.screen
+    if not mono() then steps, at = LAST - 1, at > 3 and at - 1 or at end
+    local total = steps * d + (steps - 1) * gap
     local dx = x + floor((self.W - total) / 2)
     local dy = y + S(16)
-    for i = 1, LAST do
-        if i <= self.screen then fill(bb, dx, dy, d, d, BLACK, floor(d / 2))
+    for i = 1, steps do
+        if i <= at then fill(bb, dx, dy, d, d, BLACK, floor(d / 2))
         else border(bb, dx, dy, d, d, lw(), BLACK, floor(d / 2)) end
         dx = dx + d + gap
     end
@@ -1494,5 +1933,7 @@ Setup.ICON_ORDER = ICON_ORDER
 -- Para o guia do preset, que usa o mesmo jeito de montar a tela.
 Setup.h = { S = S, fill = fill, border = border, lw = lw, strong = strong, upper = upper,
     GRAY_E = GRAY_E, GRAY_D = GRAY_D, GRAY_TEXT = GRAY_TEXT }
+
+require("konnotation/nightspeed").fastNight(Setup)
 
 return Setup

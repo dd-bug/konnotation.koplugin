@@ -67,10 +67,10 @@ function Store:load()
                     -- Um segundo arquivo com o mesmo id é a versão modificada pela pessoa.
                     if not self.base[p.id] then
                         self.base[p.id] = p
-                        if i > 1 then Preset.keepOwnWords(p) end
+                        if i > 1 then Preset.addLanguages(p) end
                     else
                         p.modified = true
-                        Preset.keepOwnWords(p, self.base[p.id])
+                        Preset.addLanguages(p, self.base[p.id])
                     end
                 else
                     self.errors[#self.errors + 1] = { file = path, reason = err }
@@ -181,6 +181,18 @@ function Store:list(include_legacy)
     if last then rank[last] = math.huge end
     table.sort(out, function(a, b) return rank[a] < rank[b] end)
     if include_legacy and self.build_legacy then out[#out + 1] = self:get(Store.LEGACY_ID) end
+    return out
+end
+
+--- Os presets para experimentar um tema de cores. O Vanilla+ é a configuração crua, sem rótulos de verdade:
+--- só entra se estiver em uso (algum id de in_use) ou se a pessoa mudou alguma coisa nele.
+function Store:listWithLabels(in_use)
+    local keep = self:isModified(Store.FALLBACK_DEFAULT)
+    for _i, id in ipairs(in_use or {}) do keep = keep or id == Store.FALLBACK_DEFAULT end
+    local out = {}
+    for _i, p in ipairs(self:list()) do
+        if keep or p.id ~= Store.FALLBACK_DEFAULT then out[#out + 1] = p end
+    end
     return out
 end
 

@@ -4,7 +4,7 @@ Preset para ficção. Cada cor parte do significado que ganhou no patch *customi
 [ImSoRight](https://github.com/ImSoRight/KOReader.patches) (irritante, confuso, engraçado, fofo, importante, triste, amor, doce), e as
 categorias dizem do que se trata: o que você sentiu, a frase, a trama ou algo para retomar.
 
-Este arquivo tem o preset em **português** e em **inglês**. O nome do preset é o mesmo nos dois idiomas.
+Este arquivo tem o preset em **português**, **inglês**, **espanhol**, **francês** e **italiano**. O nome do preset é o mesmo em todos os idiomas.
 
 ---
 
@@ -164,4 +164,244 @@ Labels:
   8 turquoise  | label: look up | text: A word, a place, a fact or a reference to look up later.
   9 brown      | label: theory | text: My guess about what is coming. I'll check later if I was right.
  10 gray       | label: other | text: I want to come back for another reason. I'll explain in the note.
+```
+
+---
+
+## Español
+
+```
+PRESET
+Nombre: KS special
+Icono: dd-bug's sparkles
+Autoría: dd-bug
+Descripción: Para leer ficción con el corazón: lo que sentiste, las frases para guardar, los giros de la trama y lo que quieres retomar. Etiquetas inspiradas en los nombres que ImSoRight dio a los colores.
+
+CATEGORÍA 1 (guardado como underscore)
+Nombre: sentí
+Sobre la categoría: Lo que el libro provocó en ti. Risa, rabia, un nudo en la garganta: márcalo en el momento, sin tener que explicarlo. Meses después, estas marcas cuentan la historia de tu lectura.
+Máscara: wavy
+Símbolo del margen: none
+Etiquetas:
+  1 rojo       | etiqueta: ¡uf! | texto: Me dieron ganas de sacudir a alguien: un personaje, una decisión o toda la situación.
+  2 naranja    | etiqueta: ¿¿cómo?? | texto: No lo entendí, o no me lo podía creer. Tuve que leerlo otra vez.
+  3 morado     | etiqueta: me encantó | texto: Me encantó esta parte, con o sin motivo.
+  4 amarillo   | etiqueta: jajaja | texto: Me hizo reír, en voz alta o por dentro.
+  5 verde      | etiqueta: qué tierno | texto: Un momento pequeño y adorable que me dejó sonriéndole a la página.
+  6 rosa       | etiqueta: abrazo | texto: Consuelo y calidez: un lugar seguro en la historia.
+  7 azul       | etiqueta: ay, dolió | texto: Dolió. Tuve que parar un momento antes de pasar la página.
+  8 turquesa   | etiqueta: me habla | texto: Parece escrito para mí, o para algo que ya he vivido.
+  9 marrón     | etiqueta: en shock | texto: Me tomó por sorpresa. Todavía me estoy recuperando.
+ 10 gris       | etiqueta: otro | texto: Sentí otra cosa. Lo explico en la nota.
+
+CATEGORÍA 2 (guardado como lighten)
+Nombre: frase
+Sobre la categoría: Frases que vale la pena guardar por cómo están escritas. Incluso fuera de la escena, se sostienen solas. El color dice qué tiene de especial cada una.
+Máscara: highlighter
+Símbolo del margen: none
+Etiquetas:
+  1 rojo       | etiqueta: afilada | texto: Dice algo duro en pocas palabras, y da en el blanco.
+  2 naranja    | etiqueta: enigmática | texto: Esconde algo. Siento que significa más de lo que dice.
+  3 morado     | etiqueta: favorita | texto: La frase que escribiría en la primera página de un cuaderno.
+  4 amarillo   | etiqueta: ingeniosa | texto: Humor inteligente: una respuesta rápida, una broma bien puesta.
+  5 verde      | etiqueta: adorable | texto: Conquista por su ligereza y por su manera propia de decir las cosas.
+  6 rosa       | etiqueta: cariñosa | texto: Afecto hecho palabras, con cuidado y calidez.
+  7 azul       | etiqueta: dolorosa | texto: Tristeza, nostalgia o pérdida, dichas con belleza.
+  8 turquesa   | etiqueta: esencial | texto: Si solo pudiera guardar una frase para explicar el libro, quizá sería esta.
+  9 marrón     | (sin etiqueta)
+ 10 gris       | etiqueta: otra | texto: Vale la pena por otro motivo. Lo explico en la nota.
+
+CATEGORÍA 3 (guardado como invert)
+Nombre: trama
+Sobre la categoría: Los momentos que mueven la historia. Marcados de principio a fin, son un mapa del libro: abre la lista y recuérdalo todo antes de leer la continuación o de hablar de él.
+Máscara: thick underline
+Símbolo del margen: star
+Etiquetas:
+  1 rojo       | etiqueta: conflicto | texto: Una pelea, una rivalidad o un problema que pone a la gente en lados opuestos.
+  2 naranja    | etiqueta: misterio | texto: Una pregunta que la historia planteó y aún no ha respondido.
+  3 morado     | etiqueta: romance | texto: Un paso en la historia de amor: una mirada, una confesión, un primer beso.
+  4 amarillo   | (sin etiqueta)
+  5 verde      | etiqueta: amistad | texto: Dos personajes se acercan, o demuestran que pueden contar el uno con el otro.
+  6 rosa       | etiqueta: bondad | texto: Un gesto generoso que dice mucho de quien lo hizo.
+  7 azul       | etiqueta: pérdida | texto: Alguien o algo se ha ido: una muerte, una ruptura, una despedida.
+  8 turquesa   | etiqueta: clave | texto: Sin esta escena, la historia sería otra.
+  9 marrón     | etiqueta: giro | texto: La historia da un vuelco, y lo que sabía ya no vale.
+ 10 gris       | etiqueta: otro | texto: Importa para la historia de otra manera. Lo explico en la nota.
+
+CATEGORÍA 4 (guardado como strikeout)
+Nombre: retomar
+Sobre la categoría: Pasajes a los que volver cuando dejes de leer. Una duda, una teoría, un tema para conversar: márcalo y sigue, sin salir de la historia. El signo de interrogación del margen te ayuda a encontrarlo.
+Máscara: dotted
+Símbolo del margen: question
+Etiquetas:
+  1 rojo       | etiqueta: debatir | texto: No estoy de acuerdo, o conozco a alguien que no lo estará. Ideal para el club de lectura.
+  2 naranja    | etiqueta: entender | texto: No lo entendí del todo. Volveré con más tiempo.
+  3 morado     | etiqueta: releer | texto: Quiero leerlo otra vez, por puro gusto.
+  4 amarillo   | etiqueta: compartir | texto: Me recordó a alguien, o es demasiado bueno para guardármelo.
+  5 verde      | (sin etiqueta)
+  6 rosa       | (sin etiqueta)
+  7 azul       | (sin etiqueta)
+  8 turquesa   | etiqueta: buscar | texto: Una palabra, un lugar, un dato o una referencia para buscar después.
+  9 marrón     | etiqueta: teoría | texto: Lo que creo que va a pasar. Después veré si acerté.
+ 10 gris       | etiqueta: otro | texto: Quiero volver por otro motivo. Lo explico en la nota.
+```
+
+---
+
+## Français
+
+```
+PRESET
+Nom: KS special
+Icône: dd-bug's sparkles
+Auteur: dd-bug
+Description: Pour lire de la fiction avec le cœur : ce que vous avez ressenti, les phrases à garder, les tournants de l’intrigue et ce qu’il faudra revoir. Étiquettes inspirées des noms donnés aux couleurs par ImSoRight.
+
+CATÉGORIE 1 (enregistré comme underscore)
+Nom: ressenti
+À propos de la catégorie: Ce que le livre vous a fait ressentir. Rire, colère, gorge nouée : marquez-le sur le moment, sans rien expliquer. Des mois plus tard, ces marques racontent l’histoire de votre lecture.
+Masque: wavy
+Symbole de marge: none
+Étiquettes:
+  1 rouge      | étiquette: argh ! | texte: J’avais envie de secouer quelqu’un : un personnage, un choix ou toute la situation.
+  2 orange     | étiquette: hein ?! | texte: Je n’ai pas compris, ou je n’y croyais pas. J’ai dû relire.
+  3 violet     | étiquette: j’adore | texte: J’ai adoré ce passage, avec ou sans raison.
+  4 jaune      | étiquette: haha | texte: Ça m’a fait rire, tout haut ou en dedans.
+  5 vert       | étiquette: mignon | texte: Un petit moment adorable qui m’a fait sourire à la page.
+  6 rose       | étiquette: cocon | texte: Du réconfort, de la chaleur, un lieu sûr dans l’histoire.
+  7 bleu       | étiquette: aïe | texte: Ça fait mal. J’ai dû m’arrêter un instant avant de tourner la page.
+  8 turquoise  | étiquette: me parle | texte: Ce passage s’adresse à moi, ou à quelque chose que j’ai vécu.
+  9 marron     | étiquette: le choc | texte: Je ne l’ai pas vu venir. Je m’en remets encore.
+ 10 gris       | étiquette: autre | texte: J’ai ressenti autre chose. J’explique dans la note.
+
+CATÉGORIE 2 (enregistré comme lighten)
+Nom: phrase
+À propos de la catégorie: Des phrases à garder pour la façon dont elles sont écrites. Même hors de la scène, elles tiennent toutes seules. La couleur dit ce que chacune a de spécial.
+Masque: highlighter
+Symbole de marge: none
+Étiquettes:
+  1 rouge      | étiquette: tranchante | texte: Elle dit une chose dure en peu de mots, et touche juste.
+  2 orange     | étiquette: énigme | texte: Elle cache quelque chose. Je sens qu’elle en dit plus qu’il n’y paraît.
+  3 violet     | étiquette: favorite | texte: Celle que j’écrirais sur la première page d’un carnet.
+  4 jaune      | étiquette: futée | texte: De l’humour intelligent : une réplique rapide, une blague bien placée.
+  5 vert       | étiquette: charmante | texte: Elle séduit par sa légèreté et sa façon bien à elle de dire les choses.
+  6 rose       | étiquette: tendre | texte: De l’affection mise en mots, avec soin et chaleur.
+  7 bleu       | étiquette: poignante | texte: La tristesse, le manque ou la perte, dits avec beauté.
+  8 turquoise  | étiquette: clé | texte: Si je ne pouvais garder qu’une phrase pour expliquer le livre, ce serait peut-être elle.
+  9 marron     | (sans étiquette)
+ 10 gris       | étiquette: autre | texte: Elle mérite d’être gardée pour une autre raison. J’explique dans la note.
+
+CATÉGORIE 3 (enregistré comme invert)
+Nom: intrigue
+À propos de la catégorie: Les moments qui font avancer l’histoire. Marqués du début à la fin, ils dessinent une carte du livre : ouvrez la liste et retrouvez tout avant de lire la suite ou d’en parler.
+Masque: thick underline
+Symbole de marge: star
+Étiquettes:
+  1 rouge      | étiquette: conflit | texte: Une dispute, une rivalité ou un problème qui met les gens dans des camps opposés.
+  2 orange     | étiquette: mystère | texte: Une question posée par l’histoire, encore sans réponse.
+  3 violet     | étiquette: romance | texte: Un pas dans l’histoire d’amour : un regard, un aveu, un premier baiser.
+  4 jaune      | (sans étiquette)
+  5 vert       | étiquette: amitié | texte: Deux personnages se rapprochent, ou montrent qu’ils peuvent compter l’un sur l’autre.
+  6 rose       | étiquette: bonté | texte: Un geste généreux qui en dit long sur la personne qui l’a fait.
+  7 bleu       | étiquette: perte | texte: Quelqu’un ou quelque chose n’est plus là : une mort, une rupture, un adieu.
+  8 turquoise  | étiquette: moment clé | texte: Sans cette scène, l’histoire serait tout autre.
+  9 marron     | étiquette: tournant | texte: L’histoire bascule, et ce que je savais ne tient plus.
+ 10 gris       | étiquette: autre | texte: Ça compte pour l’histoire d’une autre façon. J’explique dans la note.
+
+CATÉGORIE 4 (enregistré comme strikeout)
+Nom: à revoir
+À propos de la catégorie: Des passages à retrouver quand vous arrêtez de lire. Un doute, une théorie, un sujet de discussion : marquez et continuez, sans quitter l’histoire. Le point d’interrogation dans la marge aide à les retrouver.
+Masque: dotted
+Symbole de marge: question
+Étiquettes:
+  1 rouge      | étiquette: débattre | texte: Je ne suis pas d’accord, ou je connais quelqu’un qui ne le sera pas. Bon pour un club de lecture.
+  2 orange     | étiquette: comprendre | texte: Je n’ai pas tout compris. J’y reviendrai avec plus de temps.
+  3 violet     | étiquette: relire | texte: Je veux le relire, juste pour le plaisir.
+  4 jaune      | étiquette: partager | texte: Ça m’a rappelé quelqu’un, ou c’est trop beau pour le garder pour moi.
+  5 vert       | (sans étiquette)
+  6 rose       | (sans étiquette)
+  7 bleu       | (sans étiquette)
+  8 turquoise  | étiquette: chercher | texte: Un mot, un lieu, un fait ou une référence à chercher plus tard.
+  9 marron     | étiquette: théorie | texte: Ce que je devine de la suite. Je verrai plus tard si j’avais raison.
+ 10 gris       | étiquette: autre | texte: Je veux y revenir pour une autre raison. J’explique dans la note.
+```
+
+---
+
+## Italiano
+
+```
+PRESET
+Nome: KS special
+Icona: dd-bug's sparkles
+Autore: dd-bug
+Descrizione: Per leggere narrativa con il cuore: ciò che hai provato, le frasi da conservare, le svolte della trama e ciò che vuoi rivedere. Etichette ispirate ai nomi che ImSoRight ha dato ai colori.
+
+CATEGORIA 1 (salvato come underscore)
+Nome: emozioni
+Sulla categoria: Ciò che il libro ti ha fatto provare. Risate, rabbia, un nodo alla gola: segnalo sul momento, senza spiegare. Mesi dopo, questi segni raccontano la storia della tua lettura.
+Maschera: wavy
+Simbolo del margine: none
+Etichette:
+  1 rosso      | etichetta: uffa! | testo: Avrei voluto scuotere qualcuno: un personaggio, una scelta o tutta la situazione.
+  2 arancione  | etichetta: eh?! | testo: Non ho capito, o non ci potevo credere. Ho dovuto rileggere.
+  3 viola      | etichetta: lo adoro | testo: Ho adorato questa parte, con o senza motivo.
+  4 giallo     | etichetta: ahahah | testo: Mi ha fatto ridere, ad alta voce o dentro di me.
+  5 verde      | etichetta: che carino | testo: Un momento piccolo e adorabile che mi ha fatto sorridere alla pagina.
+  6 rosa       | etichetta: coccola | testo: È stato come un abbraccio: conforto, calore, un posto sicuro nella storia.
+  7 blu        | etichetta: ahi | testo: Ha fatto male. Ho dovuto fermarmi un attimo prima di girare pagina.
+  8 turchese   | etichetta: mi parla | testo: Ha parlato proprio a me, o di qualcosa che ho vissuto.
+  9 marrone    | etichetta: shock | testo: Non me l’aspettavo. Mi sto ancora riprendendo.
+ 10 grigio     | etichetta: altro | testo: Ho provato qualcos’altro. Lo spiego nella nota.
+
+CATEGORIA 2 (salvato come lighten)
+Nome: frase
+Sulla categoria: Frasi da conservare per come sono scritte. Anche fuori dalla scena, si reggono da sole. Il colore dice che cosa ha di speciale ognuna.
+Maschera: highlighter
+Simbolo del margine: none
+Etichette:
+  1 rosso      | etichetta: tagliente | testo: Dice una cosa dura in poche parole, e colpisce nel segno.
+  2 arancione  | etichetta: enigmatica | testo: Nasconde qualcosa. Sento che significa più di quello che dice.
+  3 viola      | etichetta: preferita | testo: Il tipo di frase che scriverei sulla prima pagina di un quaderno.
+  4 giallo     | etichetta: arguta | testo: Umorismo intelligente: una risposta pronta, una battuta ben piazzata.
+  5 verde      | etichetta: deliziosa | testo: Conquista con la sua leggerezza e un modo tutto suo di dire le cose.
+  6 rosa       | etichetta: tenera | testo: Affetto messo in parole, con cura e calore.
+  7 blu        | etichetta: struggente | testo: Tristezza, nostalgia o perdita, dette con bellezza.
+  8 turchese   | etichetta: essenziale | testo: Se potessi tenere una sola frase per spiegare il libro, forse sarebbe questa.
+  9 marrone    | (senza etichetta)
+ 10 grigio     | etichetta: altra | testo: Vale la pena conservarla per un altro motivo. Lo spiego nella nota.
+
+CATEGORIA 3 (salvato come invert)
+Nome: trama
+Sulla categoria: I momenti che muovono la storia. Segnati dall’inizio alla fine, diventano una mappa del libro: apri la lista e ricorda tutto prima di leggere il seguito o di parlarne.
+Maschera: thick underline
+Simbolo del margine: star
+Etichette:
+  1 rosso      | etichetta: conflitto | testo: Una lite, una rivalità o un problema che mette le persone su fronti opposti.
+  2 arancione  | etichetta: mistero | testo: Una domanda che la storia ha posto e a cui non ha ancora risposto.
+  3 viola      | etichetta: amore | testo: Un passo nella storia d’amore: uno sguardo, una confessione, un primo bacio.
+  4 giallo     | (senza etichetta)
+  5 verde      | etichetta: amicizia | testo: Due personaggi si avvicinano, o dimostrano di poter contare l’uno sull’altro.
+  6 rosa       | etichetta: gentilezza | testo: Un gesto generoso che dice molto di chi lo ha fatto.
+  7 blu        | etichetta: perdita | testo: Qualcuno o qualcosa non c’è più: una morte, una rottura, un addio.
+  8 turchese   | etichetta: cruciale | testo: Senza questa scena, la storia sarebbe un’altra.
+  9 marrone    | etichetta: svolta | testo: La storia cambia direzione, e ciò che sapevo non vale più.
+ 10 grigio     | etichetta: altro | testo: Conta per la storia in un altro modo. Lo spiego nella nota.
+
+CATEGORIA 4 (salvato come strikeout)
+Nome: rivedere
+Sulla categoria: Passaggi a cui tornare quando smetti di leggere. Un dubbio, una teoria, un argomento di cui parlare: segna e vai avanti, senza uscire dalla storia. Il punto interrogativo nel margine ti aiuta a ritrovarli.
+Maschera: dotted
+Simbolo del margine: question
+Etichette:
+  1 rosso      | etichetta: discutere | testo: Non mi trova d’accordo, o conosco chi non lo sarà. Ottimo per un club del libro.
+  2 arancione  | etichetta: capire | testo: Non ho capito del tutto. Ci tornerò con più calma.
+  3 viola      | etichetta: rileggere | testo: Voglio rileggerlo, solo per il piacere di farlo.
+  4 giallo     | etichetta: mostrare | testo: Mi ha ricordato qualcuno, o è troppo bello per tenerlo per me.
+  5 verde      | (senza etichetta)
+  6 rosa       | (senza etichetta)
+  7 blu        | (senza etichetta)
+  8 turchese   | etichetta: cercare | testo: Una parola, un luogo, un fatto o un riferimento da cercare più tardi.
+  9 marrone    | etichetta: teoria | testo: La mia ipotesi su ciò che succederà. Poi vedrò se avevo ragione.
+ 10 grigio     | etichetta: altro | testo: Voglio tornarci per un altro motivo. Lo spiego nella nota.
 ```

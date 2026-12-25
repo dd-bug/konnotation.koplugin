@@ -18,7 +18,7 @@ local function stub(drawn)
     mod("device", { screen = { scaleBySize = function(_s, v) return v end } })
     mod("konnotation/draw", {
         NATIVE = { highlighter = "lighten", underline = "underscore", strike = "strikeout", invert = "invert" },
-        line = function(_bb, rect, mask, color) drawn[#drawn + 1] = { rect = rect, mask = mask, color = color } end,
+        inList = function(_bb, rect, mask, color) drawn[#drawn + 1] = { rect = rect, mask = mask, color = color } end,
         paint = function() end,
     })
     local RH = { highlight_colors = { { "Red", "red" }, { "Blue", "blue" } } }

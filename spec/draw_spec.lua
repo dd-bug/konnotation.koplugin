@@ -5,6 +5,7 @@ local function stub()
     local function mod(name, v) package.loaded[name] = v end
     package.loaded["konnotation/draw"] = nil
     mod("ffi/blitbuffer", {
+        ColorRGB32 = function(r, g, b) return { r = r, g = g, b = b } end,
         isColor8 = function(c) return type(c) == "table" and c.gray ~= nil end,
         COLOR_GRAY_4 = { gray = 4 }, COLOR_DARK_GRAY = { gray = 8 },
     })
@@ -54,6 +55,164 @@ describe("draw.lua", function()
             { x1 = 200, x2 = 400, stack = 1 } }, seg)
     end)
 
+    it("palavra guardada: o contorno termina logo depois da última letra, e as diagonais ficam dentro dele", function()
+        local bb = page()
+        Draw.line(bb, rect, "word", red, function() error("não chama o KOReader") end, {})
+        local x1, x2, top = 1e9, 0, 1e9
+        for _i, r in ipairs(bb.rects) do x1, x2, top = math.min(x1, r.x), math.max(x2, r.x + r.w), math.min(top, r.y) end
+        assert.are.equal(rect.x - 5, x1)      -- traço de 4 e um ponto de folga
+        assert.are.equal(rect.x + rect.w + 4, x2) -- só o traço
+        assert.are.equal(rect.y, top)
+        for _i, r in ipairs(bb.rects) do
+            if r.c.r == 0xFF then
+                assert.is_true(r.x >= x1 + 4 and r.x + r.w <= x2 - 4 and r.y >= rect.y + 4 and r.y + r.h <= rect.y + rect.h - 4)
+            end
+        end
+        assert.are.equal(Draw.OUTLINE_HEIGHT, Draw.heightOf("word", "thick"))
+    end)
+
+    describe("tons:", function()
+        local screen = require("device").screen
+        local function rgb(r, g, b) return { r = r, g = g, b = b } end
+        local function lum(c)
+            local function f(v) v = v / 255; return v <= 0.03928 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4 end
+            return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b)
+        end
+        local yellow, blue = rgb(255, 255, 51), rgb(0, 102, 255)
+        after_each(function() screen.night_mode = nil; Draw.adjust = nil end)
+
+        it("de dia, só as linhas claras e o quadriculado mudam", function()
+            assert.are.same(yellow, Draw.tone(yellow, "fill"))
+            assert.are.same(yellow, Draw.tone(yellow, "pattern"))
+            assert.is_true(lum(Draw.tone(yellow, "line")) < 0.5)
+            assert.are.same(blue, Draw.tone(blue, "line"))
+            assert.is_true(lum(Draw.tone(blue, "grid")) > lum(blue))
+        end)
+
+        it("à noite, faixas e padrões não disputam com a letra branca", function()
+            screen.night_mode = true
+            for _i, role in ipairs({ "fill", "pattern", "grid" }) do
+                assert.is_true(1.05 / (lum(Draw.tone(yellow, role)) + 0.05) > 4.5, role)
+            end
+            assert.are.same(yellow, Draw.tone(yellow, "line"))
+        end)
+
+        it("com o ajuste, a cor da pessoa só muda onde atrapalha", function()
+            local navy = rgb(0x1A, 0x23, 0x7E)
+            Draw.adjust = true
+            assert.is_true(lum(Draw.tone(navy, "fill")) > 0.35)
+            assert.are.same(navy, Draw.tone(navy, "line"))
+            screen.night_mode = true
+            assert.is_true(lum(Draw.tone(navy, "line")) > 0.14)
+            assert.is_true(lum(Draw.tone(navy, "fill")) < 0.11)
+            Draw.adjust = false
+            assert.are.same(navy, Draw.tone(navy, "line"))
+        end)
+
+        it("um marca-texto em cima de outro não esconde a letra", function()
+            local red, blue = rgb(0xFF, 0x7A, 0x7A), rgb(0x86, 0xB9, 0xF7)
+            local a, b = Draw.tone(red, "fill"), Draw.overFill(Draw.tone(blue, "fill"), 1)
+            assert.is_true(lum(rgb(a.r * b.r / 255, a.g * b.g / 255, a.b * b.b / 255)) > 0.2)
+            screen.night_mode = true
+            a, b = Draw.tone(red, "fill"), Draw.overFill(Draw.tone(blue, "fill"), 1)
+            local function over(x, y) return 255 - (255 - x) * (255 - y) / 255 end
+            assert.is_true(lum(rgb(over(a.r, b.r), over(a.g, b.g), over(a.b, b.b))) < 0.19)
+        end)
+    end)
+
+    describe("altura dos disfarces:", function()
+        it("sem escolha é a média; os contornos têm altura fixa", function()
+            assert.are.equal(80, Draw.heightOf("stripes"))
+            assert.are.equal(80, Draw.heightOf("highlighter"))
+            assert.are.equal(100, Draw.heightOf("dots", "thick"))
+            assert.are.equal(65, Draw.heightOf("grid", "slim"))
+            assert.are.equal(80, Draw.heightOf("outline", "slim"))
+            assert.are.equal(80, Draw.heightOf("frame", "slim"))
+            assert.are.equal(80, Draw.heightOf("outline", "thick"))
+            assert.are.equal(80, Draw.heightOf("frame"))
+            for _i, m in ipairs({ "underline", "double", "wavy", "strike", "sidebar", "none" }) do
+                assert.is_nil(Draw.heightOf(m, "slim"), m)
+            end
+        end)
+
+        it("a daqui e a do KOReader são a mesma: quem mudou por último leva o outro", function()
+            local old, g = rawget(_G, "G_reader_settings"), {}
+            _G.G_reader_settings = { readSetting = function(_s, k) return g[k] end,
+                saveSetting = function(_s, k, v) g[k] = v end, delSetting = function(_s, k) g[k] = nil end }
+            assert.are.equal("medium", Draw.syncHeight())
+            assert.are.equal(80, g.highlight_height_pct)
+            g.highlight_height_pct = 65
+            assert.are.equal("slim", Draw.syncHeight())
+            g[Draw.KEY_HEIGHT] = "thick"
+            Draw.syncHeight()
+            assert.is_nil(g.highlight_height_pct)
+            g.highlight_height_pct = 73
+            assert.are.equal(73, Draw.syncHeight())
+            assert.are.equal(73, Draw.heightNow("stripes"))
+            g = { highlight_height_pct = 50 } -- na primeira vez, vale a do KOReader se só ela foi mexida
+            assert.are.equal(50, Draw.syncHeight())
+            g = { highlight_height_pct = 50, [Draw.KEY_HEIGHT] = "slim" }
+            assert.are.equal("slim", Draw.syncHeight())
+            assert.are.equal(65, g.highlight_height_pct)
+            _G.G_reader_settings = old
+        end)
+
+        it("quem mudou a altura no KOReader continua com ela, até escolher uma aqui", function()
+            assert.are.equal(50, Draw.heightOf("highlighter", nil, 50))
+            assert.are.equal(50, Draw.heightOf("invert", nil, 50))
+            assert.are.equal(80, Draw.heightOf("stripes", nil, 50))
+            assert.are.equal(100, Draw.heightOf("highlighter", "thick", 50))
+        end)
+
+        it("os lados do contorno ficam fora do texto, com uma folga", function()
+            local function sides(height, extra)
+                local bb, ctx = page(), { margin_x = 60, bar_gap = 4, height = height }
+                for k, v in pairs(extra or {}) do ctx[k] = v end
+                Draw.line(bb, rect, "frame", red, function() end, ctx)
+                local l, r = bb.rects[3], bb.rects[4]
+                return l.x + l.w, r.x
+            end
+            assert.are.same({ 97, 403 }, { sides(80) })
+            -- no meio de uma linha dividida em pedaços, não sai para o lado
+            local inner = sides(80, { joins_left = true })
+            assert.is_true(inner > 100)
+        end)
+
+        it("nas listas de anotações, a altura é a mesma da página", function()
+            local old = rawget(_G, "G_reader_settings")
+            _G.G_reader_settings = { readSetting = function() end }
+            finally(function() _G.G_reader_settings = old end)
+            for _i, m in ipairs({ "highlighter", "invert", "stripes", "frame" }) do
+                local bb, inverted = page(), nil
+                bb.invertRect = function(_s, _x, y, _w, h) inverted = { y = y, h = h } end
+                Draw.inList(bb, rect, m, red, { margin_x = 60, bar_gap = 4 })
+                local list = inverted and { inverted } or bb.rects
+                assert.is_true(#list > 0, m)
+                for _j, r in ipairs(list) do
+                    assert.is_true(r.y >= 204 and r.y + r.h <= 236, m)
+                end
+            end
+        end)
+
+        it("o desenho fica no meio da linha, dentro da altura", function()
+            for _i, m in ipairs({ "stripes", "stripes2", "dots", "waves", "diagonal", "grid", "crosshatch" }) do
+                local bb = page()
+                Draw.line(bb, rect, m, red, function() end, { margin_x = 60, bar_gap = 4, height = 80 })
+                assert.is_true(#bb.rects > 0, m)
+                for _j, r in ipairs(bb.rects) do
+                    assert.is_true(r.y >= 204 and r.y + r.h <= 236, m)
+                    assert.is_true(r.x >= 100 and r.x + r.w <= 400, m)
+                end
+            end
+            local got
+            Draw.line(page(), rect, "highlighter", red, function(n, r) got = { n, r } end, { height = 80 })
+            assert.are.same({ "lighten", { x = 100, y = 204, w = 300, h = 32 } }, got)
+            Draw.line(page(), rect, "highlighter", red, function(n, r) got = { n, r } end, {})
+            assert.are.same({ "lighten" }, got)
+            assert.are.equal(200, rect.y) -- a linha do livro não muda
+        end)
+    end)
+
     it("todos os desenhos funcionam sem erro e ficam perto da linha", function()
         local masks = { "highlighter", "underline", "double", "sidebar", "wavy", "zigzag",
             "dashed", "dotted", "strike", "outline", "invert", "none", "thin", "thick", "frame", "stripes", "stripes2",
@@ -61,11 +220,11 @@ describe("draw.lua", function()
         for _i, d in ipairs(masks) do
             local bb, native = page(), nil
             Draw.line(bb, rect, d, red, function(n) native = n end, { margin_x = 60, bar_gap = 4 })
-            if d == "underline" then
-                -- Sublinhado próprio, mais grosso; o KOReader só põe a marca de nota ("none").
+            if d == "underline" or d == "strike" then
+                -- Traço próprio; o KOReader só põe a marca de nota ("none").
                 assert.are.equal("none", native)
                 assert.are.equal(1, #bb.rects)
-                assert.is_true(bb.rects[1].h >= 2)
+                assert.is_true(bb.rects[1].h >= (d == "underline" and 2 or 1))
             elseif Draw.NATIVE[d] then
                 assert.is_not_nil(native, d)
                 assert.are.equal(0, #bb.rects, d)
@@ -177,5 +336,52 @@ describe("draw.lua", function()
             local nx, n = fit(x, 1000)
             assert.is_true(nx >= 4 and nx + n <= 996)
         end
+    end)
+
+    describe("símbolos das cores na mesma linha", function()
+        local rect = { x = 200, y = 100, w = 300, h = 54 }
+        local function share(n, text_x)
+            local boxes, icons = {}, {}
+            for i = 1, n do boxes[i], icons[i] = { x = 30, y = 100, w = 60, h = 54 }, "i" .. i end
+            Draw.shareLine(boxes, icons, rect, "/p", Draw.symbolsRight(n, text_x, 4, false))
+            return boxes
+        end
+
+        it("diminuem conforme aparece mais um, sem se encostar nem sair da tela", function()
+            local before
+            for n = 1, 4 do
+                local b = share(n, 106)
+                if before then assert.is_true(b[1].w < before) end
+                before = b[1].w
+                assert.is_true(b[1].x >= 0)
+                assert.is_true(b[n].x + b[n].w <= 106)
+                for i = 2, n do assert.is_true(b[i].x > b[i - 1].x + b[i - 1].w) end
+                for i = 1, n do assert.is_true(b[i].y >= rect.y and b[i].y + b[i].h <= rect.y + rect.h) end
+            end
+        end)
+
+        it("na menor margem cabem dois, os dois legíveis", function()
+            assert.is_true(Draw.leastMargin(4) >= 2 * Draw.MIN_ICON())
+            assert.is_true(share(2, 106)[1].w >= Draw.MIN_ICON())
+        end)
+
+        it("ficam na mesma coluna, com ou sem barra lateral, um ou dois na linha", function()
+            local m = Draw.leastMargin(4)
+            local right = Draw.symbolsRight(1, m, 4, true)
+            assert.are.equal(right, Draw.symbolsRight(1, m, 4, false))
+            assert.are.equal(right, Draw.symbolsRight(2, m, 4, false))
+        end)
+
+        it("sem margem (PDF), diz que não cabe em vez de desenhar um borrão", function()
+            assert.is_true(Draw.symbolsFit(2, Draw.leastMargin(4)))
+            assert.is_false(Draw.symbolsFit(1, 9))
+        end)
+
+        it("com três na linha, a margem pedida cresce para os três ficarem do tamanho de dois", function()
+            local two, three = Draw.leastMargin(4), Draw.leastMargin(4, 3)
+            assert.are.equal(two, Draw.leastMargin(4, 2))
+            assert.is_true(three > two)
+            assert.is_true(share(3, three)[1].w >= share(2, two)[1].w - 1)
+        end)
     end)
 end)

@@ -4,7 +4,7 @@
 
 [English](README.md) · Português
 
-[O que ele faz](#o-que-ele-faz) · [Passo a passo](#passo-a-passo) · [ZenOS e Annotations Viewer](#funciona-com-o-zenos-e-o-annotations-viewer) · [Presets](#presets) · [Criadores de presets e figurinhas](#crie-presets-e-figurinhas-no-navegador) · [Instalar](#instalar) · [O que foi testado](#o-que-foi-testado) · [Agradecimentos](#agradecimentos)
+[O que ele faz](#o-que-ele-faz) · [Passo a passo](#passo-a-passo) · [ZenOS e Annotations Viewer](#funciona-com-o-zenos-e-o-annotations-viewer) · [Presets](#presets) · [Criadores de presets e figurinhas](#crie-presets-e-figurinhas-no-navegador) · [Instalar](#instalar) · [Wiki](https://dd-bug.github.io/wiki/) · [O que foi testado](#o-que-foi-testado) · [Agradecimentos](#agradecimentos)
 
 </div>
 
@@ -14,7 +14,9 @@ O **KOnnotation Suite** é uma **suíte de leitura ativa** (*active reading suit
 - **Notas fáceis de ver.** Toque num destaque e a nota abre ali mesmo, ao lado do texto.
 - **Emojis e figurinhas.** Ponha emojis nas notas e cole figurinhas na página, cada uma ligada à sua nota.
 
-Funciona no KOReader puro e com o [ZenOS](https://github.com/xZenLabs/zen-os): quase todas as telas são iguais nos dois; onde muda, aparecem lado a lado. As imagens estão em inglês, mas o plugin também fala português.
+Funciona no KOReader puro e com o [ZenOS](https://github.com/xZenLabs/zen-os): quase todas as telas são iguais nos dois; onde muda, aparecem lado a lado. As imagens estão em inglês, mas o plugin fala português, inglês, espanhol, francês e italiano.
+
+Esta página é o passeio. Para o passo a passo de cada coisa, há uma [wiki](https://dd-bug.github.io/wiki/), nos mesmos cinco idiomas.
 
 <img src="docs/readme/idea.webp" width="900" alt="A mesma página sem o plugin e com ele">
 
@@ -24,24 +26,30 @@ Funciona no KOReader puro e com o [ZenOS](https://github.com/xZenLabs/zen-os): q
 |---|---|
 | **Marcar** | Categoria e rótulo num painel pequeno, ao lado do texto |
 | **Anotar** | Notas com emojis, kaomoji e emoticons clássicos |
+| **Guardar palavras** | Uma palavra do dicionário fica no livro com o significado, a um toque de distância |
 | **Colar figurinhas** | Em qualquer lugar da página. Elas acompanham o texto quando a letra muda |
 | **Encolher para caber** | O *Auto* encolhe a figurinha para ela caber na margem e não cobrir o texto |
 | **Abrir espaço** | As margens do livro também podem aumentar para caber as figurinhas |
 | **Reconhecer de longe** | 21 disfarces, 24 símbolos na margem, etiquetas e ícones seus |
+| **Mudar as cores** | Nove temas de cores, com nomes de livros |
+| **Ler sem depender da cor** | Um símbolo para cada cor, se algumas parecem iguais para você ou se a sua tela não tem cor |
 | **Escolher um preset** | Quatro incluídos, cinco exemplos para copiar, ou o seu. Um por livro, se quiser |
 | **Criar no navegador** | Um [criador de presets e um de figurinhas](https://dd-bug.github.io/), sem instalar nada |
 | **Reencontrar** | Busca e filtro por categoria ou rótulo |
+| **Exportar** | Os destaques saem do KOReader com a categoria e o rótulo |
 | **Combinar com outros** | Entra no ZenOS e no Annotations Viewer, se você usar |
 | **Sincronizar com o BookOrbit** | Destaques e notas passam pela sincronização dele, e as figurinhas voltam junto |
 | **Sair quando quiser** | Os destaques são do próprio KOReader. Sem o plugin, eles continuam no livro |
 
-> **Situação: 0.9.x, a caminho da 1.0.** Uso no meu Kindle, e cada versão é testada no emulador do KOReader.
+> **Situação: a caminho da 1.0.** Uso no meu Kindle, e cada versão é testada no emulador do KOReader.
 
 ## Passo a passo
 
 ### Primeira vez
 
-Na primeira vez que você abre um livro depois de instalar, aparece uma configuração curta. Ela passa pelos presets, disfarces, rótulos e margens, com o KS special já marcado como sugestão. Nada ali é definitivo: dá para mudar tudo depois, no menu do plugin.
+Na primeira vez que você abre um livro depois de instalar, aparece uma configuração curta. Você escolhe o idioma, um preset (o KS special já vem marcado como sugestão), as categorias e os disfarces que quer, e o que acontece ao selecionar um trecho. No fim dá para treinar, sem mexer no livro. Numa tela sem cor, um passo a mais oferece um símbolo para cada cor.
+
+Sem tempo agora? *Usar o padrão* deixa tudo funcionando com o Vanilla+. Nada ali é definitivo: dá para mudar tudo depois, no menu do plugin.
 
 <img src="docs/readme/setup.webp" width="900" alt="A configuração rápida">
 
@@ -52,10 +60,18 @@ Tudo começa com o gesto que você já conhece: segurar uma palavra, arrastar e 
 <img src="docs/readme/walk-mark.webp" width="900" alt="Cinco passos: selecionar, abrir o painel, escolher categoria e rótulo, voltar ao destaque, escrever uma nota">
 
 1. **Selecione o texto** e toque em Destacar, no menu que você já usa.
-2. **O painel abre** com a última combinação usada, sem cobrir o trecho.
+2. **O painel abre** com a última combinação usada, sem cobrir o trecho. Quer menos toques? Em *Ao marcar* › *Ao selecionar um trecho*, o painel pode abrir direto, ou o *Smart Highlight* pode marcar na hora com a sua última combinação. Quando o painel abre sozinho, o trecho só vira destaque quando você toca num rótulo: antes disso, dá para ajustar, traduzir ou desistir. Se você for direto para a nota ou a figurinha, ele é marcado com a última combinação, e dá para trocar depois.
 3. **Escolha a categoria e o rótulo.** A categoria responde "por que marquei?" e o rótulo, "o que achei?". O trecho muda enquanto você toca.
-4. **Volte quando quiser:** toque no destaque e a ficha dele abre, com a nota. "Trocar" abre os rótulos de novo.
-5. **Escreva uma nota**, se quiser. O botão Emoji tem emojis, kaomoji e emoticons clássicos, e lembra os que você mais usa.
+4. **Volte quando quiser:** toque no destaque e a ficha dele abre, com a nota. *Trocar* abre os rótulos de novo, e a lixeira apaga, com a opção de desfazer. Se ainda não há nota, os rótulos já aparecem abertos.
+5. **Escreva uma nota**, se quiser: toque no lápis. O botão Emoji tem emojis, kaomoji e emoticons clássicos, e lembra os que você mais usa. Escolheu o errado? O botão de apagar, no canto, tira da nota, e a janela continua aberta.
+
+### Palavras e significados
+
+Procurou uma palavra? Guarde com o significado, ali mesmo onde você a encontrou.
+
+<img src="docs/readme/words.webp" width="900" alt="Dois passos: o dicionário com o botão Guardar com significado e a palavra guardada, com o significado na ficha">
+
+No dicionário, toque em **Guardar com significado** (no ZenOS, fica embaixo dos ícones). A palavra ganha um contorno só dela, diferente dos seus destaques, e o significado vai para a nota. Toque na palavra quando quiser reler. Para desligar: menu do plugin › *Dicionário e plugins* › *Guardar palavras com o significado*. As palavras já guardadas continuam no livro.
 
 ### Figurinhas
 
@@ -63,12 +79,12 @@ Tem trecho que não precisa de palavras. A figurinha responde com uma expressão
 
 <img src="docs/readme/walk-sticker.webp" width="900" alt="Oito passos para colar e ajustar uma figurinha">
 
-1. **Toque em Figurinha**, no painel ou na ficha.
-2. **Abra espaço, se quiser.** A pergunta só aparece em livros de margem estreita, e uma vez por livro.
-3. **Escolha uma.** Cada aba é um pacote.
-4. **Toque onde quer colar:** na margem, entre linhas ou em cima do texto.
-5. **Pronto.** Ela fica presa à palavra mais próxima e acompanha o texto.
-6. **Ajuste.** P, M e G são uma, duas e três linhas de texto. Os botões − e + acertam o tamanho aos poucos, e as setas giram.
+1. **Toque no botão de figurinha**, no painel ou na ficha.
+2. **Escolha uma.** Cada aba é um pacote, e a estrela guarda as recentes e as mais usadas. Ela já aparece na página, ao lado do trecho.
+3. **Leve para onde quiser:** na margem, entre linhas ou em cima do texto. Toque no lugar, arraste ou use as setas para acertar. Enquanto você arrasta, o cartão sai da frente.
+4. **Ajuste no mesmo cartão.** P, M e G são uma, duas e três linhas de texto. Os botões − e + acertam o tamanho aos poucos, e as setas curvas giram. A *Transparência* deixa o texto aparecer por baixo: para usar, segure o cadeado.
+5. **Toque em Pronto.** Nada é guardado antes disso, e Cancelar desfaz tudo. A figurinha fica presa à palavra mais próxima e acompanha o texto quando a letra muda.
+6. **Não coube na margem?** O plugin pergunta uma vez por livro o que fazer em cada lado. Você também pode responder para todos os livros.
 7. **Ela faz parte da nota:** abra o destaque e ela está lá.
 8. **E aparece nas listas**, como a do Annotations Viewer.
 
@@ -82,17 +98,25 @@ Cada livro tem uma margem, e a figurinha que fica ótima em um pode cobrir as pa
 
 A figurinha está sempre em **G** (L, em inglês). Na margem estreita ela encolhe para não cobrir o texto, e o **Auto** acende. Quando a margem aumenta, ela volta a crescer. Se nem o menor tamanho couber, vale o que você escolheu.
 
-Isso vale para figurinhas coladas na margem, dos dois lados, e nunca muda a margem do livro. Para desligar: menu do plugin › *Figurinhas* › *Caber na margem (auto)*.
+**Quando o Auto acende:** as três coisas precisam acontecer juntas.
+
+1. A figurinha está colada na margem, e não em cima do texto.
+2. A opção daquele lado é *Diminuir a figurinha*.
+3. O tamanho que você escolheu não cabe ali.
+
+O Auto é um aviso, não um botão de ligar: toque nele para ver o que significa. Ele nunca muda a margem do livro. Para escolher outra opção para cada lado: menu do plugin › *Figurinhas* › *Figurinha maior que a margem*.
 
 #### A margem aumenta para caber as figurinhas
 
 <img src="docs/readme/room.webp" width="900" alt="Três passos: página com margens estreitas, a pergunta sobre abrir espaço e a página com margens maiores e a figurinha ao lado do texto">
 
-1. **Você toca em Figurinha num livro de margens estreitas.** Se nem uma figurinha pequena couber de algum lado, o plugin pergunta se você quer abrir espaço.
-2. **Você escolhe:** dos dois lados, só à esquerda, só à direita ou manter como está. Marque a caixinha para usar a mesma resposta em todos os livros, e ele não pergunta mais.
-3. **A margem abre só o necessário** para uma figurinha **M**, calculada pela letra do livro. O texto se rearruma e seu destaque continua no lugar.
+1. **Você cola uma figurinha que não cabe na margem.** Depois do Pronto, o plugin pergunta o que fazer. É uma vez por livro, com os dois lados juntos, e uma página pequena mostra como fica cada escolha.
+2. **Você escolhe para cada lado:** *Abrir espaço na margem*, *Diminuir a figurinha* ou *Deixar como está*. Marque *Usar esta resposta em todos os livros*, e ele não pergunta mais.
+3. **A margem abre só o necessário** para aquela figurinha, e só do lado em que você colou. O texto se rearruma e seu destaque continua no lugar.
 
-A margem nunca diminui, e só abrir um livro não muda nada. Para trocar a resposta ou voltar às margens originais: menu do plugin › *Figurinhas* › *Margem para figurinhas*.
+**Se você apagar todas as figurinhas de um lado**, a margem dele continua aberta, para a página não mudar de surpresa. Prefere que ela volte? Escolha *Voltar ao que era* na mesma pergunta, ou ligue depois no menu.
+
+Só abrir um livro não muda nada. Para trocar a resposta: menu do plugin › *Figurinhas* › *Figurinha maior que a margem*, neste livro ou em todos.
 
 **Seus pacotes:** uma pasta com imagens já é um pacote. Ponha a pasta, ou um `.zip`, em `koreader/konnotation/figurinhas/` e abra a janela de figurinhas. O [criador de figurinhas](https://dd-bug.github.io/) prepara as imagens e o `.zip` para você. Veja o [guia](docs/guia-para-criar-figurinhas.md).
 
@@ -119,7 +143,7 @@ O KOnnotation Suite funciona sozinho, no KOReader puro. Se você também usa um 
 | **Filtros** | Os estilos aparecem com os nomes das suas categorias | Os estilos aparecem com os nomes das suas categorias |
 | **Detalhes** | — | Estilos e cores aparecem com os nomes do seu preset |
 
-Cada livro usa o preset dele, também nas listas. Prefere como era antes? No menu do plugin, abra *Aparência* e desligue *Rótulos no Annotations Viewer*; vale para os dois.
+Cada livro usa o preset dele, também nas listas. Prefere como era antes? No menu do plugin, abra *Dicionário e plugins* e desligue *Rótulos no Annotations Viewer*; vale para os dois.
 
 ## Funciona com o BookOrbit
 
@@ -150,24 +174,34 @@ O **disfarce** é como a categoria aparece no texto: sublinhado, ondulado, moldu
 
 <img src="docs/readme/masks.webp" width="900" alt="A lista de disfarces e os símbolos da margem">
 
+### Cores e acessibilidade
+
+<img src="docs/readme/colors.webp" width="900" alt="Os temas de cores, a prévia de um tema, um símbolo para cada cor, e a mesma página com símbolos, em preto e branco e no modo escuro">
+
+Os **temas de cores** mudam as dez cores de uma vez: Wonderland, Emma, Dorian Gray, Oz, Wuthering Heights, Don Quixote, Moby Dick, Walden e Secret Garden. A prévia usa as suas categorias e conta onde cada tema funciona melhor e no que prestar atenção. Só as cores mudam: categorias, rótulos e notas continuam iguais.
+
+Os **símbolos das cores** dão um símbolo para cada cor, o mesmo em todas as categorias e presets, na margem e no painel. Escolha entre *Figuras*, *Formas simples* e [ColorSym](https://colorsym.com). Eles ajudam se algumas cores parecem iguais para você, ou se a sua tela não tem cor. Enquanto estão ligados, os símbolos das categorias não aparecem, e valem as cores do próprio plugin. Ao desligar, tudo volta a ser como era.
+
 ### Todas as configurações, e onde ficam
 
 | No menu do plugin | O que dá para mudar |
 |---|---|
 | **Preset deste livro** | O preset do livro aberto, ou *Seguir o padrão*. Também ficam aqui: o padrão para os livros novos, *Usar um arquivo meu…*, *Salvar como meu preset* e *Voltar ao original* |
 | **Categorias e rótulos** | O nome do preset, as categorias, os rótulos e o texto curto que explica cada um |
-| **Disfarces e símbolos** | Para cada categoria: o disfarce e o que vai na margem (um dos 24 símbolos, um ícone seu, uma etiqueta de até 3 letras, ou nada), em preto ou na cor do rótulo. Dá também para desligar uma categoria que você não usa |
+| **Disfarces e símbolos** | Para cada categoria: o disfarce e o que vai na margem (um dos 24 símbolos, um ícone seu, uma etiqueta de até 3 letras, ou nada), em preto ou na cor do rótulo. Dá também para desligar uma categoria que você não usa. *Altura dos disfarces em faixa*, para os que cobrem o texto (marca-texto, invertido, listras e padrões): *Grossa* (a linha inteira), *Média* (aparece o espaço entre as linhas) ou *Fina*. *Espaço para os símbolos* (automático, sempre ou nunca) |
 | **Reorganizar destaques** | Mudou o preset, ou mudou de ideia? Troque a categoria e o rótulo dos destaques deste livro, em grupos ou um a um. Dá para desfazer |
-| **Aparência** | A letra do plugin · as notas na ficha (letra, tamanho, alinhamento e quantas linhas aparecem) · a fonte de emojis · *Espaço para os símbolos* (automático, sempre ou nunca) · *Rótulos no Annotations Viewer* · o idioma (português ou inglês) |
-| **Figurinhas** | *Caber na margem (auto)*, *Margem para figurinhas* (neste livro ou em todos), como adicionar um pacote e quais pacotes aparecem. Segure o nome de um pacote para ver ou editar o crédito |
-| **Configuração rápida** | Abre de novo as primeiras telas, quando você quiser |
-| **Sobre e atualização** | *Procurar atualização*, *Verificar Annotations Viewer e Zen* (se os rótulos não aparecerem nas listas) e *Recomeçar do zero* |
+| **Cores e acessibilidade** | *Temas de cores*, *Símbolos das cores* e *Ajustar cores para leitura* (já vem ligado: as cores que você trocou no ZenOS ou com um patch só mudam onde atrapalham a leitura) |
+| **Ao marcar** | *Ao selecionar um trecho* (mostrar o menu, abrir o painel, ou *Smart Highlight*, que marca na hora) · *“Mais” sempre aberto* (no painel, na ficha ou nos dois) · *Botões do “Mais”* (a ordem, e quais ficam fora de Outros) · *Aviso de desfazer ao apagar* |
+| **Dicionário e plugins** | *Guardar palavras com o significado* · *Exportar com categoria e rótulo* · *Rótulos no Annotations Viewer* · *Mostrar a aba no Zen mode*, se você usa o ZenOS · as opções do FloatDict, se você usa |
+| **Figurinhas** | *Figurinha maior que a margem* (para cada lado, neste livro ou em todos), como adicionar um pacote e quais pacotes aparecem. Segure o nome de um pacote para ver ou editar o crédito |
+| **Letra e notas** | A letra do plugin · as notas na ficha (letra, tamanho, alinhamento e quantas linhas aparecem) · a fonte de emojis |
+| **Configuração e ajuda** | *Configuração rápida* (as primeiras telas de novo) · *O que há de novo* (um guia curto) · o idioma · *Procurar atualização* · *Verificar Annotations Viewer e Zen* (se os rótulos não aparecerem nas listas) · *Recomeçar do zero* |
 
 Ficou em dúvida sobre alguma opção? Segure qualquer item do menu e ele se explica. No painel, segure uma categoria ou um rótulo para ler o texto dele.
 
-Num destaque já feito, a ficha também deixa ajustar onde o trecho começa e termina, ou apagar o destaque. Com o ZenOS, dá ainda para fixar a página.
+O painel e a ficha também deixam ajustar onde o trecho começa e termina. Toque nas setas de *Início* e *Fim* para andar uma palavra por vez: a ficha mostra o trecho enquanto ele muda, *Pronto* guarda e *Cancelar* volta ao que era. Num trecho longo, abra *Mais › Estender trecho* e segure a palavra até onde ele deve ir, mesmo em outra página. Se você apagar um destaque, um aviso pequeno deixa desfazer; dá para desligar em *Ao marcar*. Com o ZenOS, dá ainda para fixar a página.
 
-Prefere um gesto? No gerenciador de gestos do KOReader, *KOnnotation Suite: categorias e rótulos* mostra o seu preset inteiro.
+Prefere um gesto? No gerenciador de gestos do KOReader, *KOnnotation Suite: categorias e rótulos* mostra o seu preset inteiro, e *KOnnotation Suite: símbolos das cores* liga e desliga os símbolos.
 
 ## Presets
 
@@ -238,7 +272,7 @@ O KOReader já guarda um estilo e uma cor em cada destaque. O KOnnotation Suite 
 - Os rótulos não são gravados no livro. Mude o nome de um no preset e todos os livros acompanham.
 - A figurinha é uma linha curta no fim da nota, como `[figurinha: reactions/enchanted]`. O lugar dela fica guardado no destaque.
 - O marrom é uma cor acrescentada pelo plugin.
-- Livros que já tinham destaques abrem como **Legacy**: ficam como o KOReader mostra, até você escolher um preset.
+- Livros que já tinham destaques abrem como **Legacy**: ficam como o KOReader mostra, até você escolher um preset. Para voltar, escolha **Legacy** de novo em **Preset deste livro**.
 
 </details>
 
@@ -251,22 +285,22 @@ O KOReader já guarda um estilo e uma cor em cada destaque. O KOnnotation Suite 
 
 | Para… | Faça isto |
 |---|---|
-| **Atualizar** | Menu do plugin › *Sobre e atualização* › *Procurar atualização* |
+| **Atualizar** | Menu do plugin › *Configuração e ajuda* › *Procurar atualização* |
 | **Recomeçar** | Mesmo menu › *Recomeçar do zero*. Apaga presets, ícones e figurinhas seus, e mantém destaques e notas |
 | **Remover** | Apague a pasta. Destaques e notas ficam no livro; disfarces, rótulos e imagens deixam de aparecer |
 
 ## O que foi testado
 
-Estas são as versões testadas junto com o KOnnotation Suite. O modo escuro e o FloatDict, na imagem, são duas das situações conferidas.
+Estas são as versões testadas junto com o KOnnotation Suite. Com o FloatDict, toque no botão Highlight dele para marcar na hora, ou segure para abrir o painel. O botão Save também pode marcar a palavra no livro, com o significado.
 
-<img src="docs/readme/tested.webp" width="900" alt="Modo escuro e FloatDict">
+<img src="docs/readme/tested.webp" width="900" alt="A janela do FloatDict com os botões, e uma palavra guardada por ele, com o significado na ficha">
 
 | Com | Versão | Resultado |
 |---|---|---|
 | [KOReader](https://github.com/koreader/koreader) | 2026.07 | Tudo o que está nesta página |
 | [ZenOS](https://github.com/xZenLabs/zen-os) | 4.4.2 | Usa os ícones, a barra de seleção e a lista de anotações do Zen |
 | [Annotations Viewer](https://github.com/xblain/annotationsviewer.koplugin) | 0.6 | Categoria › rótulo, disfarces, figurinhas e busca |
-| [FloatDict](https://github.com/imanubdesigner/FloatDict.koplugin) | 6.3.0 | O botão Highlight dele abre o painel |
+| [FloatDict](https://github.com/imanubdesigner/FloatDict.koplugin) | 6.4.0 | Os botões Highlight e Save combinam com o painel e as palavras guardadas |
 | [Bookends](https://github.com/AndyHazz/bookends.koplugin) | 5.31.0 | Lado a lado, sem conflito |
 | [Book Nook Charms](https://github.com/KitanaCode/booknookcharms.koplugin) | 1.1.0 | Lado a lado, sem conflito |
 | [BookOrbit](https://github.com/bookorbit/bookorbit) | dezembro de 2026 | As figurinhas voltam nos três casos acima. Testado com o código do próprio plugin dele, ainda não com um servidor de verdade |
@@ -303,7 +337,8 @@ Os presets são a leitura de dd-bug sobre esses métodos. Não são oficiais nem
 
 **Ícones, fonte e imagens**
 
-- [Lucide](https://lucide.dev) (ISC), [Phosphor Icons](https://phosphoricons.com) (MIT).
+- [Lucide](https://lucide.dev) (ISC) e [Phosphor Icons](https://phosphoricons.com) (MIT).
+- [ColorSym](https://colorsym.com): um dos três conjuntos de símbolos das cores (CC BY-SA 4.0).
 - [Noto Emoji](https://github.com/googlefonts/noto-emoji), do Google: a fonte de emojis (OFL 1.1).
 - Figurinhas "Reactions": veja a observação abaixo.
 

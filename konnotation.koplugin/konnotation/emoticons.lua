@@ -1,6 +1,7 @@
 --[[--
 O seletor da janela de nota: três abas (Emojis, Kaomoji e Clássicos), uma grade e o rodapé
-com "Fechar" (e ‹ 1 / 2 › quando a lista tem mais de uma página). Sempre abre em Emojis.
+com "Fechar", o botão de apagar, à direita (e ‹ 1 / 2 › quando a lista tem mais de uma página).
+Sempre abre em Emojis. Apagar tira da nota o que vem antes do cursor (on_delete), sem fechar a janela.
 Tocar num item devolve o texto dele (on_pick) e o seletor continua aberto (Fechar ou tocar fora fecha). Entra na nota como texto
 normal, então aparece igual em qualquer lugar (Annotation Viewer, exportação, outros leitores).
 
@@ -17,6 +18,7 @@ local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
 local Geom = require("ui/geometry")
 local GestureRange = require("ui/gesturerange")
+local IconWidget = require("ui/widget/iconwidget")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local TextBoxWidget = require("ui/widget/textboxwidget")
 local TextWidget = require("ui/widget/textwidget")
@@ -33,6 +35,7 @@ local Emoticons = InputContainer:extend{
     name = "konnotation_emoticons",
     plugin_path = nil,
     on_pick = nil,
+    on_delete = nil,  -- chamado ao tocar no botão de apagar
     on_closed = nil,  -- chamado quando o seletor fecha (escolhendo ou não)
     on_install = nil, -- chamado ao tocar em "Instalar a fonte de emojis"
     font_state = "on", -- "on" (fonte ligada) | "restart" (instalada, falta reiniciar) | "off"
@@ -99,6 +102,44 @@ function Emoticons.withSpace(text, prev)
     return " " .. text
 end
 
+-- O que junta com o caractere anterior: seletor de variação, tom de pele e o "ligador" (ZWJ).
+local ZWJ = "\226\128\141"
+local function joins(ch)
+    return ch == ZWJ or ch == "\239\184\143" or ch == "\239\184\142" or ch:match("^\240\159\143[\187-\191]$") ~= nil
+end
+
+--- Quantos caracteres apagar antes do cursor, pra tirar uma coisa inteira de cada vez.
+-- chars: a nota, um caractere por posição; pos: a posição do cursor (apaga de pos - 1 pra trás);
+-- last: o que esta janela acabou de pôr (com o espaço que entrou junto); faces: kaomoji e clássicos.
+function Emoticons.backCount(chars, pos, last, faces)
+    local n = pos - 1
+    if n < 1 then return 0 end
+    local function ends(list)
+        if #list == 0 or #list > n then return false end
+        for i = 1, #list do
+            if chars[n - #list + i] ~= list[i] then return false end
+        end
+        return true
+    end
+    if last then
+        local l = Emoticons.chars(last)
+        if ends(l) then return #l end
+    end
+    -- Uma carinha que já estava na nota sai inteira (a mais comprida que combinar), se estiver separada do texto.
+    local best = 0
+    for _i, f in ipairs(faces or {}) do
+        local l = Emoticons.chars(f)
+        if #l > best and ends(l) then
+            local before = chars[n - #l]
+            if before == nil or before:match("^%s$") then best = #l end
+        end
+    end
+    if best > 0 then return best end
+    local k = 1
+    while k < n and (joins(chars[n - k + 1]) or chars[n - k] == ZWJ) do k = k + 1 end
+    return k
+end
+
 --- Conta um uso. usage = { n = { [emoji] = vezes }, t = { [emoji] = quando }, recent = {...}, clock = n }.
 -- Devolve a mesma tabela (ou uma nova).
 function Emoticons.countUse(usage, e)
@@ -152,6 +193,8 @@ function Emoticons:init()
     for i, t in ipairs(self.TABS) do
         if t.file then self.lists[i] = Emoticons.load(dir .. t.file) end
     end
+    -- O que entrou na nota com a janela aberta, na ordem (pra apagar um de cada vez).
+    self.added = {}
     self.emoji = Emoticons.loadEmoji(dir .. "emoji.txt")
     -- A ordem do ⭐ é montada só aqui, ao abrir (não muda enquanto a janela está aberta).
     self.usage = self.settings and self.settings:readSetting(self.KEY_USAGE) or {}
@@ -214,6 +257,15 @@ end
 function Emoticons:pages()
     if self.tab == 1 and self.font_state == "on" then return self:groupPages() end
     return 1
+end
+
+--- As partes do rodapé: páginas (só quando há mais de uma), Fechar e apagar.
+-- Apagar fica sempre no mesmo canto, com ou sem páginas.
+function Emoticons:footer()
+    local d = self.dimen
+    local bw = floor(d.w / 5)
+    local pw = self:pages() > 1 and floor(d.w * 2 / 5) or 0
+    return pw, d.w - pw - bw, bw
 end
 
 --- O que está na grade: lista de { x, y, w, h, str } (pra pintar e pra tocar) e os títulos.
@@ -304,7 +356,7 @@ function Emoticons:paintTo(bb, x, y)
         bb:paintRect(d.x, d.y + self.tab_h + self.group_h, d.w, line, gray)
     end
     for _i, l in ipairs(labels) do
-        local tw = text(l.str, self.face_small, gray)
+        local tw = text(l.str, self.face_small, Blitbuffer.COLOR_GRAY_6 or gray)
         tw:paintTo(bb, d.x + S(12), floor(l.y + (self.label_h - tw:getSize().h) / 2))
         tw:free()
     end
@@ -326,21 +378,26 @@ function Emoticons:paintTo(bb, x, y)
             self.install_box = Geom:new{ x = bx, y = bt, w = bw, h = bh }
         end
     end
-    -- Rodapé: Fechar, e ‹ 1 / 2 › quando há mais de uma página.
+    -- Rodapé: ‹ 1 / 2 › quando há mais de uma página, Fechar e apagar.
     local fy = d.y + self.tab_h + self.grid_h
     bb:paintRect(d.x, fy, d.w, line, gray)
     local pages = self:pages()
+    local pw, cw, bw = self:footer()
     if pages > 1 then
-        local half = floor(d.w / 2)
-        local aw = floor(half / 4)
+        local aw = floor(pw / 4)
         centered(bb, "‹", self.face_tab, d.x, fy, aw, self.foot_h, self.page > 1 and black or gray)
-        centered(bb, self.page .. " / " .. pages, self.face_tab, d.x + aw, fy, half - 2 * aw, self.foot_h)
-        centered(bb, "›", self.face_tab, d.x + half - aw, fy, aw, self.foot_h, self.page < pages and black or gray)
-        bb:paintRect(d.x + half, fy, line, self.foot_h, gray)
-        centered(bb, I18n.tr("close"), self.face_tab, d.x + half, fy, d.w - half, self.foot_h)
-    else
-        centered(bb, I18n.tr("close"), self.face_tab, d.x, fy, d.w, self.foot_h)
+        centered(bb, self.page .. " / " .. pages, self.face_tab, d.x + aw, fy, pw - 2 * aw, self.foot_h)
+        centered(bb, "›", self.face_tab, d.x + pw - aw, fy, aw, self.foot_h, self.page < pages and black or gray)
+        bb:paintRect(d.x + pw, fy, line, self.foot_h, gray)
     end
+    centered(bb, I18n.tr("close"), self.face_tab, d.x + pw, fy, cw, self.foot_h)
+    local bx, isz = d.x + pw + cw, S(26)
+    bb:paintRect(bx, fy, line, self.foot_h, gray)
+    if not self.back_icon then
+        self.back_icon = IconWidget:new{ file = (self.plugin_path or ".") .. "/icons/ui-backspace.svg",
+            width = isz, height = isz, alpha = true }
+    end
+    self.back_icon:paintTo(bb, bx + floor((bw - isz) / 2), fy + floor((self.foot_h - isz) / 2))
     bb:paintBorder(d.x, d.y, d.w, d.h, max(1, S(2)), black)
 end
 
@@ -349,7 +406,7 @@ function Emoticons:close()
 end
 
 --- O que fica em (x, y): { tab = i } | { group = i } | { pick = texto, emoji = bool } |
--- { page = n } | { install = true } | { close = true } | {} (vazio) | nil (fora).
+-- { page = n } | { back = true } | { install = true } | { close = true } | {} (vazio) | nil (fora).
 function Emoticons:hit(px, py)
     local d = self.dimen
     if px < d.x or px >= d.x + d.w or py < d.y or py >= d.y + d.h then return nil end
@@ -359,13 +416,14 @@ function Emoticons:hit(px, py)
     end
     if ry >= self.tab_h + self.grid_h then
         local pages = self:pages()
+        local pw, cw = self:footer()
+        local rx = px - d.x
+        if rx >= pw + cw then return { back = true } end
         if pages > 1 then
-            local half = floor(d.w / 2)
-            local aw = floor(half / 4)
-            local rx = px - d.x
+            local aw = floor(pw / 4)
             if rx < aw then return { page = max(1, self.page - 1) } end
-            if rx >= half - aw and rx < half then return { page = min(pages, self.page + 1) } end
-            if rx < half then return {} end
+            if rx >= pw - aw and rx < pw then return { page = min(pages, self.page + 1) } end
+            if rx < pw then return {} end
         end
         return { close = true }
     end
@@ -402,6 +460,15 @@ function Emoticons:onTap(_arg, ges)
             self.page = h.page
             UIManager:setDirty(self, "ui", self.dimen)
         end
+    elseif h.back then
+        if self.on_delete then
+            local last = table.remove(self.added)
+            local faces = {}
+            for _i, l in pairs(self.lists) do
+                for _j, f in ipairs(l) do faces[#faces + 1] = f end
+            end
+            self.on_delete(last, faces)
+        end
     elseif h.install then
         self:close()
         if self.on_install then UIManager:nextTick(self.on_install) end
@@ -411,7 +478,7 @@ function Emoticons:onTap(_arg, ges)
             self.settings:saveSetting(self.KEY_USAGE, Emoticons.countUse(self.usage, h.pick))
         end
         -- O seletor continua aberto: dá pra pôr vários seguidos (o espaço entre eles entra sozinho).
-        if self.on_pick then self.on_pick(h.pick) end
+        if self.on_pick then self.added[#self.added + 1] = self.on_pick(h.pick) end
     end
     return true
 end
@@ -423,6 +490,7 @@ function Emoticons:onGesture(ev)
 end
 
 function Emoticons:onCloseWidget()
+    if self.back_icon then self.back_icon:free(); self.back_icon = nil end
     if self.on_closed then
         local cb = self.on_closed
         self.on_closed = nil
@@ -434,5 +502,7 @@ function Emoticons:onClose()
     self:close()
     return true
 end
+
+require("konnotation/nightspeed").fastNight(Emoticons)
 
 return Emoticons

@@ -1,0 +1,13 @@
+ColorSym symbols
+https://colorsym.com
+
+Files: color-colorsym-red.svg, orange, yellow, green, blue, lilac, pink, brown and gray.
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: the empty space around each symbol was trimmed, so it can be read at a small size.
+The shapes are the original ones. The changed files keep the same license.
+
+ColorSym has no symbol for turquoise: color-colorsym-turquoise.svg is an adaptation made for
+KOnnotation Suite, following the ColorSym rule for combined colors: the blue symbol over the green one. It is not part of ColorSym and is
+not endorsed by its authors. Same license: CC BY-SA 4.0.

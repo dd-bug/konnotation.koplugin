@@ -38,7 +38,8 @@ function Helper.new(o)
     self.delete_name = o.delete_name or "delete"
     self.items, self.groups, self.by_key = {}, {}, {}
     for i, a in ipairs(o.annotations or {}) do
-        if type(a) == "table" and a.drawer then
+        -- As palavras guardadas ficam de fora: são iguais em qualquer preset.
+        if type(a) == "table" and a.drawer and not Preset.isWord(a.color) then
             local key = a.drawer .. "|" .. tostring(a.color or "")
             local g = self.by_key[key]
             if not g then

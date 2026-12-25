@@ -51,6 +51,7 @@ local function load_picker()
     mod("ui/geometry", widget())
     mod("ui/gesturerange", widget())
     mod("ui/widget/container/inputcontainer", widget())
+    mod("ui/widget/iconwidget", widget())
     mod("ui/widget/textboxwidget", widget())
     mod("ui/widget/textwidget", widget())
     mod("ui/uimanager", {})
@@ -129,6 +130,42 @@ describe("aba Emojis", function()
         for i = 1, 12 do u = E.countUse(u, data.groups[4].list[i]) end
         assert.equals(8, #u.recent)
         assert.equals(data.groups[4].list[12], u.recent[1])
+    end)
+end)
+
+describe("apagar na janela de emojis", function()
+    local E = load_picker()
+    local faces = { "(^_^)b", ":)", ":'(", "^_^" }
+    -- Apaga antes do fim do texto e devolve o que sobra.
+    local function back(text, last)
+        local c = E.chars(text)
+        local n = E.backCount(c, #c + 1, last, faces)
+        return table.concat(c, "", 1, #c - n)
+    end
+
+    it("tira o que acabou de entrar, com o espaço que veio junto", function()
+        assert.equals("Lorem", back("Lorem 🐱", " 🐱"))
+        assert.equals("Lorem ", back("Lorem 🐱", "🐱"))
+        assert.equals("Lorem", back("Lorem (^_^)b", " (^_^)b"))
+    end)
+
+    it("uma carinha antiga sai inteira, mas só se estiver separada do texto", function()
+        assert.equals("Lorem ", back("Lorem (^_^)b"))
+        assert.equals("", back(":)"))
+        assert.equals("Lorem (ipsum:", back("Lorem (ipsum:)"))
+    end)
+
+    it("o que não é carinha sai um de cada vez; emoji composto sai inteiro", function()
+        assert.equals("Lore", back("Lorem"))
+        assert.equals("a", back("a❤️"))
+        assert.equals("a", back("a👍🏽"))
+        assert.equals("a", back("a👩‍🚀"))
+        assert.equals("a👍", back("a👍🐱"))
+    end)
+
+    it("no começo da nota, não faz nada", function()
+        assert.equals(0, E.backCount({}, 1))
+        assert.equals(0, E.backCount({ "a" }, 1))
     end)
 end)
 

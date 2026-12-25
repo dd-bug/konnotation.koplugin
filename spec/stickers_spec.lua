@@ -138,25 +138,7 @@ describe("tamanho e lugar", function()
         assert.equals(0.5, K.step(0.5, -1))
         assert.equals(6, K.step(6, 1))
     end)
-    it("o balãozinho nunca cobre o trecho, nem a figurinha, em qualquer lugar da tela", function()
-        local w, h, sw, sh = 340, 90, 600, 800
-        for ey = 0, 700, 50 do
-            local ex = { { x = 40, y = ey, w = 520, h = 30 }, { x = 40, y = ey + 30, w = 300, h = 30 } }
-            for sx = 0, 540, 90 do
-                for sy = 0, 740, 74 do
-                    local st = { x = sx, y = sy, w = 60, h = 60 }
-                    local x, y = K.placeBubble(w, h, st, ex, sw, sh, 6)
-                    local r = { x = x, y = y, w = w, h = h }
-                    assert.equals(0, K.overlap(r, ex[1]) + K.overlap(r, ex[2]) + K.overlap(r, st))
-                    assert.is_true(x >= 0 and y >= 0 and x + w <= sw and y + h <= sh)
-                end
-            end
-        end
-    end)
-    it("o balãozinho fica parado enquanto o lugar serve", function()
-        local x, y = K.placeBubble(300, 90, { x = 0, y = 0, w = 60, h = 60 }, {}, 600, 800, 6, { x = 200, y = 600 })
-        assert.same({ 200, 600 }, { x, y })
-    end)
+
     it("o cartão foge do trecho no alto, embaixo e nos dois", function()
         assert.equals(720, K.cardSpots(20, 560, 60, { { x = 40, y = 30, w = 500, h = 30 } }, 800, 20)[1])
         assert.equals(20, K.cardSpots(20, 560, 60, { { x = 40, y = 730, w = 500, h = 30 } }, 800, 20)[1])
@@ -236,5 +218,118 @@ describe("fileira de capas", function()
         assert.equals(7, first)
         assert.equals(10, c[6].tab)
         assert.is_true(c[7].off)
+    end)
+
+    it("imagens que não abrem saem num aviso só, mesmo quando são as capas", function()
+        local P = require("konnotation/stickerpicker")
+        local ticks, calls = {}, {}
+        package.loaded["ui/uimanager"].nextTick = function(_s, f) ticks[#ticks + 1] = f end
+        package.loaded["konnotation/stickerimage"].get = function() return nil, "small" end
+        local pack = { items = {}, by_key = {} }
+        for i = 1, 12 do pack.items[i] = { key = "c" .. i, file = "c" .. i .. ".png" } end
+        pack.cover = pack.items[1]
+        local picker = setmetatable({ on_bad = function(list) calls[#calls + 1] = list end }, { __index = P })
+        assert.is_nil(picker:cover(pack, 10, 10))
+        for _i, f in ipairs(ticks) do f() end
+        assert.equals(1, #calls)
+        assert.equals(12, #calls[1])
+        assert.equals("small", calls[1][12].why)
+    end)
+end)
+
+describe("transparência", function()
+    it("anda de 10 em 10 e para em 0 e em 100", function()
+        assert.equals(10, K.fadeStep(nil, 1))
+        assert.equals(50, K.fadeStep(60, -1))
+        assert.equals(0, K.fadeStep(0, -1))
+        assert.equals(100, K.fadeStep(100, 1))
+    end)
+    it("cheia não muda nada; de dia o branco sai antes do traço; nunca some de vez", function()
+        for _i, night in ipairs({ false, true }) do
+            local white, ink = K.fadeParts(0, night)
+            assert.same({ 0, 1 }, { white, ink })
+            local last = 1
+            for v = 10, 100, 10 do
+                white, ink = K.fadeParts(v, night)
+                assert.is_true(ink < last and ink >= 0.19)
+                assert.is_true(white >= 0 and white <= 1)
+                last = ink
+            end
+        end
+        assert.equals(1, (K.fadeParts(50, false)))
+        assert.equals(0, (K.fadeParts(50, true)))
+    end)
+end)
+
+describe("cadeado da transparência", function()
+    local names = { "ffi/blitbuffer", "device", "ui/geometry", "ui/gesturerange", "ui/widget/iconwidget",
+        "ui/widget/container/inputcontainer", "ui/widget/textboxwidget", "ui/widget/textwidget", "ui/uimanager",
+        "konnotation/i18n", "konnotation/stickerimage", "konnotation/uifont", "konnotation/stickerui" }
+    local old, Editor, clear, warned = {}, nil, nil, 0
+    setup(function()
+        local function class()
+            local W = {}
+            function W:extend(o) return setmetatable(o or {}, { __index = self }) end
+            function W:new(o)
+                o = setmetatable(o or {}, { __index = self })
+                if o.init then o.ges_events = {}; o:init() end
+                return o
+            end
+            function W:combine() return self end
+            return W
+        end
+        for _i, n in ipairs(names) do old[n] = package.loaded[n]; package.loaded[n] = class() end
+        package.loaded["konnotation/stickerui"] = nil
+        local screen = { scaleBySize = function(_s, v) return v end, getWidth = function() return 600 end, getHeight = function() return 800 end }
+        package.loaded["device"] = { screen = screen, hasKeys = function() return false end }
+        package.loaded["ui/uimanager"] = { setDirty = function() end, close = function() end,
+            nextTick = function() end, unschedule = function() end,
+            scheduleIn = function(_s, _t, fn) warned, clear = warned + 1, fn end }
+        package.loaded["konnotation/i18n"] = { tr = function(k) return k end }
+        package.loaded["konnotation/uifont"] = { face = function() return {} end }
+        Editor = require("konnotation/stickerui").Editor
+    end)
+    teardown(function() for _i, n in ipairs(names) do package.loaded[n] = old[n] end end)
+
+    it("começa trancado, só abre ao segurar, e outro cartão começa trancado de novo", function()
+        local fade = 0
+        local function open()
+            return Editor:new{
+                get_state = function() return { rect = { x = 10, y = 10, w = 40, h = 40 }, size = 2, fade = fade, line = 20 } end,
+                on_change = function(what, v) assert.equals("fade", what); fade = v end,
+            }
+        end
+        local card = open()
+        local function at(key)
+            for _i, b in ipairs(card:cells()) do
+                if b.key == key then return { pos = { x = b.x + b.w / 2, y = b.y + b.h / 2 } } end
+            end
+        end
+        card:onEd_tap(nil, at("fade_plus"))
+        card:onEd_tap(nil, at("fade_lock"))
+        assert.same({ 0, 0 }, { fade, warned }) -- até 2 toques, silêncio
+        card:onEd_tap(nil, at("fade_plus"))
+        assert.same({ 0, 1 }, { fade, warned }) -- no 3º, a dica
+        assert.is_true(card.warning)
+        clear()
+        assert.is_false(card.warning)
+        card:onEd_tap(nil, at("fade_plus"))
+        assert.same({ 0, 1 }, { fade, warned }) -- e a conta recomeça
+        card:onEd_hold(nil, at("fade_lock"))
+        card:onEd_tap(nil, at("fade_plus"))
+        card:onEd_tap(nil, at("fade_plus"))
+        card:onEd_tap(nil, at("fade_minus"))
+        assert.equals(10, fade)
+        card:onEd_hold(nil, at("fade_lock"))
+        card:onEd_tap(nil, at("fade_plus"))
+        assert.equals(10, fade)
+        card:onEd_hold(nil, at("fade_lock"))
+        card = open()
+        card:onEd_tap(nil, at("fade_plus"))
+        assert.equals(10, fade)
+        -- Os botões da linha enchem o cartão, sem buraco nem sobra.
+        local last
+        for _i, b in ipairs(card:cells()) do if b.key == "fade_plus" then last = b end end
+        assert.is_true(math.abs(last.x + last.w - card.card.x - card.card.w) < 0.01)
     end)
 end)

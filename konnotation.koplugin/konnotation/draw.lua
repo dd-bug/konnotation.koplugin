@@ -28,6 +28,7 @@ Highlight disguises and margin symbols, drawn on top of KOReader's own highlight
 local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
 local IconWidget = require("ui/widget/iconwidget")
+local Legible = require("konnotation/legible")
 local Size = require("ui/size")
 local TextWidget = require("ui/widget/textwidget")
 local Screen = Device.screen
@@ -74,15 +75,100 @@ local function paint(bb, x, y, w, h, color, gray_fallback)
     if w <= 0 or h <= 0 then return end
     local gray = not color or Blitbuffer.isColor8(color)
     local c = gray and ((color and not gray_fallback) and color or (gray_fallback or Blitbuffer.COLOR_GRAY_4)) or color
-    if not Screen.night_mode and bb.multiplyRectRGB then
+    local night = Screen.night_mode
+    if bb.multiplyRectRGB and (not night or bb.invertRect) then
+        -- À noite também: a faixa volta a ser "de dia", recebe a cor e volta. A letra fica por cima.
+        local flip = night and bb.getInverse and bb:getInverse() == 1 or false
+        if night and flip == gray then c = c:invert() end
+        if flip then bb:invertRect(x, y, w, h) end
         bb:multiplyRectRGB(x, y, w, h, c)
+        if flip then bb:invertRect(x, y, w, h) end
     elseif gray then
         bb:paintRect(x, y, w, h, c)
     else
-        bb:paintRectRGB32(x, y, w, h, Screen.night_mode and c:invert() or c)
+        bb:paintRectRGB32(x, y, w, h, night and c:invert() or c)
     end
 end
 Draw.paint = paint
+
+local function rgb(c) return tonumber(c.r), tonumber(c.g), tonumber(c.b) end
+local function lum(c) return Legible.lum(rgb(c)) end
+
+--- A mesma cor, escurecida só o bastante para o brilho não passar de `top`.
+local function dim(c, top)
+    local y = lum(c)
+    if y <= top then return c end
+    local k = (top / y) ^ (1 / 2.25)
+    local function f(v) return floor(tonumber(v) * k + 0.5) end
+    return Blitbuffer.ColorRGB32(f(c.r), f(c.g), f(c.b), 0xFF)
+end
+
+local function gray32(v) v = max(0, min(255, floor(v + 0.5))); return Blitbuffer.ColorRGB32(v, v, v, 0xFF) end
+
+-- Brilho máximo no modo escuro: a cor precisa aparecer sem disputar com a letra clara.
+-- Os padrões são os mais suaves, porque os risquinhos passam no meio das palavras.
+local NIGHT_TOP = { fill = 0.11, pattern = 0.06, grid = 0.10, strike = 0.22, frame = 0.22 }
+
+--- A cor de um botão de rótulo. Com o ajuste para leitura, a escura clareia como no marca-texto
+-- da página, e a letra é preta em todos os botões. Também entra e sai pré-invertida à noite.
+function Draw.button(color)
+    if not Draw.adjust or not color or Blitbuffer.isColor8(color) then return color end
+    local night = Screen.night_mode
+    local r, g, b, changed = Legible.lighten(rgb(night and color:invert() or color))
+    if not changed then return color end
+    local c = Blitbuffer.ColorRGB32(r, g, b, 0xFF)
+    return night and c:invert() or c
+end
+
+--- A letra que se lê em cima de uma cor (também pré-invertida à noite): preta ou branca.
+function Draw.inkOn(color)
+    local night = Screen.night_mode
+    local light = false
+    if color and not Blitbuffer.isColor8(color) then light = Legible.lightInk(rgb(night and color:invert() or color)) end
+    if night then light = not light end
+    return light and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_BLACK
+end
+
+--- O tom que cada disfarce usa, para a letra continuar legível e a marca aparecer.
+-- @param role "fill" (faixa cheia), "pattern" (listras, pontinhos, ondas...), "grid" (quadriculado),
+-- "strike" (riscado), "frame" (contorno grosso) ou "line" (as outras linhas)
+-- Devolve sempre a cor como ela deve aparecer na tela.
+function Draw.tone(color, role)
+    local night = Screen.night_mode
+    local pattern = role == "pattern" or role == "grid"
+    if not color or Blitbuffer.isColor8(color) then -- o cinza
+        color = gray32(role == "fill" and 0xCC or 0xAA)
+    end
+    if Draw.adjust then
+        local r, g, b = rgb(color)
+        local changed
+        r, g, b, changed = Legible.fit(r, g, b, role, night)
+        if changed then color = Blitbuffer.ColorRGB32(r, g, b, 0xFF) end
+    end
+    if night then
+        local top = NIGHT_TOP[role]
+        return top and dim(color, top) or color
+    end
+    if role == "grid" then -- cruzado, ele pesa mais que os outros: um pouco mais claro
+        local function f(v) return floor(255 - (255 - tonumber(v)) * 0.7 + 0.5) end
+        return Blitbuffer.ColorRGB32(f(color.r), f(color.g), f(color.b), 0xFF)
+    end
+    -- De dia, as linhas claras (amarelo, verde, turquesa) sumiriam no papel.
+    return (role == "fill" or pattern) and color or dim(color, 0.45)
+end
+function Draw.lineColor(color) return Draw.tone(color, "line") end
+
+--- Um marca-texto em cima de outro: as cores se somam, então a de cima entra bem mais leve.
+-- @param color  o tom já pronto de Draw.tone(cor, "fill")
+-- @param n      quantos marca-textos já estão embaixo (1 ou 2)
+function Draw.overFill(color, n)
+    if Screen.night_mode then return dim(color, 0.012 / n) end
+    local k = n > 1 and 0.2 or 0.35
+    local function f(v) return floor(255 - (255 - tonumber(v)) * k + 0.5) end
+    return Blitbuffer.ColorRGB32(f(color.r), f(color.g), f(color.b), 0xFF)
+end
+
+local ROLE = { highlighter = "fill", grid = "grid", strike = "strike", frame = "frame" }
 
 --- Espessura das linhas dos desenhos: um pouco mais grossa que a do KOReader, pra cor
 -- aparecer bem na tela de tinta.
@@ -137,9 +223,10 @@ Draw.FILLS = { stripes = true, stripes2 = true, dots = true, waves = true, diago
 --- Pinta um padrão no retângulo. n: quantos destaques da mesma categoria já passaram por
 -- aqui; o padrão deste sai deslocado, para as duas cores aparecerem.
 -- gray: o tom usado quando a cor é cinza (telas sem cor e a aba do painel).
-function Draw.fillPattern(bb, x, y, w, h, color, kind, n, gray)
+-- line: a grossura das linhas, se não for a de sempre.
+function Draw.fillPattern(bb, x, y, w, h, color, kind, n, gray, line)
     gray = gray or Blitbuffer.COLOR_GRAY_4
-    local th = max(1, floor(S(1) + 0.5))
+    local th = line or max(1, floor(S(1) + 0.5))
     -- À noite os padrões passariam por cima da letra. Com a faixa invertida, a cor é
     -- multiplicada como de dia, e no fim a faixa volta: a letra clara fica por cima.
     local night = Screen.night_mode and bb.multiplyRectRGB and bb.invertRect
@@ -164,7 +251,7 @@ function Draw.fillPattern(bb, x, y, w, h, color, kind, n, gray)
     -- As listras são fininhas e juntas, pra parecer um fundo claro e não um texto riscado.
     if kind == "stripes" or kind == "stripes2" then th = max(1, floor(S(0.5))) end
     local step = kind == "stripes2" and 2 * th or kind == "stripes" and 4 * th
-        or kind == "dots" and max(4, S(4)) or kind == "waves" and max(6, S(8)) or max(5, S(7))
+        or kind == "dots" and max(4, S(4)) or kind == "waves" and max(6, S(8)) or max(5, S(kind == "grid" and 10 or 7))
     local shift = floor(step * min(n or 0, 2) / 3)
     if kind == "stripes" or kind == "stripes2" then
         for py = y + shift, y + h - 1, step do dab(x, py, w, th) end
@@ -226,16 +313,132 @@ function Draw.segments(rect, over)
     return out
 end
 
+--- Disfarces que cobrem a altura da linha: a pessoa escolhe quanto (menu "Altura dos disfarces em faixa").
+Draw.HEIGHTS = { thick = 100, medium = 80, slim = 65 }
+-- Os contornos têm uma altura só, seja qual for a escolha: um não encosta no outro.
+Draw.OUTLINE_HEIGHT = 80
+local OUTLINES = { outline = true, frame = true, word = true }
+local TALL = { highlighter = true, invert = true }
+
+--- Quanto da linha o disfarce ocupa, em %, ou nil se ele não muda de altura
+-- (ou se vale a altura que a pessoa escolheu no próprio KOReader).
+-- @param choice  "thick", "medium", "slim", um número (a % escolhida no KOReader), ou nil (a pessoa nunca escolheu: "medium")
+-- @param native  a "altura da linha de destaque" do KOReader, se a pessoa mudou
+function Draw.heightOf(mask, choice, native)
+    if OUTLINES[mask] then return Draw.OUTLINE_HEIGHT end
+    if not (Draw.FILLS[mask] or TALL[mask]) then return end
+    if not choice and native and TALL[mask] then return max(1, min(100, native)) end
+    if type(choice) == "number" then return max(1, min(100, choice)) end
+    return Draw.HEIGHTS[choice] or Draw.HEIGHTS.medium
+end
+
+--- A altura de agora, com o que a pessoa escolheu aqui e no KOReader.
+Draw.KEY_HEIGHT = "konnotation_mask_height"
+function Draw.heightNow(mask)
+    return Draw.heightOf(mask, G_reader_settings:readSetting(Draw.KEY_HEIGHT),
+        G_reader_settings:readSetting("highlight_height_pct"))
+end
+
+--- A altura daqui e a do KOReader ("Highlight line height") são a mesma: quem mudou por último leva o outro junto.
+-- Uma % que não é a de nenhuma das três fica guardada como número.
+Draw.SYNC_HEIGHT = "konnotation_seen_ko_height"
+function Draw.syncHeight()
+    local G = G_reader_settings
+    local own, set = G:readSetting(Draw.KEY_HEIGHT), G:readSetting("highlight_height_pct")
+    local ko, seen = set or 100, G:readSetting(Draw.SYNC_HEIGHT)
+    local moved = seen and ko ~= seen
+    if moved or not seen and own == nil and set then
+        own = ko
+        for name, pct in pairs(Draw.HEIGHTS) do if pct == ko then own = name end end
+        G:saveSetting(Draw.KEY_HEIGHT, own)
+    end
+    local want = Draw.HEIGHTS[own] or tonumber(own) or Draw.HEIGHTS.medium
+    if ko ~= want then
+        if want == 100 then G:delSetting("highlight_height_pct") else G:saveSetting("highlight_height_pct", want) end
+    end
+    if seen ~= want then G:saveSetting(Draw.SYNC_HEIGHT, want) end
+    return own or "medium"
+end
+
+--- O pedaço da linha que o disfarce ocupa, no meio dela.
+local function shorten(rect, pct)
+    local h = max(1, floor(rect.h * pct / 100 + 0.5))
+    return { x = rect.x, y = rect.y + math.ceil((rect.h - h) / 2), w = rect.w, h = h }
+end
+
+--- Uma linha de um destaque nas listas de anotações, igual à da página: mesma altura, cor e folga.
+-- @param ctx  { margin_x, bar_gap, prev_bottom }, como em Draw.line
+--             outline: a altura dos contornos, em %, numa lista de linhas mais apertadas que as do livro
+function Draw.inList(bb, rect, mask, color, ctx)
+    ctx.height = OUTLINES[mask] and ctx.outline or Draw.heightNow(mask)
+    local r = ctx.height and shorten(rect, ctx.height) or rect
+    Draw.line(bb, rect, mask, color, function(drawer)
+        -- O marca-texto e o invertido da página são do KOReader; aqui não há quem os faça.
+        if drawer == "lighten" then paint(bb, r.x, r.y, r.w, r.h, color)
+        elseif drawer == "invert" then bb:invertRect(r.x, r.y, r.w, r.h) end
+    end, ctx)
+end
+
+--- A cor da palavra guardada: rubi. Nas telas sem cor, cinza.
+Draw.WORD = "#A60000"
+local function word_tone()
+    local mono = type(Screen.isColorEnabled) == "function" and not Screen:isColorEnabled()
+    if Screen.night_mode then
+        return Draw.tone(mono and gray32(0x80) or Blitbuffer.ColorRGB32(0xA6, 0, 0, 0xFF), "pattern")
+    end
+    return mono and gray32(0xA6) or Blitbuffer.ColorRGB32(0xFF, 0x9C, 0x9C, 0xFF)
+end
+
+--- O disfarce da palavra guardada, que não aparece em nenhuma lista: diagonais em rubi e um
+-- contorno preto (claro, à noite). À direita ele termina logo depois da última letra, para a
+-- vírgula ou o ponto ficar do lado de fora.
+local function word_line(bb, x, y, w, h, n, ctx)
+    local bw = max(max(1, Size.line.medium) + 1, S(2))
+    local left, right = ctx.joins_left and 0 or bw + 1, ctx.joins_right and 0 or bw
+    x, w = x - left, w + left + right
+    Draw.fillPattern(bb, x + bw, y + bw, w - 2 * bw, h - 2 * bw, word_tone(), "diagonal", 0, nil,
+        max(1, floor(S(1) + 0.5)) + 1)
+    local e = n * bw -- a mesma palavra duas vezes: o contorno de fora abraça o de dentro
+    x, y, w, h = x - e, y - e, w + 2 * e, h + 2 * e
+    local ink = Screen.night_mode and Draw.tone(gray32(0xD0), "frame") or gray32(0)
+    paint(bb, x, y, w, bw, ink)
+    paint(bb, x, y + h - bw, w, bw, ink)
+    paint(bb, x, y + bw, bw, h - 2 * bw, ink)
+    paint(bb, x + w - bw, y + bw, bw, h - 2 * bw, ink)
+end
+
 --- Desenha uma linha de um destaque com o disfarce do tipo.
--- @param orig  function(drawer) que chama o desenho original do KOReader para esta linha
+-- @param orig  function(drawer, rect) que chama o desenho original do KOReader para esta linha
+--              (rect só vem quando a altura é a do plugin)
+-- ctx.height: a altura do disfarce, em % da linha (veja Draw.heightOf); nil: a linha toda.
+-- ctx.joins_left, ctx.joins_right: deste lado a linha continua em outro pedaço.
 -- @param ctx   { prev_bottom = y da linha anterior do mesmo destaque (para a barra ficar contínua) }
 -- ctx.stack: quantos destaques da mesma categoria já passaram por esta linha (0, 1, 2).
 -- O desenho deste vai logo ao lado do anterior, colado: com a mesma cor parece uma linha
 -- mais grossa; com cores diferentes, metade de cada cor.
 function Draw.line(bb, rect, mask, color, orig, ctx)
+    local short = ctx and ctx.height and shorten(rect, ctx.height)
+    if short then rect = short end
     local x, y, w, h = rect.x, rect.y, rect.w, rect.h
     local n = min(2, (ctx and ctx.stack) or 0)
+    if mask == "word" then return word_line(bb, x, y, w, h, n, ctx or {}) end
     local th = Draw.TH()
+    -- Os padrões ficam atrás do texto, como o marca-texto: continuam com o tom dele.
+    -- O marca-texto de dia é o do KOReader. À noite ele quase some: aí a faixa é nossa.
+    -- De dia, só é nossa quando a cor precisou de ajuste para a letra aparecer.
+    -- E também em cima de outro marca-texto, para as duas cores juntas não esconderem a letra.
+    local own_fill = mask == "highlighter" and (Screen.night_mode or n > 0)
+    if mask == "highlighter" and not own_fill and Draw.adjust and color and not Blitbuffer.isColor8(color) then
+        local fit = Draw.tone(color, "fill")
+        own_fill = fit.r ~= color.r or fit.g ~= color.g or fit.b ~= color.b
+    end
+    if mask ~= "invert" and (mask ~= "highlighter" or own_fill) then
+        color = Draw.tone(color, ROLE[mask] or Draw.FILLS[mask] and "pattern" or "line")
+    end
+    if own_fill then
+        paint(bb, x, y, w, h, n > 0 and Draw.overFill(color, n) or color)
+        return orig("none")
+    end
     if mask == "underline" then
         -- O sublinhado do KOReader é fino demais pra ver a cor: este é mais grosso.
         -- O "none" só desenha a marca de nota do KOReader, se houver.
@@ -254,12 +457,14 @@ function Draw.line(bb, rect, mask, color, orig, ctx)
         -- Inverter de novo desfaria o primeiro: o trecho fica invertido uma vez só.
         return orig("none")
     end
-    if n > 0 and mask == "strike" then
-        paint(bb, x, y + floor(h / 2) + n * th, w, th, color, Blitbuffer.COLOR_GRAY_4)
+    if mask == "strike" then
+        -- Fininho e por trás da letra, para não apagar o meio das palavras.
+        local t = max(1, Size.line.medium)
+        paint(bb, x, y + floor(h / 2) + n * t, w, t, color)
         return orig("none")
     end
     local native = Draw.NATIVE[mask]
-    if native then return orig(native) end
+    if native then return orig(native, short or nil) end
     if mask == "double" then
         local gap = max(2, S(1.5))
         local base = y + h - 1 + n * (2 * th + gap)
@@ -273,6 +478,12 @@ function Draw.line(bb, rect, mask, color, orig, ctx)
     elseif mask == "outline" or mask == "frame" then
         local bw = max(1, Size.line.medium)
         if mask == "frame" then bw = max(bw + 1, S(3)) end
+        if short then
+            -- Os lados vão para fora do texto, com uma folga, para não cobrir a primeira e a última letra.
+            local out = bw + max(1, floor(S(1.5)))
+            local left, right = ctx.joins_left and 0 or out, ctx.joins_right and 0 or out
+            x, w = x - left, w + left + right
+        end
         local e = n * bw -- o contorno de fora abraça o de dentro
         x, y, w, h = x - e, y - e, w + 2 * e, h + 2 * e
         paint(bb, x, y, w, bw, color, Blitbuffer.COLOR_DARK_GRAY)
@@ -334,6 +545,53 @@ Draw.MIN_TAG = 10
 function Draw.neededMargin(bar_gap)
     -- símbolo + respiro antes da barra (3 × bar_gap) + barra + espaço até o texto
     return S(30) + 5 * bar_gap + Draw.BAR_W() + S(4)
+end
+
+-- Símbolos das cores: o tamanho de um sozinho na linha e o vão entre dois.
+local SYMBOL_ALONE, SYMBOL_PAIR, SYMBOL_GAP = 24, 20, 3
+local SYMBOL_AIR_LEAST = 4                  -- o menor respiro entre os símbolos e o texto (margem estreita)
+local SYMBOL_LEAST = 12                     -- menor que isso não dá para reconhecer
+
+--- A menor margem para os símbolos das cores, que aparecem sempre: cabem dois lado a lado (uns 10% da tela).
+-- @param n  quantos precisam caber (3 só no livro em que três caíram na mesma linha)
+function Draw.leastMargin(bar_gap, n)
+    n = n or 2
+    return n * S(SYMBOL_PAIR) + (n - 1) * S(SYMBOL_GAP) + S(2) + 2 * bar_gap + Draw.BAR_W()
+end
+
+--- Até onde os símbolos das cores vão à direita. O respiro é o lugar da barra lateral, mesmo em quem não tem
+-- barra: assim todos ficam na mesma coluna. Só diminui, sem barra, se a margem for estreita (num PDF).
+function Draw.symbolsRight(n, text_x, bar_gap, has_bar)
+    local air = 2 * bar_gap + Draw.BAR_W()
+    if not has_bar then
+        local free = text_x - S(1) - (n - 1) * S(SYMBOL_GAP) - n * S(SYMBOL_PAIR)
+        air = max(S(SYMBOL_AIR_LEAST), min(air, free))
+    end
+    return text_x - air
+end
+
+--- Cabem n símbolos que dê para reconhecer até ali? (Num PDF a margem não pode crescer.)
+function Draw.symbolsFit(n, right)
+    return (right - S(1) - (n - 1) * S(SYMBOL_GAP)) / n >= S(SYMBOL_LEAST)
+end
+
+--- Os símbolos de uma linha do livro, lado a lado, na ordem em que os trechos começam. Sozinho, o símbolo é
+-- grande; com mais de um, todos diminuem até caber.
+-- @param boxes  as caixas de Draw.marginBox, nessa ordem
+-- @param icons  o nome do ícone de cada uma
+-- @param right até onde eles vão à direita (Draw.symbolsRight)
+-- @param outlined o símbolo leva contorno e fundo: a caixa ganha `edge`, a largura do contorno (dentro do tamanho)
+function Draw.shareLine(boxes, icons, rect, plugin_path, right, outlined)
+    local n, gap = #boxes, S(SYMBOL_GAP)
+    local size = min(S(SYMBOL_ALONE), floor(rect.h * 0.85), floor((right - S(1) - (n - 1) * gap) / n))
+    size = max(size, n == 1 and S(8) or 1)
+    local edge = outlined and max(2, floor(size * 0.13)) or nil
+    for i, b in ipairs(boxes) do
+        b.edge = edge
+        b.widget = icon_widget(plugin_path, icons[i], size - 2 * (edge or 0)) or b.widget
+        b.x = max(0, right - (n - i + 1) * size - (n - i) * gap)
+        b.y, b.w, b.h = rect.y + floor((rect.h - size) / 2), size, size
+    end
 end
 
 --- A coluna dos símbolos: até onde eles vão à direita. É a mesma para qualquer disfarce, sempre com o
@@ -411,23 +669,102 @@ end
 --- Pinta o símbolo da margem na cor do rótulo: o desenho preto do ícone (ou da etiqueta)
 -- vira uma máscara, e a cor é aplicada por ela.
 function Draw.paintColored(bb, box, color)
-    local w, h = box.w, box.h
-    local tint = tint_masks[box.widget]
+    color = Draw.lineColor(color)
+    -- lineColor é a cor como ela deve aparecer; à noite a tela inverte tudo no fim.
+    if Screen.night_mode then color = color:invert() end
+    Draw.paintTinted(bb, box, color)
+end
+
+--- Um ícone com a mesma tinta da letra ao lado dele: num botão colorido, à noite, ela não é a do resto da tela.
+function Draw.paintInk(bb, widget, x, y, size, ink)
+    Draw.paintTinted(bb, { widget = widget, x = x, y = y, w = size, h = size }, ink)
+end
+
+-- O ícone como máscara: 255 onde tem tinta, 0 onde é vazio.
+local function tint_mask(widget, w, h)
+    local tint = tint_masks[widget]
     if not tint or tint:getWidth() ~= w or tint:getHeight() ~= h then
         tint = Blitbuffer.new(w, h, Blitbuffer.TYPE_BB8)
         tint:fill(Blitbuffer.COLOR_WHITE)
-        local fg = box.widget.fgcolor
-        if fg ~= nil then box.widget.fgcolor = Blitbuffer.COLOR_BLACK end
-        box.widget:paintTo(tint, 0, 0)
-        if fg ~= nil then box.widget.fgcolor = fg end
-        tint:invert()
-        tint_masks[box.widget] = tint
+        local fg = widget.fgcolor
+        if fg ~= nil then widget.fgcolor = Blitbuffer.COLOR_BLACK end
+        widget:paintTo(tint, 0, 0)
+        if fg ~= nil then widget.fgcolor = fg end
+        -- Inverte os pontos de verdade: só a marca de "invertido" se perde à noite, e o símbolo vira um quadrado.
+        tint:invertRect(0, 0, w, h)
+        tint_masks[widget] = tint
     end
+    return tint
+end
+
+local function blit_mask(bb, mask, x, y, color)
+    local w, h = mask:getWidth(), mask:getHeight()
     if Blitbuffer.isColor8(color) then
-        bb:colorblitFrom(tint, box.x, box.y, 0, 0, w, h, color)
+        bb:colorblitFrom(mask, x, y, 0, 0, w, h, color)
     else
-        bb:colorblitFromRGB32(tint, box.x, box.y, 0, 0, w, h, color)
+        bb:colorblitFromRGB32(mask, x, y, 0, 0, w, h, color)
     end
+end
+
+function Draw.paintTinted(bb, box, color)
+    blit_mask(bb, tint_mask(box.widget, box.w, box.h), box.x, box.y, color)
+end
+
+-- A silhueta do ícone, com um contorno de r pontos em volta e os vazios de dentro preenchidos.
+local outlines = setmetatable({}, { __mode = "k" })
+local function outline_mask(widget, size, r)
+    local out = outlines[widget]
+    if out and out:getWidth() == size + 2 * r then return out end
+    local src, n = tint_mask(widget, size, size), size + 2 * r
+    local v, near = {}, {}
+    for i = 0, n * n - 1 do v[i] = 0 end
+    for dy = -r, r do
+        for dx = -r, r do
+            local k = min(1, r + 0.5 - math.sqrt(dx * dx + dy * dy))
+            if k > 0 then near[#near + 1] = { dx, dy, k } end
+        end
+    end
+    for y = 0, size - 1 do
+        for x = 0, size - 1 do
+            local a = src:getPixel(x, y):getColor8().a
+            if a > 0 then
+                for _i, d in ipairs(near) do
+                    local i = (y + r + d[2]) * n + x + r + d[1]
+                    v[i] = max(v[i], floor(a * d[3]))
+                end
+            end
+        end
+    end
+    -- O que não se alcança vindo de fora é vazio de dentro: também fica branco.
+    local outside, stack = {}, {}
+    local function go(x, y)
+        local i = y * n + x
+        if x >= 0 and y >= 0 and x < n and y < n and not outside[i] and v[i] < 128 then
+            outside[i] = true
+            stack[#stack + 1] = i
+        end
+    end
+    for i = 0, n - 1 do go(i, 0) go(i, n - 1) go(0, i) go(n - 1, i) end
+    while #stack > 0 do
+        local i = table.remove(stack)
+        local x, y = i % n, floor(i / n)
+        go(x + 1, y) go(x - 1, y) go(x, y + 1) go(x, y - 1)
+    end
+    out = Blitbuffer.new(n, n, Blitbuffer.TYPE_BB8)
+    for y = 0, n - 1 do
+        for x = 0, n - 1 do
+            local i = y * n + x
+            out:setPixel(x, y, Blitbuffer.Color8(outside[i] and v[i] or 255))
+        end
+    end
+    outlines[widget] = out
+    return out
+end
+
+--- O símbolo como um adesivo recortado: contorno e fundo brancos, no formato do próprio símbolo.
+function Draw.paintOutlined(bb, widget, x, y, size, r, ink, paper)
+    blit_mask(bb, outline_mask(widget, size, r), x - r, y - r, paper)
+    Draw.paintInk(bb, widget, x, y, size, ink)
 end
 
 --- Símbolo da margem ao lado da 1ª linha de um destaque. Devolve onde ficou (ou nil).

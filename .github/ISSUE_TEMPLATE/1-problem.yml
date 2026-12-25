@@ -1,0 +1,82 @@
+name: Problem
+description: Something broke, closed KOReader or looks wrong. (Algo deu errado.)
+title: "[Problem] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorry about that, and thank you for telling me! Write in English or Portuguese, whichever is easier.
+        *Pode escrever em português.*
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+      placeholder: I placed a sticker in the margin and KOReader closed.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I see it too?
+      description: What you did just before, step by step. If you can't make it happen again, say so. That helps too.
+      placeholder: |
+        1. I marked a passage
+        2. I tapped Sticker and chose one
+        3. I tapped the margin
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: Kobo Clara Colour, Kindle Paperwhite 5, Android tablet…
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: KOnnotation Suite version
+      description: It's in the plugin menu, next to “About and updates”.
+      placeholder: 0.10.0
+    validations:
+      required: true
+  - type: input
+    id: koreader
+    attributes:
+      label: KOReader version
+      description: In KOReader's menu, under About.
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Kind of book
+      options:
+        - EPUB or another format where the text size changes
+        - PDF or another format with fixed pages
+        - It happens in both
+        - It isn't about a book
+        - I don't know
+  - type: textarea
+    id: others
+    attributes:
+      label: Other plugins and patches
+      description: The ones you added yourself, such as Zen UI, Annotations Viewer or a sync plugin.
+  - type: textarea
+    id: log
+    attributes:
+      label: crash.log, from right after it happened
+      description: |
+        Drag the file here. It's called `crash.log` and it's in the `koreader` folder of your device. KOReader writes to it even when nothing crashes.
+        Please send a recent one: make the problem happen, then copy the file right away. An old one won't show what went wrong.
+        This page is public, and the log can show book titles and folder names. Take a look first, and remove anything you'd rather keep to yourself.
+        No such file on your device? Write that here.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: If it's something you can see on the screen. A photo works too.

@@ -15,6 +15,9 @@ local UIFont = {}
 UIFont.KEY = "konnotation_ui_font" -- nome da família ("Noto Serif"); nil = Noto Sans; "koreader" = a do KOReader
 UIFont.DEFAULT = "Noto Sans"
 UIFont.KOREADER = "koreader"
+-- Semi-negrito: vai no campo `bold` de um TextWidget com a letra normal. O KOReader engrossa a
+-- própria letra, e a palavra não fica mais larga.
+UIFont.SEMI = Font.FORCE_SYNTHETIZED_BOLD
 
 -- família -> { regular = nome pro getFace, bold = nome pro getFace }
 -- A padrão já vem pronta: abrir uma tela não precisa ler a lista de letras do aparelho.
@@ -114,6 +117,14 @@ function UIFont.faceOf(name, size, bold)
     if not c then return nil end
     local ok, face = pcall(Font.getFace, Font, (bold and c.bold) or c.regular, size)
     if ok and face then return face end
+end
+
+--- A letra do leitor: a do livro aberto ou, sem livro, a que o KOReader usa nos livros novos.
+-- Sem nenhuma das duas, a Noto Serif.
+function UIFont.reader(ui, size)
+    local name = ui and ui.font and ui.font.font_face
+    if type(name) ~= "string" or name == "" then name = G_reader_settings and G_reader_settings:readSetting("cre_font") end
+    return type(name) == "string" and UIFont.faceOf(name, size) or Font:getFace("noto/NotoSerif-Regular.ttf", size)
 end
 
 --- Letra normal (bold = false) ou negrito (bold = true) no tamanho pedido.

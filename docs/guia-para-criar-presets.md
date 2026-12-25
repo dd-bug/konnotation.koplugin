@@ -13,7 +13,7 @@ O KOnnotation Suite vem com alguns presets prontos:
 - **KS special**: ficção. O que você sentiu, as frases para guardar, a trama e o que retomar depois.
 - **Notice and Note inspired**: ficção, a partir do método de Beers e Probst.
 - **How to Mark a Book inspired**: não ficção e clássicos, a partir das marcas de Mortimer Adler.
-- **Vanilla+**: o mais simples. As categorias têm o nome dos estilos do KOReader e os rótulos, o nome das cores. O "Começar em branco" parte dele.
+- **Vanilla+**: o mais simples. As categorias têm o nome do disfarce que usam e os rótulos, o nome das cores do tema em uso. O "Começar em branco" parte dele.
 
 A pessoa escolhe um preset padrão pra todos os livros e, se quiser, outro em cada livro.
 
@@ -33,7 +33,8 @@ Estas regras vêm do KOReader e não dá pra fugir delas.
 | **Até 10 rótulos por categoria** | Um por cor |
 | **As 10 cores são as mesmas em todas as categorias** | O que muda é o nome que cada cor ganha em cada categoria |
 | **Dá pra usar menos de 4 categorias** | A categoria que sobrar fica desligada e não aparece no painel |
-| **Dá pra usar menos de 10 rótulos** | A cor que sobrar fica sem rótulo e não aparece no painel |
+| **Dá pra usar menos de 10 rótulos** | A cor que sobrar fica sem rótulo e não aparece no painel. No plugin, ela continua em **Categorias e rótulos**, entre as desativadas, com o nome da cor: quem quiser usar dá um rótulo a ela |
+| **Rótulo desativado, com o texto guardado** | No arquivo `.json`, um rótulo com `"enabled": false` não aparece no painel, mas o plugin guarda o nome e o texto. É o que acontece quando a pessoa segura uma cor em **Categorias e rótulos** |
 
 **As 10 cores, sempre nesta ordem:**
 
@@ -100,14 +101,14 @@ Pode ter emoji ou pontuação no rótulo (como "!!!!!!!!" ou ":O"), mas teste se
 ### 3.4. Idiomas
 
 - **Um idioma basta.** Escolha o idioma em que vai escrever entre os idiomas que o KOReader oferece (os mesmos do menu de idioma dele).
-- **Traduções são opcionais**, um extra, e só se fazem no criador de presets (a página), não dentro do plugin. Dá pra acrescentar outros idiomas depois, no mesmo formato (em inglês os campos são Name, About the category, label, text).
+- **Traduções são opcionais**, um extra, e só se fazem no criador de presets (a página), não dentro do plugin. (Só os quatro presets que vêm com o plugin já têm cinco idiomas.) Dá pra acrescentar outros idiomas depois, no mesmo formato (em inglês os campos são Name, About the category, label, text).
 - No arquivo, cada idioma usa o código curto de duas letras: `pt`, `en`, `es`, `fr`, `de`, `zh`... "Português do Brasil" e "Português" ficam os dois em `pt`.
 - O nome do preset pode ser o mesmo em todos os idiomas.
 - Se faltar um texto no idioma de quem lê, o plugin mostra o inglês; se não tiver inglês, o primeiro que tiver.
 
 ### 3.5. Campo em branco nunca fica sem nome
 
-Se uma categoria ou um rótulo ficar sem nome (ou a categoria estiver desligada), ele é gravado com o nome de exemplo: o estilo do KOReader (Marca-texto, Sublinhado, Riscado, Invertido) e o nome da cor (vermelho, laranja...). Assim nada fica sem nome, e dá pra trocar depois.
+Se uma categoria ou um rótulo ficar sem nome (ou a categoria estiver desligada), ele é gravado com o nome de exemplo: o do disfarce (Realce, Sublinhado, Riscado, Invertido...) e o da cor (vermelho, laranja...). Enquanto ninguém muda, o plugin mostra o nome da cor no tema em uso e o do disfarce escolhido. Assim nada fica sem nome, e dá pra trocar depois.
 
 ---
 

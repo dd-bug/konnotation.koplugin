@@ -71,11 +71,6 @@ function ZAV.labelAndType(record)
     return AVX.labelAndType(note)
 end
 
-local AS_UNDERLINE = {}
-for mask in pairs(Preset.MASKS) do
-    if mask ~= "highlighter" and mask ~= "strike" and mask ~= "invert" then AS_UNDERLINE[mask] = true end
-end
-
 function ZAV.findParts(M, Annotations)
     local p = {}
     p.make_row, p.make_row_i = upvalue(M.build, "make_row")
@@ -116,18 +111,13 @@ function ZAV.apply(M, Annotations, p)
         if not mask then return orig_row(pbw, record, ...) end
         local saved = record.style
         record.__kn_style = saved
-        local cur
-        if AS_UNDERLINE[mask] then
-            record.style = "underscore"
-            cur = { mask = mask, color = AVX.colorOf(record.color) }
-        else
-            record.style = Draw.NATIVE[mask] or saved
-        end
+        record.style = "underscore"
+        local cur = { mask = mask, color = AVX.colorOf(record.color) }
         local res = { pcall(orig_row, pbw, record, ...) }
         record.style = saved
         record.__kn_style = nil
         if not res[1] then error(res[2], 0) end
-        if cur and type(res[2]) == "table" then res[2].kn = cur end
+        if type(res[2]) == "table" then res[2].kn = cur end
         return unpack(res, 2)
     end)
 
@@ -145,12 +135,12 @@ function ZAV.apply(M, Annotations, p)
             local quote = q.dimen
             local line_h = q.line_height_px
             local lines = math.min(#q.vertical_string_list, q.lines_per_page)
-            local ctx = { margin_x = quote.x, bar_gap = Screen:scaleBySize(3) }
+            local ctx = { margin_x = quote.x, bar_gap = Screen:scaleBySize(3), outline = 95 }
             for line = 1, lines do
                 local w = math.min(quote.w, q.vertical_string_list[line].width or quote.w)
                 local rect = { x = quote.x, y = quote.y + (line - 1) * line_h, w = w,
                     h = line_h - Screen:scaleBySize(1) }
-                Draw.line(bb, rect, kn.mask, kn.color, function() end, ctx)
+                Draw.inList(bb, rect, kn.mask, kn.color, ctx)
                 ctx.prev_bottom = rect.y + rect.h
             end
         end)
@@ -158,7 +148,19 @@ function ZAV.apply(M, Annotations, p)
     end
 
     -- 3. Busca: rótulo e tipo também contam
-    local orig_matches = Annotations.matches
+    local plain_matches = Annotations.matches
+    -- Filtro por categoria: a palavra guardada não conta como a categoria do sublinhado.
+    local function orig_matches(record, st, ...)
+        if not enabled() or type(record) ~= "table" or not Preset.isWord(record.color) then
+            return plain_matches(record, st, ...)
+        end
+        local style = record.style
+        record.style = "kn_word"
+        local res = { pcall(plain_matches, record, st, ...) }
+        record.style = style
+        if not res[1] then error(res[2], 0) end
+        return unpack(res, 2)
+    end
     Annotations.matches = function(record, st, ...)
         if not enabled() or type(st) ~= "table" or type(st.query) ~= "string" or st.query == ""
                 or type(record) ~= "table" or record.kind ~= "highlight" then

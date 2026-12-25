@@ -1,12 +1,12 @@
 --[[--
 Textos da interface. Cada idioma é um arquivo em lang/ (en.json, pt.json...).
-Inglês é a base: o que faltar num idioma aparece em inglês. Pra traduzir pra outro
-idioma, copie lang/en.json com o código de duas letras (es.json, fr.json...) e troque
+Inglês é a base: o que faltar num idioma aparece em inglês. Para traduzir para outro
+idioma, copie lang/en.json com o código de duas letras (de.json, nl.json...) e troque
 os textos; "_language_name" é o nome do idioma como aparece no menu.
 
 UI strings. Each language is a file in lang/ (en.json, pt.json...). English is the
 base: anything missing falls back to English. To translate, copy lang/en.json to the
-two-letter code (es.json, fr.json...) and change the texts.
+two-letter code (de.json, nl.json...) and change the texts.
 --]]
 
 local I18n = {}
@@ -80,7 +80,7 @@ function I18n.available()
             end
         end)
     end
-    if not next(seen) then seen = { en = true, pt = true } end
+    if not next(seen) then seen = { en = true, es = true, fr = true, it = true, pt = true } end
     for code in pairs(seen) do
         local t = read_lang(code)
         if t then list[#list + 1] = { code = code, name = t._language_name or code } end
@@ -122,6 +122,11 @@ function I18n.tr(key, ...)
         end)
     end
     return text
+end
+
+--- "Nome: valor", como nas linhas do menu. Em francês, os dois-pontos têm um espaço antes (que não quebra a linha).
+function I18n.pair(name, value)
+    return name .. (I18n.lang() == "fr" and "\194\160: " or ": ") .. value
 end
 
 return I18n

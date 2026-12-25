@@ -50,13 +50,31 @@ KEYS = {
                name="Name", explanation="About the category", mask="Mask",
                margin="Margin symbol", label="label", support="text",
                none="(no label)"),
+    "es": dict(preset_name="Nombre", desc="Descripción", icon="Icono", author="Autoría", type="CATEGORÍA",
+               name="Nombre", explanation="Sobre la categoría", mask="Máscara",
+               margin="Símbolo del margen", label="etiqueta", support="texto",
+               none="(sin etiqueta)"),
+    "fr": dict(preset_name="Nom", desc="Description", icon="Icône", author="Auteur", type="CATÉGORIE",
+               name="Nom", explanation="À propos de la catégorie", mask="Masque",
+               margin="Symbole de marge", label="étiquette", support="texte",
+               none="(sans étiquette)"),
+    "it": dict(preset_name="Nome", desc="Descrizione", icon="Icona", author="Autore", type="CATEGORIA",
+               name="Nome", explanation="Sulla categoria", mask="Maschera",
+               margin="Simbolo del margine", label="etichetta", support="testo",
+               none="(senza etichetta)"),
 }
+
+# O título do bloco de cada idioma, na ordem em que os textos saem no JSON. Português e inglês são
+# obrigatórios; os outros, opcionais. Neles, o disfarce e o símbolo são escritos com o nome em inglês.
+HEADERS = {"en": "## English", "pt": "## Português", "es": "## Español", "fr": "## Français", "it": "## Italiano"}
 
 
 def blocks(md):
-    """Devolve {"pt": texto, "en": texto} com o bloco de código de cada idioma."""
+    """Devolve {"pt": texto, "en": texto, ...} com o bloco de código de cada idioma do arquivo."""
     out = {}
-    for lang, header in (("pt", "## Português"), ("en", "## English")):
+    for lang, header in HEADERS.items():
+        if lang not in ("pt", "en") and header not in md:
+            continue
         i = md.index(header)
         a = md.index("```", i) + 3
         b = md.index("```", a)
@@ -86,7 +104,7 @@ def parse(text, lang):
     while i < len(lines):
         line = lines[i]
         s = line.strip()
-        m = re.match(r"^%s (\d)\s*\((?:gravado como|stored as)\s+([^)]+)\)" % k["type"], s)
+        m = re.match(r"^%s (\d)\s*\((?:gravado como|stored as|guardado como|enregistré comme|salvato come)\s+([^)]+)\)" % k["type"], s)
         if m:
             # O número é a ordem da aba; a posição vem do estilo em que o KOReader grava.
             cur = {"slot": STORED[m.group(2).strip().lower()], "labels": []}
@@ -127,39 +145,40 @@ def parse(text, lang):
     return preset
 
 
-def merge(pt, en, pid):
-    def both(a, b):
-        d = {}
-        if b: d["en"] = b
-        if a: d["pt"] = a
-        return d
-    out = {"format": 1, "id": pid,
-           "name": both(pt.get("name"), en.get("name"))}
-    if pt.get("author") or en.get("author"):
-        assert pt.get("author") == en.get("author"), pid
-        out["author"] = pt["author"]
-    out.update({
-           "description": both(pt.get("description"), en.get("description")),
-           "types": []})
-    if pt.get("icon") or en.get("icon"):
-        assert pt.get("icon") == en.get("icon"), pid
-        out["icon"] = pt["icon"]
-    assert len(pt["types"]) == len(en["types"]) == 4, pid
+def merge(langs, pid):
+    """Junta os idiomas ({"en": preset, "pt": preset, ...}) num preset só. Só os textos podem mudar entre eles."""
+    def texts(parts, field):
+        return {lang: p[field] for lang, p in parts.items() if p.get(field)}
+
+    def same(parts, field):
+        values = [p.get(field) for p in parts.values()]
+        assert all(v == values[0] for v in values), (pid, field, values)
+        return values[0]
+
+    out = {"format": 1, "id": pid, "name": texts(langs, "name")}
+    if same(langs, "author"):
+        out["author"] = same(langs, "author")
+    out.update({"description": texts(langs, "description"), "types": []})
+    if same(langs, "icon"):
+        out["icon"] = same(langs, "icon")
+    assert all(len(p["types"]) == 4 for p in langs.values()), pid
     # A ordem dos tipos no arquivo é a ordem das abas no painel.
-    for tab, (tp, te) in enumerate(zip(pt["types"], en["types"]), 1):
-        assert tp["slot"] == te["slot"] and tp["mask"] == te["mask"] and tp["margin"] == te["margin"], (pid, tp["slot"])
-        t = {"slot": tp["slot"], "tab": tab, "enabled": True,
-             "name": both(tp.get("name"), te.get("name")),
-             "explanation": both(tp.get("explanation"), te.get("explanation")),
-             "mask": tp["mask"], "margin": tp["margin"], "labels": []}
-        assert len(tp["labels"]) == len(te["labels"]) == 10, (pid, tp["slot"])
-        for lp, le in zip(tp["labels"], te["labels"]):
-            assert ("label" in lp) == ("label" in le), (pid, tp["slot"], lp["color"])
-            if "label" not in lp:
+    for tab in range(1, 5):
+        cat = {lang: p["types"][tab - 1] for lang, p in langs.items()}
+        slot = same(cat, "slot")
+        t = {"slot": slot, "tab": tab, "enabled": True,
+             "name": texts(cat, "name"),
+             "explanation": texts(cat, "explanation"),
+             "mask": same(cat, "mask"), "margin": same(cat, "margin"), "labels": []}
+        assert all(len(c["labels"]) == 10 for c in cat.values()), (pid, slot)
+        for i in range(10):
+            label = {lang: c["labels"][i] for lang, c in cat.items()}
+            assert len({"label" in l for l in label.values()}) == 1, (pid, slot, i + 1)
+            if "label" not in label["en"]:
                 continue
-            lab = {"color": lp["color"]}
+            lab = {"color": same(label, "color")}
             for field in ("label", "support"):
-                v = both(lp.get(field), le.get(field))
+                v = texts(label, field)
                 if v:
                     lab[field] = v
             t["labels"].append(lab)
@@ -172,7 +191,7 @@ if __name__ == "__main__":
     md = open(src, encoding="utf-8").read()
     b = blocks(md)
     pid = re.sub(r"\.md$", "", src.split("/")[-1])
-    data = merge(parse(b["pt"], "pt"), parse(b["en"], "en"), pid)
+    data = merge({lang: parse(text, lang) for lang, text in b.items()}, pid)
     with open(dst, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")

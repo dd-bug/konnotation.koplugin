@@ -5,7 +5,7 @@ sublinhar as ideias, circular as palavras-chave, conversar com o autor na margem
 
 Cada cor mantém um sentido nas quatro categorias. Exemplo: o verde é sempre o que sustenta (prova, sinônimo, concordo, resposta).
 
-Este arquivo tem o preset em **português** e em **inglês**. O nome do preset é o mesmo nos dois idiomas.
+Este arquivo tem o preset em **português**, **inglês**, **espanhol**, **francês** e **italiano**. O nome do preset é o mesmo em todos os idiomas.
 
 ---
 
@@ -163,4 +163,241 @@ Labels:
   8 turquoise  | label: structure | text: It shows how the parts of the book fit together.
   9 brown      | (no label)
  10 gray       | label: other | text: It's essential for another reason. I'll explain in the note.
+```
+
+---
+
+## Español
+
+```
+PRESET
+Nombre: How to Mark a Book inspired
+Autoría: dd-bug
+Descripción: Para no ficción y estudio, inspirado en Mortimer Adler: sigue el razonamiento del autor, aprende las palabras clave, respóndele y quédate con lo esencial.
+
+CATEGORÍA 1 (guardado como lighten)
+Nombre: idea
+Sobre la categoría: Lo que dice el autor, paso a paso. Adler subrayaba los puntos principales; aquí el color muestra el papel de cada uno. Relee solo estas marcas y podrás seguir de nuevo todo el razonamiento.
+Máscara: underline
+Símbolo del margen: none
+Etiquetas:
+  1 rojo       | etiqueta: objeción | texto: Un argumento contra la idea, planteado por el propio autor.
+  2 naranja    | etiqueta: razón | texto: Una de las razones que sostienen la idea central.
+  3 morado     | etiqueta: conclusión | texto: A lo que llega el autor después de mostrar las razones.
+  4 amarillo   | etiqueta: lo central | texto: Si tuviera que resumir esta sección, usaría este pasaje.
+  5 verde      | etiqueta: prueba | texto: Datos, una investigación o un hecho que apoya la idea.
+  6 rosa       | (sin etiqueta)
+  7 azul       | etiqueta: contexto | texto: Historia o contexto que me ayuda a entender el resto.
+  8 turquesa   | etiqueta: ejemplo | texto: Un caso o una comparación que aclara la idea.
+  9 marrón     | etiqueta: problema | texto: La pregunta que hay detrás del capítulo, o de todo el libro.
+ 10 gris       | etiqueta: otra | texto: Cumple otro papel en el razonamiento. Lo explico en la nota.
+
+CATEGORÍA 2 (guardado como underscore)
+Nombre: término
+Sobre la categoría: Las palabras que abren el libro. Adler las rodeaba con un círculo, y aquí llevan un contorno. Entender qué quiere decir el autor con cada una es la mitad del camino para entender el resto.
+Máscara: outline
+Símbolo del margen: none
+Etiquetas:
+  1 rojo       | (sin etiqueta)
+  2 naranja    | etiqueta: nuevo | texto: Una palabra que quiero sumar a mi vocabulario.
+  3 morado     | etiqueta: del autor | texto: Una palabra común que el autor usa con un sentido propio.
+  4 amarillo   | etiqueta: clave | texto: Sin esta palabra no puedo seguir el razonamiento del autor.
+  5 verde      | etiqueta: sinónimo | texto: Otra palabra para algo que el autor ya había nombrado.
+  6 rosa       | etiqueta: nombre | texto: Una persona, un lugar o una obra que quiero recordar.
+  7 azul       | etiqueta: definición | texto: El pasaje donde se da el significado de la palabra.
+  8 turquesa   | etiqueta: concepto | texto: Una teoría, un método o una idea que se conoce por este nombre.
+  9 marrón     | etiqueta: poco claro | texto: No tengo claro qué significa aquí. Lo buscaré después.
+ 10 gris       | etiqueta: otro | texto: Importa por otro motivo. Lo explico en la nota.
+
+CATEGORÍA 3 (guardado como strikeout)
+Nombre: diálogo
+Sobre la categoría: Tu respuesta al autor. Para Adler, leer es conversar, y el margen es donde hablas tú. Asiente, duda, pregunta, relaciona: el color dice qué respondiste, y la nota cuenta el resto.
+Máscara: side bar
+Símbolo del margen: none
+Etiquetas:
+  1 rojo       | etiqueta: en contra | texto: No lo veo así, y puedo decir por qué en la nota.
+  2 naranja    | etiqueta: ¿seguro? | texto: Puede ser verdad, pero necesito mejores razones.
+  3 morado     | etiqueta: me cambió | texto: El autor me hizo cambiar de idea, o verlo desde otro lado.
+  4 amarillo   | etiqueta: bien dicho | texto: El autor encontró las palabras exactas.
+  5 verde      | etiqueta: de acuerdo | texto: Coincide con lo que sé o con lo que he vivido.
+  6 rosa       | etiqueta: probar | texto: Algo para usar en mi trabajo, mis estudios o mi día a día.
+  7 azul       | etiqueta: verificar | texto: Un número, una fecha o una afirmación que quiero confirmar en otra parte.
+  8 turquesa   | etiqueta: conecta | texto: Se relaciona con otro libro, una clase, una película o una conversación.
+  9 marrón     | etiqueta: ¿por qué? | texto: Una pregunta que haría si el autor estuviera aquí.
+ 10 gris       | etiqueta: otro | texto: Tengo algo más que decir. Lo explico en la nota.
+
+CATEGORÍA 4 (guardado como invert)
+Nombre: esencial
+Sobre la categoría: Lo mejor del libro. Adler reservaba la estrella para los pocos pasajes que más importan: cerca de una docena en todo el libro. Antes de marcar, pregúntate: ¿querría encontrar solo esto dentro de un año?
+Máscara: highlighter
+Símbolo del margen: star
+Etiquetas:
+  1 rojo       | etiqueta: alerta | texto: Una advertencia importante: qué puede salir mal, y por qué.
+  2 naranja    | etiqueta: resumen | texto: El autor resume un capítulo, o todo el libro, en pocas líneas.
+  3 morado     | etiqueta: tesis | texto: La idea que todo el libro quiere demostrar.
+  4 amarillo   | etiqueta: el corazón | texto: Si solo pudiera guardar un pasaje, sería este.
+  5 verde      | etiqueta: respuesta | texto: El autor responde la pregunta que abrió el libro o el capítulo.
+  6 rosa       | etiqueta: para mí | texto: Lo que esto cambia en mi vida, mi trabajo o mis estudios.
+  7 azul       | (sin etiqueta)
+  8 turquesa   | etiqueta: estructura | texto: Muestra cómo encajan las partes del libro.
+  9 marrón     | (sin etiqueta)
+ 10 gris       | etiqueta: otro | texto: Es esencial por otro motivo. Lo explico en la nota.
+```
+
+---
+
+## Français
+
+```
+PRESET
+Nom: How to Mark a Book inspired
+Auteur: dd-bug
+Description: Pour la non-fiction et l’étude, inspiré de Mortimer Adler : suivez le raisonnement de l’auteur, apprenez les mots clés, répondez-lui et gardez l’essentiel.
+
+CATÉGORIE 1 (enregistré comme lighten)
+Nom: idée
+À propos de la catégorie: Ce que dit l’auteur, étape par étape. Adler soulignait les points principaux ; ici, la couleur montre le rôle de chacun. Relisez seulement ces marques et vous retrouvez tout le raisonnement.
+Masque: underline
+Symbole de marge: none
+Étiquettes:
+  1 rouge      | étiquette: objection | texte: Un argument contre l’idée, soulevé par l’auteur.
+  2 orange     | étiquette: raison | texte: L’une des raisons qui soutiennent l’idée principale.
+  3 violet     | étiquette: conclusion | texte: Ce que l’auteur conclut après avoir montré les raisons.
+  4 jaune      | étiquette: l’idée clé | texte: Si je devais résumer cette partie, je prendrais ce passage.
+  5 vert       | étiquette: preuve | texte: Des données, une étude ou un fait qui appuie l’idée.
+  6 rose       | (sans étiquette)
+  7 bleu       | étiquette: contexte | texte: De l’histoire ou du contexte qui m’aide à comprendre le reste.
+  8 turquoise  | étiquette: exemple | texte: Un cas ou une comparaison qui rend l’idée claire.
+  9 marron     | étiquette: problème | texte: La question derrière le chapitre, ou derrière tout le livre.
+ 10 gris       | étiquette: autre | texte: Cela joue un autre rôle dans le raisonnement. J’explique dans la note.
+
+CATÉGORIE 2 (enregistré comme underscore)
+Nom: terme
+À propos de la catégorie: Les mots qui ouvrent le livre. Adler les entourait, et ici ils ont un contour. Comprendre ce que l’auteur entend par chacun d’eux, c’est la moitié du chemin pour comprendre le reste.
+Masque: outline
+Symbole de marge: none
+Étiquettes:
+  1 rouge      | (sans étiquette)
+  2 orange     | étiquette: nouveau | texte: Un mot que je veux ajouter à mon vocabulaire.
+  3 violet     | étiquette: d’auteur | texte: Un mot courant que l’auteur emploie dans un sens bien à lui.
+  4 jaune      | étiquette: clé | texte: Sans ce mot, je ne peux pas suivre le raisonnement de l’auteur.
+  5 vert       | étiquette: synonyme | texte: Un autre mot pour une chose que l’auteur a déjà nommée.
+  6 rose       | étiquette: nom | texte: Une personne, un lieu ou une œuvre dont je veux me souvenir.
+  7 bleu       | étiquette: définition | texte: Le passage où le sens du mot est donné.
+  8 turquoise  | étiquette: concept | texte: Une théorie, une méthode ou une idée connue sous ce nom.
+  9 marron     | étiquette: flou | texte: Je ne vois pas bien ce que cela veut dire ici. Je chercherai plus tard.
+ 10 gris       | étiquette: autre | texte: Il compte pour une autre raison. J’explique dans la note.
+
+CATÉGORIE 3 (enregistré comme strikeout)
+Nom: dialogue
+À propos de la catégorie: Votre réponse à l’auteur. Pour Adler, lire est une conversation, et la marge est votre espace de parole. Approuvez, doutez, demandez, reliez : la couleur dit votre réponse, et la note raconte le reste.
+Masque: side bar
+Symbole de marge: none
+Étiquettes:
+  1 rouge      | étiquette: désaccord | texte: Je ne suis pas de cet avis, et je peux dire pourquoi dans la note.
+  2 orange     | étiquette: vraiment ? | texte: C’est peut-être vrai, mais il me faut de meilleures raisons.
+  3 violet     | étiquette: je change | texte: L’auteur m’a fait changer d’avis, ou voir la chose autrement.
+  4 jaune      | étiquette: bien dit | texte: L’auteur a trouvé les mots justes.
+  5 vert       | étiquette: d’accord | texte: Cela correspond à ce que je sais ou à ce que j’ai vécu.
+  6 rose       | étiquette: à essayer | texte: À utiliser dans mon travail, mes études ou ma vie de tous les jours.
+  7 bleu       | étiquette: à vérifier | texte: Un chiffre, une date ou une affirmation à confirmer ailleurs.
+  8 turquoise  | étiquette: lien | texte: Cela rejoint un autre livre, un cours, un film ou une conversation.
+  9 marron     | étiquette: pourquoi ? | texte: Une question que je poserais si l’auteur était là.
+ 10 gris       | étiquette: autre | texte: J’ai autre chose à dire. J’explique dans la note.
+
+CATÉGORIE 4 (enregistré comme invert)
+Nom: essentiel
+À propos de la catégorie: Le meilleur du livre. Adler gardait l’étoile pour les rares passages qui comptent le plus : une douzaine dans tout le livre. Avant de marquer, demandez-vous : voudrais-je ne retrouver que ceci dans un an ?
+Masque: highlighter
+Symbole de marge: star
+Étiquettes:
+  1 rouge      | étiquette: alerte | texte: Un avertissement important : ce qui peut mal tourner, et pourquoi.
+  2 orange     | étiquette: résumé | texte: L’auteur résume un chapitre, ou tout le livre, en quelques lignes.
+  3 violet     | étiquette: thèse | texte: L’idée que tout le livre cherche à démontrer.
+  4 jaune      | étiquette: le cœur | texte: Si je ne pouvais garder qu’un passage, ce serait celui-ci.
+  5 vert       | étiquette: réponse | texte: L’auteur répond à la question qui ouvrait le livre ou le chapitre.
+  6 rose       | étiquette: pour moi | texte: Ce que cela change dans ma vie, mon travail ou mes études.
+  7 bleu       | (sans étiquette)
+  8 turquoise  | étiquette: structure | texte: Cela montre comment les parties du livre s’assemblent.
+  9 marron     | (sans étiquette)
+ 10 gris       | étiquette: autre | texte: C’est essentiel pour une autre raison. J’explique dans la note.
+```
+
+---
+
+## Italiano
+
+```
+PRESET
+Nome: How to Mark a Book inspired
+Autore: dd-bug
+Descrizione: Per saggistica e studio, ispirato a Mortimer Adler: segui il ragionamento dell’autore, impara le parole chiave, rispondigli e conserva l’essenziale.
+
+CATEGORIA 1 (salvato come lighten)
+Nome: idea
+Sulla categoria: Ciò che dice l’autore, passo dopo passo. Adler sottolineava i punti principali; qui il colore mostra il ruolo di ognuno. Rileggi solo questi segni e ritrovi tutto il ragionamento.
+Maschera: underline
+Simbolo del margine: none
+Etichette:
+  1 rosso      | etichetta: obiezione | testo: Un argomento contro l’idea, sollevato dall’autore stesso.
+  2 arancione  | etichetta: ragione | testo: Una delle ragioni che sostengono il punto principale.
+  3 viola      | etichetta: conclude | testo: Ciò a cui arriva l’autore dopo aver mostrato le ragioni.
+  4 giallo     | etichetta: il punto | testo: Se dovessi riassumere questa parte, userei questo passaggio.
+  5 verde      | etichetta: prova | testo: Dati, una ricerca o un fatto a sostegno dell’idea.
+  6 rosa       | (senza etichetta)
+  7 blu        | etichetta: contesto | testo: Storia o contesto che mi aiuta a capire il resto.
+  8 turchese   | etichetta: esempio | testo: Un caso o un paragone che chiarisce l’idea.
+  9 marrone    | etichetta: problema | testo: La domanda dietro al capitolo, o dietro a tutto il libro.
+ 10 grigio     | etichetta: altra | testo: Ha un altro ruolo nel ragionamento. Lo spiego nella nota.
+
+CATEGORIA 2 (salvato come underscore)
+Nome: termine
+Sulla categoria: Le parole che aprono il libro. Adler le cerchiava, e qui hanno un contorno. Capire che cosa intende l’autore con ognuna è metà della strada per capire il resto.
+Maschera: outline
+Simbolo del margine: none
+Etichette:
+  1 rosso      | (senza etichetta)
+  2 arancione  | etichetta: nuovo | testo: Una parola che voglio aggiungere al mio vocabolario.
+  3 viola      | etichetta: d’autore | testo: Una parola comune che l’autore usa con un significato tutto suo.
+  4 giallo     | etichetta: chiave | testo: Senza questa parola non riesco a seguire il ragionamento.
+  5 verde      | etichetta: sinonimo | testo: Un’altra parola per qualcosa che l’autore ha già nominato.
+  6 rosa       | etichetta: nome | testo: Una persona, un luogo o un’opera che voglio ricordare.
+  7 blu        | etichetta: significa | testo: Il passaggio in cui si dà il significato della parola.
+  8 turchese   | etichetta: concetto | testo: Una teoria, un metodo o un’idea nota con questo nome.
+  9 marrone    | etichetta: oscuro | testo: Non mi è chiaro che cosa significhi qui. Lo cercherò più tardi.
+ 10 grigio     | etichetta: altro | testo: Conta per un altro motivo. Lo spiego nella nota.
+
+CATEGORIA 3 (salvato come strikeout)
+Nome: dialogo
+Sulla categoria: La tua risposta all’autore. Per Adler leggere è una conversazione, e il margine è dove parli tu. Approva, dubita, chiedi, collega: il colore dice che cosa hai risposto, e la nota racconta il resto.
+Maschera: side bar
+Simbolo del margine: none
+Etichette:
+  1 rosso      | etichetta: dissento | testo: Non la penso così, e posso dire perché nella nota.
+  2 arancione  | etichetta: davvero? | testo: Può essere vero, ma mi servono ragioni migliori.
+  3 viola      | etichetta: ci ripenso | testo: L’autore mi ha fatto cambiare idea, o vedere la cosa da un altro lato.
+  4 giallo     | etichetta: ben detto | testo: L’autore ha trovato le parole giuste.
+  5 verde      | etichetta: concordo | testo: Corrisponde a ciò che so o a ciò che ho vissuto.
+  6 rosa       | etichetta: da provare | testo: Qualcosa da usare nel lavoro, nello studio o nella vita di ogni giorno.
+  7 blu        | etichetta: verificare | testo: Un numero, una data o un’affermazione da confermare altrove.
+  8 turchese   | etichetta: si collega | testo: Si collega a un altro libro, una lezione, un film o una conversazione.
+  9 marrone    | etichetta: perché? | testo: Una domanda che farei se l’autore fosse qui.
+ 10 grigio     | etichetta: altro | testo: Ho altro da dire. Lo spiego nella nota.
+
+CATEGORIA 4 (salvato come invert)
+Nome: essenziale
+Sulla categoria: Il meglio del libro. Adler riservava la stella ai pochi passaggi che contano di più: una dozzina in tutto il libro. Prima di segnare, chiediti: vorrei ritrovare solo questo tra un anno?
+Maschera: highlighter
+Simbolo del margine: star
+Etichette:
+  1 rosso      | etichetta: avviso | testo: Un avvertimento importante: che cosa può andare storto, e perché.
+  2 arancione  | etichetta: sintesi | testo: L’autore riassume un capitolo, o tutto il libro, in poche righe.
+  3 viola      | etichetta: tesi | testo: L’idea che tutto il libro vuole dimostrare.
+  4 giallo     | etichetta: il cuore | testo: Se potessi tenere un solo passaggio, sarebbe questo.
+  5 verde      | etichetta: risposta | testo: L’autore risponde alla domanda che apriva il libro o il capitolo.
+  6 rosa       | etichetta: per me | testo: Ciò che questo cambia nella mia vita, nel lavoro o nello studio.
+  7 blu        | (senza etichetta)
+  8 turchese   | etichetta: struttura | testo: Mostra come si incastrano le parti del libro.
+  9 marrone    | (senza etichetta)
+ 10 grigio     | etichetta: altro | testo: È essenziale per un altro motivo. Lo spiego nella nota.
 ```

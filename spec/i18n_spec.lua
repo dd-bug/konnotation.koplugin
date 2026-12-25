@@ -11,28 +11,40 @@ end
 
 describe("traduções em lang/*.json", function()
     local en = json.decode(read("konnotation.koplugin/lang/en.json"))
-    local pt = json.decode(read("konnotation.koplugin/lang/pt.json"))
+    local names = { pt = "Português", es = "Español", fr = "Français", it = "Italiano" }
+    local langs = {}
+    for code in pairs(names) do langs[code] = json.decode(read("konnotation.koplugin/lang/" .. code .. ".json")) end
+    -- Iguais em todos os idiomas: ficam só no inglês.
+    local ONLY_EN = { plugin_name = true, legacy_name = true }
 
     after_each(function() I18n.setLang(nil) end)
 
     it("os arquivos abrem e têm o nome do idioma", function()
         assert.equals("English", en._language_name)
-        assert.equals("Português", pt._language_name)
+        for code, t in pairs(langs) do assert.equals(names[code], t._language_name) end
     end)
 
-    it("toda chave do português existe no inglês", function()
-        for k in pairs(pt) do assert.is_truthy(en[k], k) end
+    it("os outros idiomas têm as mesmas chaves do inglês, sem faltar nem sobrar", function()
+        for code, t in pairs(langs) do
+            for k in pairs(t) do assert.is_truthy(en[k], code .. ": " .. k) end
+            for k in pairs(en) do assert.is_truthy(t[k] or ONLY_EN[k], code .. ": falta " .. k) end
+        end
     end)
 
-    it("os %1, %2... são os mesmos nos dois idiomas", function()
-        for k, v in pairs(pt) do
-            local function marks(s)
-                local t = {}
-                for n in s:gmatch("%%(%d)") do t[#t + 1] = n end
-                table.sort(t)
-                return table.concat(t, ",")
+    it("os %1, %2... e os trechos marcados são os mesmos em todos os idiomas", function()
+        local function marks(s, pattern)
+            local t = {}
+            for n in s:gmatch(pattern) do t[#t + 1] = n end
+            table.sort(t)
+            return table.concat(t, ",")
+        end
+        for code, t in pairs(langs) do
+            for k, v in pairs(t) do
+                assert.equals(marks(en[k], "%%(%d)"), marks(v, "%%(%d)"), code .. ": " .. k)
+                if k == "w1_page" or k == "qs_try_page" then
+                    assert.equals(marks(en[k], "%[(%d):"), marks(v, "%[(%d):"), code .. ": " .. k)
+                end
             end
-            assert.equals(marks(en[k]), marks(v), k)
         end
     end)
 
@@ -61,6 +73,6 @@ describe("traduções em lang/*.json", function()
     it("lista os idiomas disponíveis", function()
         local codes = {}
         for _i, l in ipairs(I18n.available()) do codes[#codes + 1] = l.code end
-        assert.same({ "en", "pt" }, codes)
+        assert.same({ "en", "es", "fr", "it", "pt" }, codes)
     end)
 end)

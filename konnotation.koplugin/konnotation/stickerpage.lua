@@ -6,6 +6,7 @@ destaque, `kn_sticker`:
 
   size  tamanho em linhas de texto (P = 1, M = 2, G = 3)
   rot   giro em graus
+  fade  transparência em %, de 10 em 10 (sem ele, a figurinha é cheia)
   pos0, pos1, dx, dy   a palavra mais próxima e a distância até o centro da figurinha, em linhas
   side, mx             colada na margem: "left" ou "right", e o ponto na largura da margem (0 a 1)
   page, x, y, lh       em PDF: o ponto da página e a altura de uma linha
@@ -46,18 +47,30 @@ function M:stickerPacks(reload)
     return self._sticker_packs, self._sticker_warnings
 end
 
+--- O nome da figurinha escrito numa nota: { key, pack, name }; false se não tem.
+-- Cada página virada olha todas as notas do livro: cada texto é lido uma vez só.
+function M:stickerRef(note)
+    self._sticker_notes = self._sticker_notes or {}
+    local ref = self._sticker_notes[note]
+    if ref == nil then
+        local at, _to, pack, name = Stickers.parse(note)
+        ref = at and { key = (pack or "") .. "/" .. name, pack = pack, name = name } or false
+        self._sticker_notes[note] = ref
+    end
+    return ref
+end
+
 --- A figurinha de uma nota: { pack, name, item = imagem ou nil }; nil se a nota não tem.
 function M:stickerOf(note)
     if type(note) ~= "string" or not note:find("[", 1, true) then return nil end
-    local a, _b, pack, name = Stickers.parse(note)
-    if not a then return nil end
+    local ref = self:stickerRef(note)
+    if not ref then return nil end
     local packs = self:stickerPacks()
-    local key = (pack or "") .. "/" .. name
-    local found = self._sticker_refs[key]
+    local found = self._sticker_refs[ref.key]
     if not found then
-        local _p, item = Stickers.find(packs, pack, name)
-        found = { pack = pack, name = name, item = item }
-        self._sticker_refs[key] = found
+        local _p, item = Stickers.find(packs, ref.pack, ref.name)
+        found = { pack = ref.pack, name = ref.name, item = item }
+        self._sticker_refs[ref.key] = found
     end
     return found
 end
@@ -185,15 +198,22 @@ function M:stickerShape(item)
     local k = type(item.kn_sticker) == "table" and item.kn_sticker or {}
     local size = k.size or self:stickerStartSize()
     local h = max(6, floor(size * lh + 0.5))
-    local img = st.item and StickerImage.get(st.item, nil, h, k.rot or 0)
+    local img = st.item and StickerImage.get(st.item, nil, h, k.rot or 0, k.fade)
     local limit
-    if img and side and G_reader_settings:nilOrTrue(Margin.KEY_FIT) then
+    -- Enquanto a pessoa move ou muda o tamanho, ela aparece inteira; a margem se resolve no fim.
+    local where = k.side or "right"
+    local mode = self:stickerSides()[where]
+    if mode == "ask" or (mode == "room" and not self:stickerRoomOpen(where)) then
+        mode = G_reader_settings:nilOrTrue(Margin.KEY_FIT) and "shrink" or "none" -- ainda sem resposta
+    end
+    if img and side and mode ~= "none" and self._sticker_free ~= item then
         local small, x, limited = Margin.fit(size, img.w / h, lh, side[1], side[2], cx, S(2))
+        if mode ~= "shrink" and limited then small, x, limited = size, (side[1] + side[2]) / 2, false end
         cx = x
         if limited then
             limit = small
             h = max(6, floor(small * lh))
-            img = StickerImage.get(st.item, nil, h, k.rot or 0)
+            img = StickerImage.get(st.item, nil, h, k.rot or 0, k.fade)
         end
     end
     local w
@@ -205,7 +225,24 @@ function M:stickerShape(item)
     local sw, sh = Screen:getWidth(), Screen:getHeight()
     local x = floor(max(0, min(sw - w, cx - w / 2)))
     local y = floor(max(0, min(sh - h, cy - h / 2)))
-    return { rect = { x = x, y = y, w = w, h = h }, img = img, size = size, limit = limit, line = lh, missing = not img and st.name or nil }
+    return { rect = { x = x, y = y, w = w, h = h }, img = img, size = size, fade = k.fade or 0, limit = limit, line = lh, missing = not img and st.name or nil }
+end
+
+--- Largura da figurinha no tamanho escolhido, na tela (nil se a imagem faltar).
+function M:stickerWidth(item)
+    local st = self:stickerOf(item.note)
+    local k = type(item.kn_sticker) == "table" and item.kn_sticker or {}
+    local h = max(6, floor((k.size or self:stickerStartSize()) * self:stickerLine() + 0.5))
+    local img = st and st.item and StickerImage.get(st.item, nil, h, k.rot or 0, k.fade)
+    return img and img.w
+end
+
+--- A figurinha do destaque em outro tamanho, com o meio em (x, y): a miniatura da pergunta da margem.
+function M:paintStickerSample(bb, item, x, y, h)
+    local st, k = self:stickerOf(item.note), item.kn_sticker
+    local img = st and st.item and StickerImage.get(st.item, nil, h, type(k) == "table" and k.rot or 0, type(k) == "table" and k.fade or nil)
+    if img then return StickerImage.paint(bb, img, floor(x - img.w / 2), floor(y - img.h / 2)) end
+    bb:paintBorder(floor(x - h / 2), floor(y - h / 2), h, h, max(1, S(2)), Blitbuffer.COLOR_BLACK, S(4))
 end
 
 function M:paintSticker(bb, shape)
@@ -227,7 +264,7 @@ function M:paintStickers(bb)
     local anns = self.ui.annotation and self.ui.annotation.annotations or {}
     local any = false
     for _i, a in ipairs(anns) do
-        if a.drawer and a.note then
+        if a.drawer and a.note and a ~= self._sticker_lifted then
             local shape = self:stickerShape(a)
             if shape then
                 self:paintSticker(bb, shape)
@@ -275,10 +312,11 @@ function M:nearestWord(x, y)
     end
 end
 
---- Guarda o lugar tocado no destaque (mantém tamanho e giro).
-function M:setStickerSpot(item, x, y)
+--- Guarda o lugar da figurinha no destaque (mantém tamanho, giro e transparência).
+-- free: a pessoa ainda está movendo, então ela não se prende à margem.
+function M:setStickerSpot(item, x, y, free)
     local ui, old = self.ui, type(item.kn_sticker) == "table" and item.kn_sticker or {}
-    local k = { size = old.size or self:stickerStartSize(), rot = old.rot }
+    local k = { size = old.size or self:stickerStartSize(), rot = old.rot, fade = old.fade }
     if ui.paging then
         local p = ui.view:screenToPageTransform({ x = x, y = y })
         if p and p.page and not is_reflow(ui) then
@@ -297,39 +335,36 @@ function M:setStickerSpot(item, x, y)
             k.pos0, k.pos1 = pos0, pos1
             k.dx, k.dy = (x - b.x - b.w / 2) / lh, (y - b.y - b.h / 2) / lh
             local x0, x1, x2, x3 = side_margins(ui, x)
-            if x0 and x < x1 then k.side, k.mx = "left", (x - x0) / (x1 - x0)
-            elseif x0 and x > x2 then k.side, k.mx = "right", (x - x2) / (x3 - x2) end
+            if x0 and not free then
+                -- Mais larga que a margem, o meio dela nunca chega lá: vale se cobrir quase toda a margem.
+                local half = (self:stickerWidth(item) or 0) / 2
+                local function over(a, b)
+                    return b > a and 2 * half > b - a and min(x + half, b) - max(x - half, a) >= 0.8 * (b - a)
+                end
+                if x < x1 then k.side, k.mx = "left", (x - x0) / (x1 - x0)
+                elseif x > x2 then k.side, k.mx = "right", (x - x2) / (x3 - x2)
+                elseif over(x0, x1) then k.side, k.mx = "left", 0.5
+                elseif over(x2, x3) then k.side, k.mx = "right", 0.5 end
+            end
         end
     end
     item.kn_sticker = k
 end
 
---- O modo de colar. on_place(x, y) com o ponto tocado.
-function M:askStickerSpot(item, image, text, on_place, on_cancel)
-    local Place = require("konnotation/stickerui").Place
-    UIManager:show(Place:new{
-        item = image,
-        text = text,
-        excerpt = self:stickerExcerpt(item),
-        on_place = on_place,
-        on_cancel = on_cancel,
-    })
-    UIManager:setDirty("all", "ui")
-end
-
---- Escolheu a figurinha para um destaque que ainda não tem: colar. O balãozinho só abre depois,
--- quando a pessoa for editar (pedido de dd-bug).
+--- Escolheu a figurinha para um destaque que ainda não tem: ela já aparece, pronta para ir ao lugar.
 function M:placeNewSticker(h, item, pack, image)
-    self:askStickerSpot(item, image, I18n.tr("stk_tap_place"), function(x, y)
-        self:setStickerSpot(item, x, y)
-        self:setNote(h, item, Stickers.withToken(item.note, Stickers.token(Stickers.ref(pack, image), I18n.lang())))
-    end)
+    if not self.ui.document then return end -- o livro fechou enquanto a página era pintada: o destaque fica como estava
+    local was = { note = item.note, spot = item.kn_sticker, fresh = true }
+    item.note = Stickers.withToken(item.note, Stickers.token(Stickers.ref(pack, image), I18n.lang()))
+    item.kn_sticker = nil
+    self:openStickerEditor(h, item, was)
 end
 
---- Botão Figurinha do painel, num destaque que já tem uma: vai até ela e abre o balãozinho.
+--- Botão Figurinha do painel, num destaque que já tem uma: vai até ela e abre o cartão.
 function M:editSticker(h, item)
+    if not self.ui.document then return end
     local k = type(item.kn_sticker) == "table" and item.kn_sticker or {}
-    if self:stickerShape(item) then return self:openStickerBubble(h, item) end
+    if self:stickerShape(item) then return self:openStickerEditor(h, item) end
     local ui = self.ui
     if ui.link then pcall(ui.link.addCurrentLocationToStack, ui.link) end -- dá pra voltar
     local target = k.pos0
@@ -337,56 +372,89 @@ function M:editSticker(h, item)
     if ui.rolling then ui:handleEvent(Event:new("GotoXPointer", target))
     else ui:handleEvent(Event:new("GotoPage", k.page or item.pos0.page)) end
     -- Espera a página nova ser pintada: é ela que diz onde estão o trecho e a figurinha.
-    UIManager:scheduleIn(0.1, function() self:openStickerBubble(h, item) end)
+    UIManager:scheduleIn(0.1, function() self:openStickerEditor(h, item) end)
 end
 
-function M:openStickerBubble(h, item)
-    if not self:stickerShape(item) then
-        logger.warn(TAG, "figurinha: não achei o lugar dela nesta página")
-        return
+--- O cartão de colar e editar. Nada é gravado até o Pronto; Cancelar devolve tudo.
+-- @param was  como o destaque estava antes: { note, spot, fresh }; nil = como está agora
+function M:openStickerEditor(h, item, was)
+    if not self.ui.document then return end
+    was = was or { note = item.note, spot = item.kn_sticker and require("util").tableDeepCopy(item.kn_sticker) }
+    local function restore()
+        self._sticker_free = nil
+        item.note, item.kn_sticker = was.note, was.spot
     end
-    local Bubble = require("konnotation/stickerui").Bubble
+    if not self:stickerShape(item) then
+        restore()
+        return logger.warn(TAG, "figurinha: o trecho ou o lugar dela não está nesta página")
+    end
+    local function repaint() UIManager:setDirty("all", "ui") end
     local function field()
         if type(item.kn_sticker) ~= "table" then
-            -- O lugar tinha se perdido: guarda o de agora, ao lado do trecho.
+            -- Ainda sem lugar guardado: vale o de agora, ao lado do trecho.
             local r = self:stickerShape(item).rect
             self:setStickerSpot(item, r.x + r.w / 2, r.y + r.h / 2)
         end
         return item.kn_sticker
     end
-    local bubble = Bubble:new{
+    -- Inteira enquanto a pessoa mexe; só continua encolhida a que já está na margem de "Diminuir".
+    local function free()
+        local k = type(item.kn_sticker) == "table" and item.kn_sticker or nil
+        local small = k and k.side and self:stickerSides()[k.side] == "shrink"
+        self._sticker_free = not small and item or nil
+    end
+    free()
+    UIManager:show(require("konnotation/stickerui").Editor:new{
         icon_dir = self.path .. "/icons/",
-        get_state = function()
-            local shape = self:stickerShape(item)
-            return shape and { rect = shape.rect, size = shape.size, limit = shape.limit, line = shape.line,
-                excerpt = self:stickerExcerpt(item) }
+        excerpt = self:stickerExcerpt(item),
+        fresh = was.fresh,
+        get_state = function() return self:stickerShape(item) end,
+        on_spot = function(x, y)
+            self:setStickerSpot(item, x, y, true)
+            was.moved, was.changed = true, true
+            free()
         end,
-        on_action = function(act, value)
-            if act == "size" then
-                field().size = value
-            elseif act == "turn_left" or act == "turn_right" then
-                local k = field()
-                k.rot = ((k.rot or 0) + (act == "turn_left" and -1 or 1) * Stickers.TURN) % 360
-            elseif act == "straight" then
-                field().rot = nil
-            elseif act == "move" then
-                local st = self:stickerOf(item.note)
-                self:askStickerSpot(item, st and st.item, I18n.tr("stk_tap_move"), function(x, y)
-                    self:setStickerSpot(item, x, y)
-                    UIManager:setDirty(h.dialog, "ui")
-                    UIManager:nextTick(function() self:openStickerBubble(h, item) end)
-                end, function() self:openStickerBubble(h, item) end)
-            elseif act == "swap" then
-                self:pickSticker(function(pack, image)
-                    self:setNote(h, item, Stickers.withToken(item.note, Stickers.token(Stickers.ref(pack, image), I18n.lang())))
-                    UIManager:nextTick(function() self:openStickerBubble(h, item) end)
-                end)
-            elseif act == "delete" then
-                self:setNote(h, item, Stickers.withoutToken(item.note))
+        on_lift = function(on) self._sticker_lifted = on and item or nil end,
+        on_change = function(what, value)
+            local k = field()
+            if what == "size" then k.size = value
+            elseif what == "fade" then k.fade = value > 0 and value or nil
+            elseif what == "straight" then k.rot = nil
+            else k.rot = ((k.rot or 0) + (what == "turn_left" and -1 or 1) * Stickers.TURN) % 360 end
+            was.changed = true
+            free()
+        end,
+        on_swap = function()
+            local function again() self:openStickerEditor(h, item, was) end
+            self:pickSticker(function(pack, image)
+                item.note = Stickers.withToken(item.note, Stickers.token(Stickers.ref(pack, image), I18n.lang()))
+                again()
+            end, again)
+        end,
+        on_delete = function()
+            restore()
+            self:setNote(h, item, Stickers.withoutToken(item.note))
+        end,
+        on_done = function()
+            if was.moved or type(item.kn_sticker) ~= "table" then
+                local r = self:stickerShape(item).rect
+                self:setStickerSpot(item, r.x + r.w / 2, r.y + r.h / 2)
             end
+            self._sticker_free = nil
+            local note = item.note
+            if note ~= was.note then
+                item.note = was.note -- setNote compara a nota de antes com a nova
+                self:setNote(h, item, note)
+            elseif was.changed then self:itemChanged(item)
+            else return repaint() end
+            self:settleStickerMargin(item, repaint)
         end,
-    }
-    UIManager:show(bubble, "ui", bubble:region())
+        on_cancel = function()
+            restore()
+            repaint()
+        end,
+    })
+    repaint()
 end
 
 return M

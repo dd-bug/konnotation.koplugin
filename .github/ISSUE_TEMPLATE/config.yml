@@ -1,0 +1,9 @@
+# Sem issue em branco: todo mundo escolhe um modelo. Outros assuntos cabem em "Question".
+blank_issues_enabled: false
+contact_links:
+  - name: Guide, with pictures
+    url: https://github.com/dd-bug/konnotation.koplugin#readme
+    about: How to install and use each part of the plugin.
+  - name: Preset maker and sticker maker
+    url: https://dd-bug.github.io/
+    about: Make your own presets and sticker packs in the browser.

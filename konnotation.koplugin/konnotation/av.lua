@@ -71,19 +71,19 @@ local function notify(text, mark, force_version)
     UIManager:nextTick(function()
         local ok = pcall(function()
             if force_version then
-                local ConfirmBox = require("ui/widget/confirmbox")
+                local ConfirmBox = require("konnotation/notice").Ask
                 UIManager:show(ConfirmBox:new{
                     text = text,
                     ok_text = tr("av_force"),
                     cancel_text = tr("av_ok"),
                     ok_callback = function()
                         if S then S:saveSetting(SET_FORCE, force_version) end
-                        local InfoMessage = require("ui/widget/infomessage")
+                        local InfoMessage = require("konnotation/notice").Info
                         UIManager:show(InfoMessage:new{ text = tr("av_restart") })
                     end,
                 })
             else
-                local InfoMessage = require("ui/widget/infomessage")
+                local InfoMessage = require("konnotation/notice").Info
                 UIManager:show(InfoMessage:new{ text = text })
             end
         end)
@@ -259,12 +259,6 @@ end
 
 AVX.currentPreset = currentPreset
 
--- Desenhos que o cartão pede ao Annotation Viewer: o "sublinhado" dele vira a nossa pintura.
-local AS_UNDERLINE = {}
-for mask in pairs(Preset.MASKS) do
-    if mask ~= "highlighter" and mask ~= "strike" and mask ~= "invert" then AS_UNDERLINE[mask] = true end
-end
-
 function AVX.apply(AV, p)
     -- 1. Linha cinza dos cartões: "tipo › rótulo" na frente
     local orig_bit = p.buildInfoText
@@ -339,12 +333,9 @@ function AVX.apply(AV, p)
         local note = self.note
         local saved = note.drawer
         note.__kn_drawer = saved
-        if AS_UNDERLINE[mask] then
-            note.drawer = "underscore"
-            state.cur = { mask = mask, color = colorOf(note.color) }
-        else
-            note.drawer = Draw.NATIVE[mask] or saved
-        end
+        -- O "sublinhado" dele vira a nossa pintura, qualquer que seja o disfarce.
+        note.drawer = "underscore"
+        state.cur = { mask = mask, color = colorOf(note.color) }
         local res = { pcall(orig_init, self, ...) }
         note.drawer = saved
         note.__kn_drawer = nil
@@ -364,17 +355,28 @@ function AVX.apply(AV, p)
         if not kn or not enabled() then return orig_uw_paint(self, bb, x, y) end
         local ok, err = pcall(function()
             local rect = { x = x, y = y, w = self.width, h = self.height }
-            Draw.line(bb, rect, kn.mask, kn.color, function()
-                local th = math.max(1, require("ui/size").line.thick)
-                Draw.paint(bb, x, y + self.height - th, self.width, th, kn.color)
-            end, { margin_x = x, bar_gap = require("device").screen:scaleBySize(3) })
+            Draw.inList(bb, rect, kn.mask, kn.color,
+                { margin_x = x, bar_gap = require("device").screen:scaleBySize(3) })
         end)
         if not ok then fail("disfarce dos cartões", err); return orig_uw_paint(self, bb, x, y) end
     end
 
     -- 3. Busca: rótulo e tipo também contam
     local NLW = p.NotesListWidget
-    local orig_filter = NLW.applyFilter
+    local plain_filter = NLW.applyFilter
+    -- Filtro por categoria: a palavra guardada não conta como a categoria do sublinhado.
+    local function orig_filter(self, ...)
+        local af, moved = self and self.active_filter, {}
+        if enabled() and af and af.cs and next(af.cs) then
+            for _i, n in ipairs(self.notes_list or {}) do
+                if type(n) == "table" and Preset.isWord(n.color) then moved[n] = n.drawer; n.drawer = "kn_word" end
+            end
+        end
+        local res = { pcall(plain_filter, self, ...) }
+        for n, d in pairs(moved) do n.drawer = d end
+        if not res[1] then error(res[2], 0) end
+        return unpack(res, 2)
+    end
     NLW.applyFilter = function(self, ...)
         local af = self and self.active_filter
         local q = af and af.search_any
@@ -422,8 +424,36 @@ function AVX.apply(AV, p)
 
     -- 4b. Folha de detalhes: tipos e, nas cores, os rótulos do tipo do destaque
     local Sheet = p.AnnotationSheet
-    local orig_build = Sheet.build
-    local sheet_build = orig_build
+    local native_build = Sheet.build
+    -- O trecho no alto da folha, com o disfarce da página. O destaque volta ao que era antes de a
+    -- folha montar o resto (ela marca o estilo em uso).
+    local quote_lines, quote_i = upvalue(native_build, "buildHighlightLines")
+    local restore
+    if type(quote_lines) == "function" then
+        debug.setupvalue(native_build, quote_i, function(...)
+            local res = { pcall(quote_lines, ...) }
+            if restore then restore() end
+            if not res[1] then error(res[2], 0) end
+            return unpack(res, 2)
+        end)
+    end
+    local function orig_build(self, ...)
+        local note = type(self) == "table" and self.note
+        if not enabled() or type(note) ~= "table" or type(quote_lines) ~= "function" then
+            return native_build(self, ...)
+        end
+        local ok, t = pcall(AVX.resolve, note)
+        if not ok or not t or not t.mask then return native_build(self, ...) end
+        local saved = note.drawer
+        restore = function() note.drawer, state.cur, restore = saved, nil, nil end
+        note.drawer, state.cur = "underscore", { mask = t.mask, color = colorOf(note.color) }
+        local res = { pcall(native_build, self, ...) }
+        if restore then restore() end
+        if not res[1] then error(res[2], 0) end
+        return unpack(res, 2)
+    end
+    -- A do próprio Annotations Viewer: é nela que a figurinha acha a peça que escreve a nota.
+    local sheet_build = native_build
     Sheet.build = function(self, ...)
         if not enabled() or type(self) ~= "table" or type(self.note) ~= "table" then
             return orig_build(self, ...)

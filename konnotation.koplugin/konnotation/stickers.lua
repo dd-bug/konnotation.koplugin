@@ -24,6 +24,7 @@ local Stickers = {
     TOP_MAX = 15,              -- as outras três
     MIN_SIZE = 0.5, MAX_SIZE = 6, STEP = 0.25, -- em linhas de texto
     TURN = 15,                 -- graus de cada toque em Girar
+    FADE_STEP = 10,            -- transparência, em %
     KEY_USAGE = "konnotation_sticker_usage",
     KEY_LAST = "konnotation_sticker_last_pack",
     KEY_HIDDEN = "konnotation_sticker_hidden",
@@ -474,6 +475,20 @@ function Stickers.step(size, dir)
     return math.max(Stickers.MIN_SIZE, math.min(Stickers.MAX_SIZE, v))
 end
 
+--- A transparência depois de um toque no − ou no + (dir = -1 ou 1; 0 = a mesma), de 10 em 10%.
+function Stickers.fadeStep(fade, dir)
+    return math.max(0, math.min(100, (fade or 0) + dir * Stickers.FADE_STEP))
+end
+
+--- Como a transparência (0 a 100) muda cada ponto da imagem: quanto do branco sai e quanto fica do resto.
+-- De dia, o branco sai primeiro (já não há nada em 50%), para as letras de baixo ficarem inteiras, e o traço
+-- vai clareando. À noite, a figurinha toda vai sumindo no fundo escuro. Em 100% ela ainda aparece de leve.
+function Stickers.fadeParts(fade, night)
+    local t = math.max(0, math.min(100, fade or 0)) / 100
+    if night then return 0, 1 - 0.8 * t end
+    return math.min(1, 2 * t), 1 - 0.7 * t
+end
+
 --- Quanto dois retângulos se cobrem (área).
 function Stickers.overlap(a, b)
     local w = math.min(a.x + a.w, b.x + b.w) - math.max(a.x, b.x)
@@ -487,43 +502,6 @@ local function covered(r, list, pad)
         total = total + Stickers.overlap(r, { x = b.x - pad, y = b.y - pad, w = b.w + 2 * pad, h = b.h + 2 * pad })
     end
     return total
-end
-
---- Onde pôr o balãozinho (w × h): o mais perto possível da figurinha, sem cobrir ela
--- e, acima de tudo, sem cobrir o trecho dono dela. `keep` = lugar atual, se ainda servir.
-function Stickers.placeBubble(w, h, sticker, excerpt, sw, sh, pad, keep)
-    local function cost(x, y)
-        local r = { x = x, y = y, w = w, h = h }
-        return covered(r, excerpt, pad) * 1e6 + covered(r, { sticker }, pad) * 1e3
-    end
-    if keep and cost(keep.x, keep.y) == 0 then return keep.x, keep.y end
-    local cx, cy = sticker.x + sticker.w / 2, sticker.y + sticker.h / 2
-    local best, bx, by
-    local xs = { cx - w / 2, sticker.x + sticker.w + pad + 1, sticker.x - w - pad - 1, pad, sw - w - pad }
-    local ys = { sticker.y + sticker.h + pad + 1, sticker.y - h - pad - 1, cy - h / 2 }
-    for _i, b in ipairs(excerpt) do
-        ys[#ys + 1] = b.y + b.h + pad + 1
-        ys[#ys + 1] = b.y - h - pad - 1
-    end
-    for y = pad, sh - h - pad, math.max(4, math.floor(h / 6)) do ys[#ys + 1] = y end
-    for _i, y in ipairs(ys) do
-        for _j, x in ipairs(xs) do
-            local px = math.floor(math.max(pad, math.min(sw - w - pad, x)))
-            local py = math.floor(math.max(pad, math.min(sh - h - pad, y)))
-            -- Longe da figurinha custa pouco; em caso de empate, embaixo dela.
-            local dx = math.max(0, math.abs(px + w / 2 - cx) - (w + sticker.w) / 2)
-            local dy = math.max(0, math.abs(py + h / 2 - cy) - (h + sticker.h) / 2)
-            local c = cost(px, py) + dx + dy + math.abs(px + w / 2 - cx) / 100 + (py < cy and 1 or 0)
-            if not best or c < best then best, bx, by = c, px, py end
-        end
-    end
-    return bx, by
-end
-
---- O espaço que a figurinha pode vir a ocupar (até G, ou uma linha a mais, em qualquer giro).
-function Stickers.reserve(r, size, line)
-    local side = math.max(r.w, r.h, 1.3 * math.max(3, size + 1) * line)
-    return { x = r.x + r.w / 2 - side / 2, y = r.y + r.h / 2 - side / 2, w = side, h = side }
 end
 
 --- Alturas em que o cartão do modo de colar não cobre o trecho: alto, baixo, e coladas ao trecho.

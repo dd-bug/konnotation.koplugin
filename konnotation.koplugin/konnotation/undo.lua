@@ -25,19 +25,24 @@ local UndoPill = InputContainer:extend{
     name = "konnotation_undo",
     timeout = 5,
     on_undo = nil,
+    -- Para outros avisos (como o de "Estender trecho"):
+    text = nil,   -- no lugar de "destaque apagado"
+    action = nil, -- no lugar de "desfazer"
+    stay = nil,   -- não some sozinho nem com toques fora
+    below = nil,  -- quem recebe os toques fora, quando o aviso fica
 }
 
 function UndoPill:init()
     local face = UIFont.face(14)
-    self.tw_text = TextWidget:new{ text = I18n.tr("deleted") .. " · ", face = face }
-    self.tw_undo = TextWidget:new{ text = I18n.tr("undo"), face = face }
+    self.tw_text = TextWidget:new{ text = (self.text or I18n.tr("deleted")) .. " · ", face = face }
+    self.tw_undo = TextWidget:new{ text = self.action or I18n.tr("undo"), face = face }
     local a, b = self.tw_text:getSize(), self.tw_undo:getSize()
     self.pad_x, self.pad_y = S(16), S(8)
     local w = a.w + b.w + 2 * self.pad_x
     local h = math.max(a.h, b.h) + 2 * self.pad_y
     self.dimen = Geom:new{ x = math.floor((Screen:getWidth() - w) / 2), y = Screen:getHeight() - h - S(28), w = w, h = h }
     self._timer = function() self:dismiss() end
-    UIManager:scheduleIn(self.timeout, self._timer)
+    if not self.stay then UIManager:scheduleIn(self.timeout, self._timer) end
 end
 
 function UndoPill:paintTo(bb, x, y)
@@ -47,7 +52,7 @@ function UndoPill:paintTo(bb, x, y)
     bb:paintBorder(d.x, d.y, d.w, d.h, math.max(1, S(1)), Blitbuffer.COLOR_DARK_GRAY, r)
     local tx = d.x + self.pad_x
     local a = self.tw_text:getSize()
-    self.tw_text.fgcolor = Blitbuffer.COLOR_DARK_GRAY
+    self.tw_text.fgcolor = self.stay and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_DARK_GRAY
     self.tw_text:paintTo(bb, tx, d.y + math.floor((d.h - a.h) / 2))
     local b = self.tw_undo:getSize()
     local ux, uy = tx + a.w, d.y + math.floor((d.h - b.h) / 2)
@@ -79,15 +84,20 @@ function UndoPill:handleEvent(event)
     if handler == "onGesture" then
         local ges = event.args and event.args[1]
         -- "touch" chega antes de todo toque: ainda não dá para saber o que o dedo vai fazer.
-        if ges and ges.ges == "touch" then return inside(self.dimen, ges.pos) end
+        if ges and ges.ges == "touch" then return inside(self.dimen, ges.pos) or self.stay and self.below:handleEvent(event) end
         if ges and ges.ges == "tap" and inside(self.dimen, ges.pos) then
             self:dismiss()
             if self.on_undo then self.on_undo() end
             return true
         end
+        if self.stay then return self.below:handleEvent(event) end
         self:dismiss()
         UIManager:sendEvent(event)
         return true
+    elseif self.stay and (handler == "onKeyPress" or handler == "onKeyRepeat") then
+        return self.below:handleEvent(event)
+    elseif self.stay then
+        return false
     elseif handler == "onKeyPress" or handler == "onKeyRepeat" then
         self:dismiss()
         UIManager:sendEvent(event)
@@ -105,5 +115,7 @@ function UndoPill:onCloseWidget()
     self.tw_text:free()
     self.tw_undo:free()
 end
+
+require("konnotation/nightspeed").fastNight(UndoPill)
 
 return UndoPill

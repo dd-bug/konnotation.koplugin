@@ -34,6 +34,7 @@ local Picker = InputContainer:extend{
     user_dir = nil,    -- onde a pessoa coloca as imagens (para explicar quando não há nenhum)
     star_file = nil,   -- ícone do ☆
     on_pick = nil,     -- on_pick(pack, item)
+    on_cancel = nil,   -- fechou sem escolher
     on_tab = nil,      -- on_tab(pack): pacote que ficou aberto
     on_pack_info = nil, -- on_pack_info(pack)
     on_bad = nil,      -- on_bad({ { item, why }, ... }): imagens que não abriram
@@ -118,10 +119,23 @@ function Picker:pages()
     return max(1, math.ceil(#self:list() / (self.COLS * self.ROWS)))
 end
 
+--- Guarda uma imagem que não abriu. Todas as da mesma pintura saem num aviso só.
+function Picker:noteBad(item, why)
+    if not self.on_bad then return end
+    if not self.bad then
+        self.bad = {}
+        UIManager:nextTick(function()
+            local list = self.bad
+            self.bad = nil
+            self.on_bad(list)
+        end)
+    end
+    self.bad[#self.bad + 1] = { item = item, why = why }
+end
+
 --- Abre as imagens da página. As que não abrem saem da lista (e são avisadas uma vez só).
 function Picker:load()
     if self.shown then return self.shown end
-    local bad = {}
     local size_w, size_h = floor(self.cell_w - S(14)), floor(self:cellH() - S(12))
     local per = self.COLS * self.ROWS
     local shown
@@ -137,7 +151,7 @@ function Picker:load()
             if img then
                 shown[#shown + 1] = { pack = e.pack, item = e.item, img = img }
             else
-                bad[#bad + 1] = { item = e.item, why = why }
+                self:noteBad(e.item, why)
                 Stickers.drop(e.pack, e.item)
                 for _i, l in ipairs({ self.recents, self.top }) do
                     for k = #l, 1, -1 do if l[k].item == e.item then table.remove(l, k) end end
@@ -147,7 +161,6 @@ function Picker:load()
             end
         end
     until not again
-    if #bad > 0 and self.on_bad then UIManager:nextTick(function() self.on_bad(bad) end) end
     self.shown = shown
     return shown
 end
@@ -162,7 +175,7 @@ function Picker:cover(pack, w, h)
         local it = pack.cover
         Stickers.drop(pack, it)
         self.shown = nil
-        if self.on_bad then UIManager:nextTick(function() self.on_bad({ { item = it, why = why } }) end) end
+        self:noteBad(it, why)
     end
 end
 
@@ -255,12 +268,12 @@ function Picker:paintTo(bb)
 
     local shown = self:load()
     local tw = TextWidget:new{ text = self:title(), face = self.face_small, max_width = d.w - 2 * S(16) }
-    tw.fgcolor = self.held and black or gray
+    tw.fgcolor = self.held and black or Blitbuffer.COLOR_GRAY_6 or gray
     tw:paintTo(bb, d.x + S(16), floor(d.y + self.tab_h + line + (self.label_h - tw:getSize().h) / 2))
     tw:free()
     if self.tab == 0 and #self.top > 0 then
         local lw = TextWidget:new{ text = I18n.tr("emo_top"), face = self.face_small }
-        lw.fgcolor = gray
+        lw.fgcolor = Blitbuffer.COLOR_GRAY_6 or gray
         lw:paintTo(bb, d.x + S(16), floor(d.y + self.tab_h + self.label_h + self:cellH() + (self.label_h - lw:getSize().h) / 2))
         lw:free()
     end
@@ -360,7 +373,7 @@ function Picker:onTap(_arg, ges)
     elseif h.page then
         self:goPage(h.page)
     elseif h.entry then
-        self:onClose()
+        UIManager:close(self, "ui", self.dimen)
         if self.on_pick then UIManager:nextTick(function() self.on_pick(h.entry.pack, h.entry.item) end) end
     end
     return true
@@ -391,7 +404,10 @@ end
 
 function Picker:onClose()
     UIManager:close(self, "ui", self.dimen)
+    if self.on_cancel then UIManager:nextTick(self.on_cancel) end
     return true
 end
+
+require("konnotation/nightspeed").fastNight(Picker)
 
 return Picker

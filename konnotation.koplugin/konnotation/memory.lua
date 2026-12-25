@@ -75,7 +75,8 @@ end
 
 -- Cores que o plugin conhece. Um destaque com outra coisa no lugar da cor aparece cinza e sem rótulo.
 local Palette = require("konnotation/palette")
-local function known_color(c) return type(c) == "string" and Palette.byId(c) ~= nil end
+local Preset = require("konnotation/preset")
+local function known_color(c) return type(c) == "string" and (Palette.byId(c) ~= nil or Preset.isWord(c)) end
 
 local function color_key(a)
     if type(a) ~= "table" or not a.drawer or not a.datetime then return end
@@ -125,17 +126,21 @@ function Memory:remember(md5, title, preset, annotations)
     end
     if note_colors(b, annotations) then changed = true end
     self.books[md5] = b
+    if changed then self.dirty = true end
     return changed
 end
 
 --- A pessoa mudou um destaque: vale já, sem esperar o livro ser gravado.
 function Memory:update(md5, a)
     local b = self.books[md5]
-    if b and b.items then note_item(b.items, a) end
+    if b and b.items and note_item(b.items, a) then self.dirty = true end
     local k = b and color_key(a)
     if k and known_color(a.color) then
         b.colors = b.colors or {}
-        b.colors[k] = a.color
+        if b.colors[k] ~= a.color then
+            b.colors[k] = a.color
+            self.dirty = true
+        end
     end
 end
 
@@ -149,6 +154,11 @@ function Memory:restoreItem(b, a, has_sticker)
         local c = b.colors and b.colors[color_key(a) or ""]
         if c then a.color = c; changed = true end
     end
+    -- Palavra guardada: como o marrom, a cor dela só existe aqui, e o BookOrbit devolve amarelo.
+    if a.color == Memory.SENT_AS and a.drawer == Preset.WORD.drawer then
+        local c = b.colors and b.colors[color_key(a) or ""]
+        if Preset.isWord(c) then a.color = c; changed = true end
+    end
     local _i, r = find(b.items, a)
     if not r then return changed end
     if r.brown and a.color == Memory.SENT_AS then a.color = Memory.BROWN; changed = true end
@@ -159,9 +169,12 @@ function Memory:restoreItem(b, a, has_sticker)
     return changed
 end
 
+--- Grava o arquivo, só se algo mudou desde a última vez: ele guarda todos os livros e pode ser grande.
 function Memory:save()
+    if not self.dirty then return end
     self.settings:saveSetting("books", self.books)
     self.settings:flush()
+    self.dirty = false
 end
 
 return Memory

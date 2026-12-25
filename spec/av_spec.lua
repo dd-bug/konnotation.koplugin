@@ -18,7 +18,7 @@ local function stub(drawn)
     mod("device", { screen = { scaleBySize = function(_s, v) return v end } })
     mod("konnotation/draw", {
         NATIVE = { highlighter = "lighten", underline = "underscore", strike = "strikeout", invert = "invert" },
-        line = function(_bb, rect, mask, color) drawn[#drawn + 1] = { rect = rect, mask = mask, color = color } end,
+        inList = function(_bb, rect, mask, color) drawn[#drawn + 1] = { rect = rect, mask = mask, color = color } end,
         paint = function() end,
     })
     mod("apps/reader/modules/readerhighlight", { highlight_colors = {
@@ -56,8 +56,13 @@ local function fakeAV()
     end
     local HIGHLIGHT_STYLES = { { "lighten", "Lighten" }, { "underscore", "Underline" } }
     local AnnotationSheet = {}
+    local function buildHighlightLines(drawer)
+        return drawer == "underscore" and UnderlineWidget:new{ width = 100, height = 20 } or drawer
+    end
     function AnnotationSheet.build(self)
         local RH = require("apps/reader/modules/readerhighlight")
+        self.lines = buildHighlightLines(self.note.drawer)
+        self.current = self.note.drawer
         return HIGHLIGHT_STYLES[2][2], RH.highlight_colors[1][1]
     end
     local AV = { version = "0.6", name = "annotationsviewer" }
@@ -151,11 +156,32 @@ describe("extras no Annotation Viewer", function()
         assert.is_nil(parts.made.native_underline)
     end)
 
-    it("cartão: marca-texto continua o do Annotation Viewer", function()
+    it("folha de detalhes: o trecho tem o disfarce da página, e o estilo em uso continua certo", function()
+        local s = { note = note("invert", "red") }
+        parts.Sheet.build(s)
+        s.lines:paintTo({}, 10, 20)
+        assert.are.equal("double", drawn[1].mask)
+        assert.are.equal("invert", s.current)
+        assert.are.equal("invert", s.note.drawer)
+    end)
+
+    it("folha de detalhes: a figurinha recebe a função do próprio Annotations Viewer", function()
+        local saved, got = package.loaded["konnotation/stickernote"], nil
+        package.loaded["konnotation/stickernote"] = { patchViewer = function(_p, build) got = build end }
+        local AV2, parts2 = fakeAV()
+        local native = parts2.Sheet.build
+        AVX.patch(AV2)
+        package.loaded["konnotation/stickernote"] = saved
+        assert.are.equal(native, got)
+    end)
+
+    it("cartão: o marca-texto também é o da página", function()
         local w = setmetatable({ note = note("lighten", "red") }, { __index = parts.NIW })
         parts.NIW.init(w)
-        assert.are.equal("lighten", w.seen_drawer)
-        assert.are.equal(0, #drawn)
+        assert.are.equal("underscore", w.seen_drawer)
+        assert.are.equal("lighten", w.note.drawer)
+        w.uw:paintTo({}, 10, 20)
+        assert.are.equal("highlighter", drawn[1].mask)
     end)
 
     it("busca acha pelo rótulo e pelo tipo, sem mudar o texto", function()

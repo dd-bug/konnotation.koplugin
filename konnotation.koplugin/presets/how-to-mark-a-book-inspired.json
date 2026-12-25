@@ -3,12 +3,18 @@
   "id": "how-to-mark-a-book-inspired",
   "name": {
     "en": "How to Mark a Book inspired",
-    "pt": "How to Mark a Book inspired"
+    "pt": "How to Mark a Book inspired",
+    "es": "How to Mark a Book inspired",
+    "fr": "How to Mark a Book inspired",
+    "it": "How to Mark a Book inspired"
   },
   "author": "dd-bug",
   "description": {
     "en": "For nonfiction and study, inspired by Mortimer Adler: follow the author's reasoning, learn the key words, answer back and keep what is essential.",
-    "pt": "Para não ficção e estudo, inspirado em Mortimer Adler: seguir o raciocínio do autor, aprender as palavras-chave, responder a ele e guardar o essencial."
+    "pt": "Para não ficção e estudo, inspirado em Mortimer Adler: seguir o raciocínio do autor, aprender as palavras-chave, responder a ele e guardar o essencial.",
+    "es": "Para no ficción y estudio, inspirado en Mortimer Adler: sigue el razonamiento del autor, aprende las palabras clave, respóndele y quédate con lo esencial.",
+    "fr": "Pour la non-fiction et l’étude, inspiré de Mortimer Adler : suivez le raisonnement de l’auteur, apprenez les mots clés, répondez-lui et gardez l’essentiel.",
+    "it": "Per saggistica e studio, ispirato a Mortimer Adler: segui il ragionamento dell’autore, impara le parole chiave, rispondigli e conserva l’essenziale."
   },
   "types": [
     {
@@ -17,11 +23,17 @@
       "enabled": true,
       "name": {
         "en": "idea",
-        "pt": "ideia"
+        "pt": "ideia",
+        "es": "idea",
+        "fr": "idée",
+        "it": "idea"
       },
       "explanation": {
         "en": "What the author is saying, step by step. Adler underlined the main points; here, the color shows the role of each one. Reread only these marks and you can follow the whole reasoning again.",
-        "pt": "O que o autor está dizendo, passo a passo. Adler sublinhava os pontos principais; aqui, a cor mostra o papel de cada um. Releia só essas marcas e você refaz o raciocínio inteiro."
+        "pt": "O que o autor está dizendo, passo a passo. Adler sublinhava os pontos principais; aqui, a cor mostra o papel de cada um. Releia só essas marcas e você refaz o raciocínio inteiro.",
+        "es": "Lo que dice el autor, paso a paso. Adler subrayaba los puntos principales; aquí el color muestra el papel de cada uno. Relee solo estas marcas y podrás seguir de nuevo todo el razonamiento.",
+        "fr": "Ce que dit l’auteur, étape par étape. Adler soulignait les points principaux ; ici, la couleur montre le rôle de chacun. Relisez seulement ces marques et vous retrouvez tout le raisonnement.",
+        "it": "Ciò che dice l’autore, passo dopo passo. Adler sottolineava i punti principali; qui il colore mostra il ruolo di ognuno. Rileggi solo questi segni e ritrovi tutto il ragionamento."
       },
       "mask": "underline",
       "margin": {
@@ -32,99 +44,153 @@
           "color": "red",
           "label": {
             "en": "objection",
-            "pt": "objeção"
+            "pt": "objeção",
+            "es": "objeción",
+            "fr": "objection",
+            "it": "obiezione"
           },
           "support": {
             "en": "An argument against the idea, brought up by the author.",
-            "pt": "Um argumento contra a ideia, trazido pelo próprio autor."
+            "pt": "Um argumento contra a ideia, trazido pelo próprio autor.",
+            "es": "Un argumento contra la idea, planteado por el propio autor.",
+            "fr": "Un argument contre l’idée, soulevé par l’auteur.",
+            "it": "Un argomento contro l’idea, sollevato dall’autore stesso."
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "reason",
-            "pt": "razão"
+            "pt": "razão",
+            "es": "razón",
+            "fr": "raison",
+            "it": "ragione"
           },
           "support": {
             "en": "One of the reasons that hold up the main point.",
-            "pt": "Um dos motivos que sustentam o ponto principal."
+            "pt": "Um dos motivos que sustentam o ponto principal.",
+            "es": "Una de las razones que sostienen la idea central.",
+            "fr": "L’une des raisons qui soutiennent l’idée principale.",
+            "it": "Una delle ragioni che sostengono il punto principale."
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "conclusion",
-            "pt": "conclusão"
+            "pt": "conclusão",
+            "es": "conclusión",
+            "fr": "conclusion",
+            "it": "conclude"
           },
           "support": {
             "en": "What the author concludes after showing the reasons.",
-            "pt": "O que o autor conclui depois de mostrar os motivos."
+            "pt": "O que o autor conclui depois de mostrar os motivos.",
+            "es": "A lo que llega el autor después de mostrar las razones.",
+            "fr": "Ce que l’auteur conclut après avoir montré les raisons.",
+            "it": "Ciò a cui arriva l’autore dopo aver mostrato le ragioni."
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "main point",
-            "pt": "principal"
+            "pt": "principal",
+            "es": "lo central",
+            "fr": "l’idée clé",
+            "it": "il punto"
           },
           "support": {
             "en": "If I had to summarize this section, I'd use this passage.",
-            "pt": "Se eu tivesse que resumir esta seção, usaria este trecho."
+            "pt": "Se eu tivesse que resumir esta seção, usaria este trecho.",
+            "es": "Si tuviera que resumir esta sección, usaría este pasaje.",
+            "fr": "Si je devais résumer cette partie, je prendrais ce passage.",
+            "it": "Se dovessi riassumere questa parte, userei questo passaggio."
           }
         },
         {
           "color": "green",
           "label": {
             "en": "evidence",
-            "pt": "prova"
+            "pt": "prova",
+            "es": "prueba",
+            "fr": "preuve",
+            "it": "prova"
           },
           "support": {
             "en": "Data, research or a fact that supports the idea.",
-            "pt": "Um dado, uma pesquisa ou um fato que apoia a ideia."
+            "pt": "Um dado, uma pesquisa ou um fato que apoia a ideia.",
+            "es": "Datos, una investigación o un hecho que apoya la idea.",
+            "fr": "Des données, une étude ou un fait qui appuie l’idée.",
+            "it": "Dati, una ricerca o un fatto a sostegno dell’idea."
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "background",
-            "pt": "contexto"
+            "pt": "contexto",
+            "es": "contexto",
+            "fr": "contexte",
+            "it": "contesto"
           },
           "support": {
             "en": "History or context that helps me understand the rest.",
-            "pt": "História ou contexto que ajuda a entender o resto."
+            "pt": "História ou contexto que ajuda a entender o resto.",
+            "es": "Historia o contexto que me ayuda a entender el resto.",
+            "fr": "De l’histoire ou du contexte qui m’aide à comprendre le reste.",
+            "it": "Storia o contesto che mi aiuta a capire il resto."
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "example",
-            "pt": "exemplo"
+            "pt": "exemplo",
+            "es": "ejemplo",
+            "fr": "exemple",
+            "it": "esempio"
           },
           "support": {
             "en": "A case or a comparison that makes the idea clear.",
-            "pt": "Um caso ou uma comparação que deixa a ideia clara."
+            "pt": "Um caso ou uma comparação que deixa a ideia clara.",
+            "es": "Un caso o una comparación que aclara la idea.",
+            "fr": "Un cas ou une comparaison qui rend l’idée claire.",
+            "it": "Un caso o un paragone che chiarisce l’idea."
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "problem",
-            "pt": "problema"
+            "pt": "problema",
+            "es": "problema",
+            "fr": "problème",
+            "it": "problema"
           },
           "support": {
             "en": "The question behind the chapter, or behind the whole book.",
-            "pt": "A pergunta por trás do capítulo, ou do livro inteiro."
+            "pt": "A pergunta por trás do capítulo, ou do livro inteiro.",
+            "es": "La pregunta que hay detrás del capítulo, o de todo el libro.",
+            "fr": "La question derrière le chapitre, ou derrière tout le livre.",
+            "it": "La domanda dietro al capitolo, o dietro a tutto il libro."
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "other",
-            "pt": "outra"
+            "pt": "outra",
+            "es": "otra",
+            "fr": "autre",
+            "it": "altra"
           },
           "support": {
             "en": "It has another role in the reasoning. I'll explain in the note.",
-            "pt": "Tem outro papel no raciocínio. Explico na nota."
+            "pt": "Tem outro papel no raciocínio. Explico na nota.",
+            "es": "Cumple otro papel en el razonamiento. Lo explico en la nota.",
+            "fr": "Cela joue un autre rôle dans le raisonnement. J’explique dans la note.",
+            "it": "Ha un altro ruolo nel ragionamento. Lo spiego nella nota."
           }
         }
       ]
@@ -135,11 +201,17 @@
       "enabled": true,
       "name": {
         "en": "term",
-        "pt": "termo"
+        "pt": "termo",
+        "es": "término",
+        "fr": "terme",
+        "it": "termine"
       },
       "explanation": {
         "en": "The words that open the book. Adler circled them, and here they get an outline. Understanding what the author means by each one is half the way to understanding the rest.",
-        "pt": "As palavras que abrem o livro. Adler as circulava, e aqui elas ganham um contorno. Entender o que o autor quer dizer com cada uma é meio caminho para entender o resto."
+        "pt": "As palavras que abrem o livro. Adler as circulava, e aqui elas ganham um contorno. Entender o que o autor quer dizer com cada uma é meio caminho para entender o resto.",
+        "es": "Las palabras que abren el libro. Adler las rodeaba con un círculo, y aquí llevan un contorno. Entender qué quiere decir el autor con cada una es la mitad del camino para entender el resto.",
+        "fr": "Les mots qui ouvrent le livre. Adler les entourait, et ici ils ont un contour. Comprendre ce que l’auteur entend par chacun d’eux, c’est la moitié du chemin pour comprendre le reste.",
+        "it": "Le parole che aprono il libro. Adler le cerchiava, e qui hanno un contorno. Capire che cosa intende l’autore con ognuna è metà della strada per capire il resto."
       },
       "mask": "outline",
       "margin": {
@@ -150,99 +222,153 @@
           "color": "orange",
           "label": {
             "en": "new word",
-            "pt": "novo"
+            "pt": "novo",
+            "es": "nuevo",
+            "fr": "nouveau",
+            "it": "nuovo"
           },
           "support": {
             "en": "A word I want to add to my vocabulary.",
-            "pt": "Uma palavra que quero levar para o meu vocabulário."
+            "pt": "Uma palavra que quero levar para o meu vocabulário.",
+            "es": "Una palabra que quiero sumar a mi vocabulario.",
+            "fr": "Un mot que je veux ajouter à mon vocabulaire.",
+            "it": "Una parola che voglio aggiungere al mio vocabolario."
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "author's",
-            "pt": "do autor"
+            "pt": "do autor",
+            "es": "del autor",
+            "fr": "d’auteur",
+            "it": "d’autore"
           },
           "support": {
             "en": "A common word that the author uses with a meaning of their own.",
-            "pt": "Uma palavra comum que o autor usa com um sentido só dele."
+            "pt": "Uma palavra comum que o autor usa com um sentido só dele.",
+            "es": "Una palabra común que el autor usa con un sentido propio.",
+            "fr": "Un mot courant que l’auteur emploie dans un sens bien à lui.",
+            "it": "Una parola comune che l’autore usa con un significato tutto suo."
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "key term",
-            "pt": "chave"
+            "pt": "chave",
+            "es": "clave",
+            "fr": "clé",
+            "it": "chiave"
           },
           "support": {
             "en": "Without this word, I can't follow the author's reasoning.",
-            "pt": "Sem esta palavra, não dá para seguir o raciocínio do autor."
+            "pt": "Sem esta palavra, não dá para seguir o raciocínio do autor.",
+            "es": "Sin esta palabra no puedo seguir el razonamiento del autor.",
+            "fr": "Sans ce mot, je ne peux pas suivre le raisonnement de l’auteur.",
+            "it": "Senza questa parola non riesco a seguire il ragionamento."
           }
         },
         {
           "color": "green",
           "label": {
             "en": "synonym",
-            "pt": "sinônimo"
+            "pt": "sinônimo",
+            "es": "sinónimo",
+            "fr": "synonyme",
+            "it": "sinonimo"
           },
           "support": {
             "en": "A different word for something the author has already named.",
-            "pt": "Uma palavra diferente para algo que o autor já nomeou."
+            "pt": "Uma palavra diferente para algo que o autor já nomeou.",
+            "es": "Otra palabra para algo que el autor ya había nombrado.",
+            "fr": "Un autre mot pour une chose que l’auteur a déjà nommée.",
+            "it": "Un’altra parola per qualcosa che l’autore ha già nominato."
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "name",
-            "pt": "nome"
+            "pt": "nome",
+            "es": "nombre",
+            "fr": "nom",
+            "it": "nome"
           },
           "support": {
             "en": "A person, a place or a work I want to remember.",
-            "pt": "Uma pessoa, um lugar ou uma obra que quero lembrar."
+            "pt": "Uma pessoa, um lugar ou uma obra que quero lembrar.",
+            "es": "Una persona, un lugar o una obra que quiero recordar.",
+            "fr": "Une personne, un lieu ou une œuvre dont je veux me souvenir.",
+            "it": "Una persona, un luogo o un’opera che voglio ricordare."
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "definition",
-            "pt": "definição"
+            "pt": "definição",
+            "es": "definición",
+            "fr": "définition",
+            "it": "significa"
           },
           "support": {
             "en": "The passage where the meaning of the word is given.",
-            "pt": "O trecho em que o significado da palavra aparece."
+            "pt": "O trecho em que o significado da palavra aparece.",
+            "es": "El pasaje donde se da el significado de la palabra.",
+            "fr": "Le passage où le sens du mot est donné.",
+            "it": "Il passaggio in cui si dà il significato della parola."
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "concept",
-            "pt": "conceito"
+            "pt": "conceito",
+            "es": "concepto",
+            "fr": "concept",
+            "it": "concetto"
           },
           "support": {
             "en": "A theory, a method or an idea that is known by this name.",
-            "pt": "Uma teoria, um método ou uma ideia conhecida por este nome."
+            "pt": "Uma teoria, um método ou uma ideia conhecida por este nome.",
+            "es": "Una teoría, un método o una idea que se conoce por este nombre.",
+            "fr": "Une théorie, une méthode ou une idée connue sous ce nom.",
+            "it": "Una teoria, un metodo o un’idea nota con questo nome."
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "unclear",
-            "pt": "obscuro"
+            "pt": "obscuro",
+            "es": "poco claro",
+            "fr": "flou",
+            "it": "oscuro"
           },
           "support": {
             "en": "I'm not sure what it means here. I'll look it up later.",
-            "pt": "Não tenho certeza do que significa aqui. Pesquiso depois."
+            "pt": "Não tenho certeza do que significa aqui. Pesquiso depois.",
+            "es": "No tengo claro qué significa aquí. Lo buscaré después.",
+            "fr": "Je ne vois pas bien ce que cela veut dire ici. Je chercherai plus tard.",
+            "it": "Non mi è chiaro che cosa significhi qui. Lo cercherò più tardi."
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "other",
-            "pt": "outro"
+            "pt": "outro",
+            "es": "otro",
+            "fr": "autre",
+            "it": "altro"
           },
           "support": {
             "en": "It matters for another reason. I'll explain in the note.",
-            "pt": "Importa por outro motivo. Explico na nota."
+            "pt": "Importa por outro motivo. Explico na nota.",
+            "es": "Importa por otro motivo. Lo explico en la nota.",
+            "fr": "Il compte pour une autre raison. J’explique dans la note.",
+            "it": "Conta per un altro motivo. Lo spiego nella nota."
           }
         }
       ]
@@ -253,11 +379,17 @@
       "enabled": true,
       "name": {
         "en": "dialogue",
-        "pt": "diálogo"
+        "pt": "diálogo",
+        "es": "diálogo",
+        "fr": "dialogue",
+        "it": "dialogo"
       },
       "explanation": {
         "en": "Your answer to the author. For Adler, reading is a conversation, and the margin is where you speak. Agree, doubt, ask, connect: the color says what you answered, and the note tells the rest.",
-        "pt": "A sua resposta ao autor. Para Adler, ler é uma conversa, e a margem é o lugar onde você fala. Concorde, duvide, pergunte, conecte: a cor diz o que você respondeu, e a nota conta o resto."
+        "pt": "A sua resposta ao autor. Para Adler, ler é uma conversa, e a margem é o lugar onde você fala. Concorde, duvide, pergunte, conecte: a cor diz o que você respondeu, e a nota conta o resto.",
+        "es": "Tu respuesta al autor. Para Adler, leer es conversar, y el margen es donde hablas tú. Asiente, duda, pregunta, relaciona: el color dice qué respondiste, y la nota cuenta el resto.",
+        "fr": "Votre réponse à l’auteur. Pour Adler, lire est une conversation, et la marge est votre espace de parole. Approuvez, doutez, demandez, reliez : la couleur dit votre réponse, et la note raconte le reste.",
+        "it": "La tua risposta all’autore. Per Adler leggere è una conversazione, e il margine è dove parli tu. Approva, dubita, chiedi, collega: il colore dice che cosa hai risposto, e la nota racconta il resto."
       },
       "mask": "sidebar",
       "margin": {
@@ -268,110 +400,170 @@
           "color": "red",
           "label": {
             "en": "disagree",
-            "pt": "discordo"
+            "pt": "discordo",
+            "es": "en contra",
+            "fr": "désaccord",
+            "it": "dissento"
           },
           "support": {
             "en": "I don't think so, and I can say why in the note.",
-            "pt": "Não penso assim, e posso dizer o porquê na nota."
+            "pt": "Não penso assim, e posso dizer o porquê na nota.",
+            "es": "No lo veo así, y puedo decir por qué en la nota.",
+            "fr": "Je ne suis pas de cet avis, et je peux dire pourquoi dans la note.",
+            "it": "Non la penso così, e posso dire perché nella nota."
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "really?",
-            "pt": "será?"
+            "pt": "será?",
+            "es": "¿seguro?",
+            "fr": "vraiment ?",
+            "it": "davvero?"
           },
           "support": {
             "en": "It may be true, but I need better reasons.",
-            "pt": "Pode ser verdade, mas preciso de motivos melhores."
+            "pt": "Pode ser verdade, mas preciso de motivos melhores.",
+            "es": "Puede ser verdad, pero necesito mejores razones.",
+            "fr": "C’est peut-être vrai, mais il me faut de meilleures raisons.",
+            "it": "Può essere vero, ma mi servono ragioni migliori."
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "changed me",
-            "pt": "me mudou"
+            "pt": "me mudou",
+            "es": "me cambió",
+            "fr": "je change",
+            "it": "ci ripenso"
           },
           "support": {
             "en": "The author made me change my mind, or see it from another side.",
-            "pt": "O autor me fez mudar de ideia, ou ver por outro lado."
+            "pt": "O autor me fez mudar de ideia, ou ver por outro lado.",
+            "es": "El autor me hizo cambiar de idea, o verlo desde otro lado.",
+            "fr": "L’auteur m’a fait changer d’avis, ou voir la chose autrement.",
+            "it": "L’autore mi ha fatto cambiare idea, o vedere la cosa da un altro lato."
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "well said",
-            "pt": "bem dito"
+            "pt": "bem dito",
+            "es": "bien dicho",
+            "fr": "bien dit",
+            "it": "ben detto"
           },
           "support": {
             "en": "The author found the exact words for it.",
-            "pt": "O autor achou as palavras exatas para isso."
+            "pt": "O autor achou as palavras exatas para isso.",
+            "es": "El autor encontró las palabras exactas.",
+            "fr": "L’auteur a trouvé les mots justes.",
+            "it": "L’autore ha trovato le parole giuste."
           }
         },
         {
           "color": "green",
           "label": {
             "en": "agree",
-            "pt": "concordo"
+            "pt": "concordo",
+            "es": "de acuerdo",
+            "fr": "d’accord",
+            "it": "concordo"
           },
           "support": {
             "en": "It matches what I know or what I have lived.",
-            "pt": "Combina com o que sei ou com o que já vivi."
+            "pt": "Combina com o que sei ou com o que já vivi.",
+            "es": "Coincide con lo que sé o con lo que he vivido.",
+            "fr": "Cela correspond à ce que je sais ou à ce que j’ai vécu.",
+            "it": "Corrisponde a ciò che so o a ciò che ho vissuto."
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "try it",
-            "pt": "testar"
+            "pt": "testar",
+            "es": "probar",
+            "fr": "à essayer",
+            "it": "da provare"
           },
           "support": {
             "en": "Something to use in my work, my studies or my daily life.",
-            "pt": "Algo para usar no trabalho, nos estudos ou no dia a dia."
+            "pt": "Algo para usar no trabalho, nos estudos ou no dia a dia.",
+            "es": "Algo para usar en mi trabajo, mis estudios o mi día a día.",
+            "fr": "À utiliser dans mon travail, mes études ou ma vie de tous les jours.",
+            "it": "Qualcosa da usare nel lavoro, nello studio o nella vita di ogni giorno."
           }
         },
         {
           "color": "blue",
           "label": {
             "en": "check",
-            "pt": "conferir"
+            "pt": "conferir",
+            "es": "verificar",
+            "fr": "à vérifier",
+            "it": "verificare"
           },
           "support": {
             "en": "A number, a date or a claim I want to confirm somewhere else.",
-            "pt": "Um número, uma data ou uma afirmação que quero confirmar em outro lugar."
+            "pt": "Um número, uma data ou uma afirmação que quero confirmar em outro lugar.",
+            "es": "Un número, una fecha o una afirmación que quiero confirmar en otra parte.",
+            "fr": "Un chiffre, une date ou une affirmation à confirmer ailleurs.",
+            "it": "Un numero, una data o un’affermazione da confermare altrove."
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "connects",
-            "pt": "conecta"
+            "pt": "conecta",
+            "es": "conecta",
+            "fr": "lien",
+            "it": "si collega"
           },
           "support": {
             "en": "It connects with another book, a class, a movie or a conversation.",
-            "pt": "Conversa com outro livro, uma aula, um filme ou uma conversa."
+            "pt": "Conversa com outro livro, uma aula, um filme ou uma conversa.",
+            "es": "Se relaciona con otro libro, una clase, una película o una conversación.",
+            "fr": "Cela rejoint un autre livre, un cours, un film ou une conversation.",
+            "it": "Si collega a un altro libro, una lezione, un film o una conversazione."
           }
         },
         {
           "color": "brown",
           "label": {
             "en": "why?",
-            "pt": "por quê?"
+            "pt": "por quê?",
+            "es": "¿por qué?",
+            "fr": "pourquoi ?",
+            "it": "perché?"
           },
           "support": {
             "en": "A question I would ask if the author were here.",
-            "pt": "Uma pergunta que eu faria se o autor estivesse aqui."
+            "pt": "Uma pergunta que eu faria se o autor estivesse aqui.",
+            "es": "Una pregunta que haría si el autor estuviera aquí.",
+            "fr": "Une question que je poserais si l’auteur était là.",
+            "it": "Una domanda che farei se l’autore fosse qui."
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "other",
-            "pt": "outro"
+            "pt": "outro",
+            "es": "otro",
+            "fr": "autre",
+            "it": "altro"
           },
           "support": {
             "en": "I have something else to say. I'll explain in the note.",
-            "pt": "Tenho outra coisa a dizer. Explico na nota."
+            "pt": "Tenho outra coisa a dizer. Explico na nota.",
+            "es": "Tengo algo más que decir. Lo explico en la nota.",
+            "fr": "J’ai autre chose à dire. J’explique dans la note.",
+            "it": "Ho altro da dire. Lo spiego nella nota."
           }
         }
       ]
@@ -382,11 +574,17 @@
       "enabled": true,
       "name": {
         "en": "essential",
-        "pt": "essencial"
+        "pt": "essencial",
+        "es": "esencial",
+        "fr": "essentiel",
+        "it": "essenziale"
       },
       "explanation": {
         "en": "The best of the book. Adler saved the star for the few passages that matter most: about a dozen in the whole book. Before marking, ask yourself: would I want to find only this one year from now?",
-        "pt": "O melhor do livro. Adler guardava a estrela para os poucos trechos que mais importam: cerca de uma dúzia no livro inteiro. Antes de marcar, pergunte: eu gostaria de reencontrar só isto daqui a um ano?"
+        "pt": "O melhor do livro. Adler guardava a estrela para os poucos trechos que mais importam: cerca de uma dúzia no livro inteiro. Antes de marcar, pergunte: eu gostaria de reencontrar só isto daqui a um ano?",
+        "es": "Lo mejor del libro. Adler reservaba la estrella para los pocos pasajes que más importan: cerca de una docena en todo el libro. Antes de marcar, pregúntate: ¿querría encontrar solo esto dentro de un año?",
+        "fr": "Le meilleur du livre. Adler gardait l’étoile pour les rares passages qui comptent le plus : une douzaine dans tout le livre. Avant de marquer, demandez-vous : voudrais-je ne retrouver que ceci dans un an ?",
+        "it": "Il meglio del libro. Adler riservava la stella ai pochi passaggi che contano di più: una dozzina in tutto il libro. Prima di segnare, chiediti: vorrei ritrovare solo questo tra un anno?"
       },
       "mask": "highlighter",
       "margin": {
@@ -398,88 +596,136 @@
           "color": "red",
           "label": {
             "en": "warning",
-            "pt": "alerta"
+            "pt": "alerta",
+            "es": "alerta",
+            "fr": "alerte",
+            "it": "avviso"
           },
           "support": {
             "en": "An important warning: what can go wrong, and why.",
-            "pt": "Um aviso importante: o que pode dar errado, e por quê."
+            "pt": "Um aviso importante: o que pode dar errado, e por quê.",
+            "es": "Una advertencia importante: qué puede salir mal, y por qué.",
+            "fr": "Un avertissement important : ce qui peut mal tourner, et pourquoi.",
+            "it": "Un avvertimento importante: che cosa può andare storto, e perché."
           }
         },
         {
           "color": "orange",
           "label": {
             "en": "summary",
-            "pt": "resumo"
+            "pt": "resumo",
+            "es": "resumen",
+            "fr": "résumé",
+            "it": "sintesi"
           },
           "support": {
             "en": "The author sums up a chapter, or the whole book, in a few lines.",
-            "pt": "O autor resume um capítulo, ou o livro inteiro, em poucas linhas."
+            "pt": "O autor resume um capítulo, ou o livro inteiro, em poucas linhas.",
+            "es": "El autor resume un capítulo, o todo el libro, en pocas líneas.",
+            "fr": "L’auteur résume un chapitre, ou tout le livre, en quelques lignes.",
+            "it": "L’autore riassume un capitolo, o tutto il libro, in poche righe."
           }
         },
         {
           "color": "lilac",
           "label": {
             "en": "thesis",
-            "pt": "tese"
+            "pt": "tese",
+            "es": "tesis",
+            "fr": "thèse",
+            "it": "tesi"
           },
           "support": {
             "en": "The idea the whole book was written to prove.",
-            "pt": "A ideia que o livro inteiro foi escrito para provar."
+            "pt": "A ideia que o livro inteiro foi escrito para provar.",
+            "es": "La idea que todo el libro quiere demostrar.",
+            "fr": "L’idée que tout le livre cherche à démontrer.",
+            "it": "L’idea che tutto il libro vuole dimostrare."
           }
         },
         {
           "color": "yellow",
           "label": {
             "en": "the heart",
-            "pt": "coração"
+            "pt": "coração",
+            "es": "el corazón",
+            "fr": "le cœur",
+            "it": "il cuore"
           },
           "support": {
             "en": "If I could keep only one passage, it would be this one.",
-            "pt": "Se eu só pudesse guardar um trecho, seria este."
+            "pt": "Se eu só pudesse guardar um trecho, seria este.",
+            "es": "Si solo pudiera guardar un pasaje, sería este.",
+            "fr": "Si je ne pouvais garder qu’un passage, ce serait celui-ci.",
+            "it": "Se potessi tenere un solo passaggio, sarebbe questo."
           }
         },
         {
           "color": "green",
           "label": {
             "en": "answer",
-            "pt": "resposta"
+            "pt": "resposta",
+            "es": "respuesta",
+            "fr": "réponse",
+            "it": "risposta"
           },
           "support": {
             "en": "The author answers the question that opened the book or the chapter.",
-            "pt": "O autor responde à pergunta que abriu o livro ou o capítulo."
+            "pt": "O autor responde à pergunta que abriu o livro ou o capítulo.",
+            "es": "El autor responde la pregunta que abrió el libro o el capítulo.",
+            "fr": "L’auteur répond à la question qui ouvrait le livre ou le chapitre.",
+            "it": "L’autore risponde alla domanda che apriva il libro o il capitolo."
           }
         },
         {
           "color": "pink",
           "label": {
             "en": "for me",
-            "pt": "para mim"
+            "pt": "para mim",
+            "es": "para mí",
+            "fr": "pour moi",
+            "it": "per me"
           },
           "support": {
             "en": "What this changes in my life, my work or my studies.",
-            "pt": "O que isto muda na minha vida, no meu trabalho ou nos meus estudos."
+            "pt": "O que isto muda na minha vida, no meu trabalho ou nos meus estudos.",
+            "es": "Lo que esto cambia en mi vida, mi trabajo o mis estudios.",
+            "fr": "Ce que cela change dans ma vie, mon travail ou mes études.",
+            "it": "Ciò che questo cambia nella mia vita, nel lavoro o nello studio."
           }
         },
         {
           "color": "turquoise",
           "label": {
             "en": "structure",
-            "pt": "estrutura"
+            "pt": "estrutura",
+            "es": "estructura",
+            "fr": "structure",
+            "it": "struttura"
           },
           "support": {
             "en": "It shows how the parts of the book fit together.",
-            "pt": "Mostra como as partes do livro se encaixam."
+            "pt": "Mostra como as partes do livro se encaixam.",
+            "es": "Muestra cómo encajan las partes del libro.",
+            "fr": "Cela montre comment les parties du livre s’assemblent.",
+            "it": "Mostra come si incastrano le parti del libro."
           }
         },
         {
           "color": "gray",
           "label": {
             "en": "other",
-            "pt": "outro"
+            "pt": "outro",
+            "es": "otro",
+            "fr": "autre",
+            "it": "altro"
           },
           "support": {
             "en": "It's essential for another reason. I'll explain in the note.",
-            "pt": "É essencial por outro motivo. Explico na nota."
+            "pt": "É essencial por outro motivo. Explico na nota.",
+            "es": "Es esencial por otro motivo. Lo explico en la nota.",
+            "fr": "C’est essentiel pour une autre raison. J’explique dans la note.",
+            "it": "È essenziale per un altro motivo. Lo spiego nella nota."
           }
         }
       ]

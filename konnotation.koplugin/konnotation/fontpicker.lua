@@ -67,7 +67,8 @@ function FontPicker:paintTo(bb, x, y)
     local d = self.dimen
     local black, gray = Blitbuffer.COLOR_BLACK, Blitbuffer.COLOR_DARK_GRAY
     local line = max(1, S(1))
-    bb:paintRect(d.x, d.y, d.w, d.h, Blitbuffer.COLOR_WHITE)
+    local radius = S(16) -- os cantos das outras janelas
+    bb:paintRoundedRect(d.x, d.y, d.w, d.h, Blitbuffer.COLOR_WHITE, radius)
     centered(bb, self.title, self.face_title, d.x, d.y, d.w, self.title_h)
     bb:paintRect(d.x, d.y + self.title_h, d.w, line, black)
     local pad = S(14)
@@ -102,7 +103,7 @@ function FontPicker:paintTo(bb, x, y)
     else
         centered(bb, I18n.tr("close"), self.face_foot, d.x, fy, d.w, self.foot_h)
     end
-    bb:paintBorder(d.x, d.y, d.w, d.h, max(1, S(2)), black)
+    bb:paintBorder(d.x, d.y, d.w, d.h, max(1, S(2)), black, radius)
 end
 
 function FontPicker:close() UIManager:close(self, "ui", self.dimen) end
@@ -147,5 +148,7 @@ function FontPicker:onClose()
     self:close()
     return true
 end
+
+require("konnotation/nightspeed").fastNight(FontPicker)
 
 return FontPicker
