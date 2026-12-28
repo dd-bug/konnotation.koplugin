@@ -81,6 +81,22 @@ function Store:load()
     return self
 end
 
+--- Os arquivos da pasta da pessoa que não abrem e ainda não foram avisados.
+-- @param told nomes já avisados ({ ["nome.json"] = true }) ou nil
+-- @treturn table lista de nomes novos
+-- @treturn table todos os que não abrem agora, para guardar
+function Store.newlyBroken(errors, dir, told)
+    local new, now = {}, {}
+    for _i, e in ipairs(errors) do
+        local name = e.file:match("[^/]+$")
+        if e.file == dir .. "/" .. name then
+            now[name] = true
+            if not (type(told) == "table" and told[name]) then new[#new + 1] = name end
+        end
+    end
+    return new, now
+end
+
 function Store:loadFile(path)
     local text, rerr = self.read_file(path)
     if not text then return nil, "não deu para ler: " .. tostring(rerr) end

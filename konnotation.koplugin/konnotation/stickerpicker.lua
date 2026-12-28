@@ -17,6 +17,7 @@ local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local Screen = Device.screen
 
+local Clean = require("konnotation/cleanclose")
 local I18n = require("konnotation/i18n")
 local StickerImage = require("konnotation/stickerimage")
 local Stickers = require("konnotation/stickers")
@@ -24,6 +25,8 @@ local UIFont = require("konnotation/uifont")
 
 local floor, max, min = math.floor, math.max, math.min
 local function S(v) return Screen:scaleBySize(v) end
+
+local PageSwipe = require("konnotation/pageswipe")
 
 local Picker = InputContainer:extend{
     name = "konnotation_stickerpicker",
@@ -85,8 +88,8 @@ function Picker:init()
     self.ges_events = {
         Tap = { GestureRange:new{ ges = "tap", range = range } },
         Hold = { GestureRange:new{ ges = "hold", range = range } },
-        Swipe = { GestureRange:new{ ges = "swipe", range = range } },
     }
+    for name, ev in pairs(PageSwipe.events(range)) do self.ges_events[name] = ev end
     if Device:hasKeys() then self.key_events = { Close = { { Device.input.group.Back } } } end
     self:prepare()
 end
@@ -374,6 +377,7 @@ function Picker:onTap(_arg, ges)
         self:goPage(h.page)
     elseif h.entry then
         UIManager:close(self, "ui", self.dimen)
+        Clean.wipe({ self.dimen })
         if self.on_pick then UIManager:nextTick(function() self.on_pick(h.entry.pack, h.entry.item) end) end
     end
     return true
@@ -390,11 +394,18 @@ function Picker:onHold(_arg, ges)
     return true
 end
 
-function Picker:onSwipe(_arg, ges)
-    if ges.direction == "west" then self:goPage(self.page + 1)
-    elseif ges.direction == "east" then self:goPage(self.page - 1) end
-    return true
+--- Deslizar: a página seguinte ou a anterior. No fim de um pacote, continua no pacote vizinho.
+function Picker:turn(dir)
+    local page, tab = self.page + dir, self.tab + dir
+    if page >= 1 and page <= self:pages() then return self:goPage(page) end
+    if tab < 0 or tab > #self.packs then return end
+    self.tab, self.shown, self.held = tab, nil, nil
+    self.page = dir > 0 and 1 or self:pages()
+    self:showTab()
+    if tab > 0 and self.on_tab then self.on_tab(self.packs[tab]) end
+    self:refresh()
 end
+PageSwipe.attach(Picker)
 
 -- Janela modal: gestos fora dela não chegam no livro.
 function Picker:onGesture(ev)
@@ -404,6 +415,7 @@ end
 
 function Picker:onClose()
     UIManager:close(self, "ui", self.dimen)
+    Clean.wipe({ self.dimen })
     if self.on_cancel then UIManager:nextTick(self.on_cancel) end
     return true
 end

@@ -25,12 +25,14 @@ local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local Screen = Device.screen
 
+local Clean = require("konnotation/cleanclose")
 local I18n = require("konnotation/i18n")
 local UIFont = require("konnotation/uifont")
 
 local floor, max, min = math.floor, math.max, math.min
 local function S(v) return Screen:scaleBySize(v) end
 
+local PageSwipe = require("konnotation/pageswipe")
 local Emoticons = InputContainer:extend{
     name = "konnotation_emoticons",
     plugin_path = nil,
@@ -230,6 +232,7 @@ function Emoticons:init()
     self.ges_events = {
         Tap = { GestureRange:new{ ges = "tap", range = Geom:new{ x = 0, y = 0, w = sw, h = sh } } },
     }
+    for name, ev in pairs(PageSwipe.events(Geom:new{ x = 0, y = 0, w = sw, h = sh })) do self.ges_events[name] = ev end
 end
 
 local function text(str, face, color)
@@ -403,6 +406,7 @@ end
 
 function Emoticons:close()
     UIManager:close(self, "ui", self.dimen)
+    Clean.wipe({ self.dimen }, true)
 end
 
 --- O que fica em (x, y): { tab = i } | { group = i } | { pick = texto, emoji = bool } |
@@ -482,6 +486,26 @@ function Emoticons:onTap(_arg, ges)
     end
     return true
 end
+
+--- Deslizar: a página seguinte ou a anterior. No fim, continua no grupo vizinho e, depois, na aba vizinha.
+function Emoticons:turn(dir)
+    local page, group, tab = self.page + dir, self.group + dir, self.tab + dir
+    local function grouped() return self.tab == 1 and self.font_state == "on" end
+    if page >= 1 and page <= self:pages() then
+        self.page = page
+    elseif grouped() and self.groups[group] then
+        self.group = group
+        self.page = dir > 0 and 1 or self:pages()
+    elseif self.TABS[tab] then
+        self.tab = tab
+        if grouped() then self.group = dir > 0 and 1 or #self.groups end
+        self.page = dir > 0 and 1 or self:pages()
+    else
+        return
+    end
+    UIManager:setDirty(self, "ui", self.dimen)
+end
+PageSwipe.attach(Emoticons)
 
 -- Janela modal: gestos fora dela não chegam na janela de nota nem no livro.
 function Emoticons:onGesture(ev)

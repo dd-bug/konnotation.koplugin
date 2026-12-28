@@ -203,14 +203,7 @@ function Stickers.saveCredit(dir, values, codec)
     local ok, text = pcall(codec.encode, data)
     if not ok then return nil, tostring(text) end
     -- Primeiro num arquivo ao lado: se algo falhar no meio, o de antes continua inteiro.
-    local out = io.open(path .. ".novo", "wb")
-    if not out then return nil, path end
-    local wrote = out:write(text)
-    out:close()
-    if not wrote or not os.rename(path .. ".novo", path) then
-        os.remove(path .. ".novo")
-        return nil, path
-    end
+    if not require("konnotation/safewrite").write(path, text) then return nil, path end
     return true
 end
 
@@ -439,8 +432,10 @@ function Stickers.parse(note)
     end
 end
 
-function Stickers.token(ref, lang)
-    return "[" .. (lang == "pt" and "figurinha" or "sticker") .. ": " .. ref .. "]"
+--- O código que vai na nota: sempre "sticker", em qualquer idioma. "figurinha" é das notas de antes da 0.11.0, em português
+-- (e pode ter sido escrito à mão): o plugin continua lendo.
+function Stickers.token(ref)
+    return "[sticker: " .. ref .. "]"
 end
 
 --- A nota com esta figurinha: troca a que já existe, ou põe na última linha.
@@ -642,6 +637,15 @@ function Stickers.unzip(zip_path, zpack, user_dir)
     end
     if had then ffiUtil.purgeDir(old) end
     return true
+end
+
+--- Vira a figurinha como ela aparece na página, já com o giro: lado a lado, ou de cabeça para baixo.
+-- Um espelho só basta: virar de cabeça para baixo é virar de lado e girar 180°.
+-- @param k  o lugar da figurinha (muda `flip` e `rot`)
+function Stickers.flip(k, vertical)
+    k.flip = not k.flip or nil
+    local rot = ((vertical and 180 or 0) - (k.rot or 0)) % 360
+    k.rot = rot ~= 0 and rot or nil
 end
 
 return Stickers

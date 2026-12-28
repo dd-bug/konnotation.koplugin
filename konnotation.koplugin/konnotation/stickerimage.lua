@@ -123,14 +123,26 @@ local function clean(bb)
     end
 end
 
+-- Troca a esquerda pela direita.
+local function mirror(bb)
+    local n, w = channels(bb), bb:getWidth()
+    for y = 0, bb:getHeight() - 1 do
+        local p = row(bb, y)
+        for x = 0, math.floor(w / 2) - 1 do
+            local a, b = x * n, (w - 1 - x) * n
+            for c = 0, n - 1 do p[a + c], p[b + c] = p[b + c], p[a + c] end
+        end
+    end
+end
+
 -- Gira em volta do centro, misturando os 4 pontos vizinhos (sem serrilhado).
 local function rotate(bb, degrees)
     local n = channels(bb)
     local w, h = bb:getWidth(), bb:getHeight()
     local ang = math.rad(degrees)
     local cos, sin = math.cos(ang), math.sin(ang)
-    local nw = math.ceil(math.abs(w * cos) + math.abs(h * sin))
-    local nh = math.ceil(math.abs(w * sin) + math.abs(h * cos))
+    local nw = math.ceil(math.abs(w * cos) + math.abs(h * sin) - 1e-6)
+    local nh = math.ceil(math.abs(w * sin) + math.abs(h * cos) - 1e-6)
     local out = Blitbuffer.new(nw, nh, bb:getType()) -- começa toda transparente
     local src, stride = ffi.cast("uint8_t*", bb.data), tonumber(bb.stride)
     for y = 0, nh - 1 do
@@ -191,9 +203,9 @@ local function fade_out(bb, percent)
 end
 
 --- Abre a imagem dentro de uma caixa w × h (w pode faltar), mantendo a proporção, e gira.
--- fade: transparência em % (nil ou 0 = cheia).
+-- fade: transparência em % (nil ou 0 = cheia). flip: espelhada, antes de girar.
 -- Devolve { bb, w, h } ou nil e o motivo ("open" | "small" | "huge").
-function StickerImage.render(path, w, h, degrees, fade)
+function StickerImage.render(path, w, h, degrees, fade, flip)
     local bb, straight
     if path:lower():match("%.svg$") then
         local ok
@@ -220,6 +232,7 @@ function StickerImage.render(path, w, h, degrees, fade)
         bb = scaled
     end
     bb = normalize(bb, straight)
+    if flip then mirror(bb) end
     if degrees and degrees % 360 ~= 0 then bb = rotate(bb, degrees) end
     clean(bb)
     if fade and fade > 0 then fade_out(bb, fade) end
@@ -228,11 +241,11 @@ function StickerImage.render(path, w, h, degrees, fade)
 end
 
 --- O mesmo, guardando na memória.
-function StickerImage.get(item, w, h, degrees, fade)
+function StickerImage.get(item, w, h, degrees, fade, flip)
     local key = table.concat({ item.path, tostring(item.mtime), tostring(item.size), tostring(w), h, degrees or 0, fade or 0,
-        tostring(Screen.night_mode and true or false) }, "|")
+        flip and "flip" or "", tostring(Screen.night_mode and true or false) }, "|")
     if cache[key] then return cache[key] end
-    local img, why = StickerImage.render(item.path, w, h, degrees, fade)
+    local img, why = StickerImage.render(item.path, w, h, degrees, fade, flip)
     if not img then return nil, why end
     cache[key] = img
     cache_order[#cache_order + 1] = key

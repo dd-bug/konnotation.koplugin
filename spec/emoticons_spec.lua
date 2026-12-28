@@ -181,6 +181,37 @@ describe("fonte de emojis", function()
         assert.equals(115, EmojiFont.scale())
     end)
 
+    it("o emoji maior vale só nas janelas do plugin, e a barra de status fica como a do KOReader", function()
+        local ours, other = "fonts/NotoEmoji-KOnnotation.ttf", "symbols.ttf"
+        local function face(name, size)
+            local f = { realname = name, orig_size = size }
+            f.getFallbackFont = function(n)
+                if n == 0 then return f end
+                return ({ { realname = other }, { realname = ours, orig_size = size } })[n] or false
+            end
+            return f
+        end
+        local before = package.loaded["ui/font"]
+        package.loaded["ui/font"] = { fallbacks = { other, ours },
+            getFace = function(_s, name, size) return face(name, size) end,
+            getAdjustedFace = function(_s, f, bold) return f, bold end }
+        local normal = face("NotoSans", 20)
+        local big = EmojiFont.big(normal)
+        assert.equals(other, big.getFallbackFont(1).realname)
+        assert.is_true(math.abs(big.getFallbackFont(2).orig_size - 23) < 1e-9)
+        assert.is_false(big.getFallbackFont(3))
+        assert.equals(20, normal.getFallbackFont(2).orig_size) -- a letra do KOReader não muda
+        local footer = { updateFooterFont = function(self)
+            self.footer_text_face = normal
+            self.footer_text = { face = normal, bold = false }
+        end }
+        EmojiFont.leaveFooter(footer)
+        assert.equals(other, footer.footer_text.face.getFallbackFont(1).realname)
+        assert.is_false(footer.footer_text.face.getFallbackFont(2))
+        assert.is_false(footer.footer_text_face.getFallbackFont(2))
+        package.loaded["ui/font"] = before
+    end)
+
     it("entra no fim das fontes de reserva, sem tirar nenhuma, até 4", function()
         local list, st = EmojiFont.withOurs({ "a.ttf" }, "./fonts/NotoEmoji-KOnnotation.ttf")
         assert.equals("ok", st)

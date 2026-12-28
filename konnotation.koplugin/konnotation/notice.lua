@@ -60,4 +60,53 @@ Notice.Ask = {
     end,
 }
 
+--- "Reinicie o KOReader": a mesma pergunta que o KOReader faz, com o símbolo e o idioma do plugin.
+function Notice.restart(text)
+    local tr, UIManager = require("konnotation/i18n").tr, require("ui/uimanager")
+    UIManager:nextTick(function()
+        if not require("device"):canRestart() then return UIManager:show(Notice.Info:new{ text = text }) end
+        UIManager:show(Notice.Ask:new{
+            text = text,
+            ok_text = tr("restart_now"),
+            cancel_text = tr("restart_later"),
+            ok_callback = function() UIManager:broadcastEvent(require("ui/event"):new("Restart")) end,
+        })
+    end)
+end
+
+--- A ajuda de segurar um item do nosso menu. Quem abre o aviso é o menu do KOReader, logo depois de pedir o
+-- texto: o símbolo dele é trocado só nesse instante, e os avisos do KOReader continuam com o "i".
+local function help_with_symbol(help)
+    return function(...)
+        local out = help(...)
+        local icon = out and icon_of()
+        if icon then
+            local InfoMessage = require("ui/widget/infomessage")
+            if InfoMessage.icon ~= icon then
+                local before = rawget(InfoMessage, "icon")
+                InfoMessage.icon = icon
+                require("ui/uimanager"):nextTick(function() InfoMessage.icon = before end)
+            end
+        end
+        return out
+    end
+end
+
+--- Prepara os itens do menu, e os de dentro deles, para a ajuda sair com o símbolo do plugin.
+-- Uma linha sem ajuda própria mostra a da linha de cima: segurar qualquer item explica alguma coisa.
+function Notice.menu(items, above)
+    for _i, it in ipairs(items or {}) do
+        if not it._konnotation_help then
+            it._konnotation_help = true
+            local text, func = it.help_text, it.help_text_func
+            local function help(...) return func and func(...) or text or (above and above(...)) end
+            if text or func or above then it.help_text_func = help_with_symbol(help) end
+            if it.sub_item_table then Notice.menu(it.sub_item_table, help) end
+            local build = it.sub_item_table_func
+            if build then it.sub_item_table_func = function(...) return Notice.menu(build(...), help) end end
+        end
+    end
+    return items
+end
+
 return Notice

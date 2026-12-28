@@ -540,27 +540,19 @@ Draw.BAR_W = function() return max(2, S(3)) end
 -- Menor tamanho legível do símbolo: ícone com uns 2,5 mm; etiqueta com letra 10.
 Draw.MIN_ICON = function() return S(16) end
 Draw.MIN_TAG = 10
+Draw.TINY_TAG = 7 -- só na margem mais fina
 
---- Largura de margem que o símbolo precisa (para o "Sempre mostrar").
-function Draw.neededMargin(bar_gap)
-    -- símbolo + respiro antes da barra (3 × bar_gap) + barra + espaço até o texto
-    return S(30) + 5 * bar_gap + Draw.BAR_W() + S(4)
-end
+--- Até onde "Aumentar a margem" abre, na medida das margens do KOReader: cabe um símbolo grande.
+Draw.SYMBOL_ROOM = 37
 
 -- Símbolos das cores: o tamanho de um sozinho na linha e o vão entre dois.
 local SYMBOL_ALONE, SYMBOL_PAIR, SYMBOL_GAP = 24, 20, 3
 local SYMBOL_AIR_LEAST = 4                  -- o menor respiro entre os símbolos e o texto (margem estreita)
 local SYMBOL_LEAST = 12                     -- menor que isso não dá para reconhecer
-
---- A menor margem para os símbolos das cores, que aparecem sempre: cabem dois lado a lado (uns 10% da tela).
--- @param n  quantos precisam caber (3 só no livro em que três caíram na mesma linha)
-function Draw.leastMargin(bar_gap, n)
-    n = n or 2
-    return n * S(SYMBOL_PAIR) + (n - 1) * S(SYMBOL_GAP) + S(2) + 2 * bar_gap + Draw.BAR_W()
-end
+local SYMBOL_TINY = 10                      -- na margem mais fina do KOReader, o que ainda cabe nela
 
 --- Até onde os símbolos das cores vão à direita. O respiro é o lugar da barra lateral, mesmo em quem não tem
--- barra: assim todos ficam na mesma coluna. Só diminui, sem barra, se a margem for estreita (num PDF).
+-- barra: assim todos ficam na mesma coluna. Só diminui, sem barra, se a margem for estreita.
 function Draw.symbolsRight(n, text_x, bar_gap, has_bar)
     local air = 2 * bar_gap + Draw.BAR_W()
     if not has_bar then
@@ -576,55 +568,82 @@ function Draw.symbolsFit(n, right)
 end
 
 --- Os símbolos de uma linha do livro, lado a lado, na ordem em que os trechos começam. Sozinho, o símbolo é
--- grande; com mais de um, todos diminuem até caber.
+-- grande; com mais de um, todos diminuem até caber. Numa margem estreita, em vez de virarem um borrão, eles
+-- ficam um embaixo do outro. A margem do livro não muda por causa deles.
 -- @param boxes  as caixas de Draw.marginBox, nessa ordem
 -- @param icons  o nome do ícone de cada uma
 -- @param right até onde eles vão à direita (Draw.symbolsRight)
 -- @param outlined o símbolo leva contorno e fundo: a caixa ganha `edge`, a largura do contorno (dentro do tamanho)
-function Draw.shareLine(boxes, icons, rect, plugin_path, right, outlined)
-    local n, gap = #boxes, S(SYMBOL_GAP)
-    local size = min(S(SYMBOL_ALONE), floor(rect.h * 0.85), floor((right - S(1) - (n - 1) * gap) / n))
-    size = max(size, n == 1 and S(8) or 1)
+-- @param limit  até onde podem ir numa margem fina: o começo do texto, ou a barra lateral (nil = right)
+function Draw.shareLine(boxes, icons, rect, plugin_path, right, outlined, limit)
+    local n, gap, least = #boxes, S(SYMBOL_GAP), S(SYMBOL_LEAST)
+    limit = max(right, limit or right)
+    local tallest = min(S(SYMBOL_ALONE), floor(rect.h * 0.85))
+    local cols, rows = n, 1
+    local function width(c) return floor((right - S(1) - (c - 1) * gap) / c) end
+    while cols > 1 and width(cols) < least do cols = cols - 1 end
+    rows = math.ceil(n / cols)
+    local vgap = rows > 1 and S(1) or 0
+    if rows > 1 then tallest = min(S(SYMBOL_ALONE), floor((rect.h - (rows - 1) * vgap) / rows)) end
+    local size = min(tallest, width(cols))
+    -- Margem fina: usa o respiro até o texto, e nunca fica menor que o menor que ainda se vê.
+    if size < least and cols == 1 then size = max(S(SYMBOL_TINY), min(least, limit)) end
+    if rows > 1 then size = min(size, max(tallest, 1)) end
+    size = max(size, 1)
     local edge = outlined and max(2, floor(size * 0.13)) or nil
+    local top = rect.y + floor((rect.h - rows * size - (rows - 1) * vgap) / 2)
     for i, b in ipairs(boxes) do
+        local row, col = floor((i - 1) / cols), (i - 1) % cols
+        local here = min(cols, n - row * cols) -- quantos há nesta fileira
         b.edge = edge
         b.widget = icon_widget(plugin_path, icons[i], size - 2 * (edge or 0)) or b.widget
-        b.x = max(0, right - (n - i + 1) * size - (n - i) * gap)
-        b.y, b.w, b.h = rect.y + floor((rect.h - size) / 2), size, size
+        b.x = max(0, right - (here - col) * size - (here - col - 1) * gap)
+        b.y, b.w, b.h = top + row * (size + vgap), size, size
     end
 end
 
 --- A coluna dos símbolos: até onde eles vão à direita. É a mesma para qualquer disfarce, sempre com o
 -- lugar da barra lateral guardado, para ficarem alinhados e nunca colados na barra.
 -- Margem estreita: o respiro diminui (para todos). Se nem assim couber, só quem não tem barra usa o lugar dela.
-function Draw.symbolColumn(margin_x, bar_gap, has_bar)
-    local text, need = margin_x - bar_gap, Draw.MIN_ICON() + S(2)
+-- @param size  o tamanho que o símbolo quer ter: antes de encolher, ele chega mais perto do texto
+function Draw.symbolColumn(margin_x, bar_gap, has_bar, size)
+    local text, least = margin_x - bar_gap, Draw.MIN_ICON()
     local bar = text - Draw.BAR_W()
-    for _i, right in ipairs({ bar - 3 * bar_gap, bar - bar_gap }) do
-        if right >= need then return right end
+    for _i, need in ipairs({ max(size or least, least) + S(2), least + S(2) }) do
+        for _j, right in ipairs({ bar - 3 * bar_gap, bar - bar_gap }) do
+            if right >= need then return right end
+        end
     end
     return has_bar and bar - 3 * bar_gap or text
 end
 
 --- Onde o símbolo da margem fica, sem desenhar. nil se não houver símbolo
--- ou se não couber e ctx.fit_only estiver ligado (o "Automático").
+-- ou se for uma etiqueta que não cabe e ctx.fit_only estiver ligado (na página do livro). O ícone sempre
+-- aparece: numa margem estreita, ele encolhe até caber.
 -- @treturn table|nil { widget, x, y, w, h }
 function Draw.marginBox(rect, margin, ctx, has_bar)
     if not margin or margin.kind == "none" then return end
     local line_h = rect.h
-    local right = Draw.symbolColumn(ctx.margin_x, ctx.bar_gap, has_bar)
-    local room = right - S(2)               -- espaço que sobra na margem
     local size = max(Draw.MIN_ICON(), min(S(30), floor(line_h * 0.62)))
+    local right = Draw.symbolColumn(ctx.margin_x, ctx.bar_gap, has_bar, size)
+    local room = right - S(2)               -- espaço que sobra na margem
     local middle = right - min(size, max(room, Draw.MIN_ICON())) / 2 -- o meio da coluna
-    local fit = ctx.fit_only                -- "Automático": se não couber legível, não aparece
+    local fit = ctx.fit_only
     local w, ww, hh
     if margin.kind == "icon" then
         -- Da altura das maiúsculas da linha, mas nunca menor que o tamanho padrão legível
         -- (letra do livro muito pequena não deixa o ícone virar um borrão).
         if size > room then
-            -- Não cabe: diminui até caber (sem encostar na barra). No "Automático", se ficar
-            -- pequeno demais, não aparece; nos outros, fica no tamanho mínimo legível.
-            if fit and room < Draw.MIN_ICON() then return end
+            -- Não cabe: diminui até caber, sem encostar na barra.
+            if fit and room < Draw.MIN_ICON() then
+                -- Margem fina: usa também o respiro, até a barra ou até o texto.
+                local limit = has_bar and ctx.margin_x - ctx.bar_gap - Draw.BAR_W() or ctx.margin_x
+                size = max(S(SYMBOL_TINY), min(Draw.MIN_ICON(), limit))
+                w = icon_widget(ctx.plugin_path, margin.icon, size)
+                if not w then return end
+                return { widget = w, x = max(0, limit - size - S(SYMBOL_AIR_LEAST)),
+                    y = rect.y + floor((line_h - size) / 2), w = size, h = size }
+            end
             size = max(room, Draw.MIN_ICON())
         end
         w, ww, hh = icon_widget(ctx.plugin_path, margin.icon, size), size, size
@@ -647,7 +666,17 @@ function Draw.marginBox(rect, margin, ctx, has_bar)
                 fsize = fsize - 1
                 w = tag_widget(margin.text, fsize)
             end
-            if w and w:getSize().w > tag_room then return end
+            -- Margem fina: a letra diminui mais um pouco e vai até o texto (ou até a barra). Se nem assim, não aparece.
+            local limit = has_bar and right or ctx.margin_x
+            while w and w:getSize().w > min(limit, max(tag_room, limit - S(1))) and fsize > Draw.TINY_TAG do
+                fsize = fsize - 1
+                w = tag_widget(margin.text, fsize)
+            end
+            if w and w:getSize().w > tag_room then
+                if w:getSize().w > limit then return end
+                local sz = w:getSize()
+                return { widget = w, x = max(0, limit - sz.w - S(1)), y = rect.y + floor((line_h - sz.h) / 2), w = sz.w, h = sz.h }
+            end
         end
         if w then
             local sz = w:getSize()

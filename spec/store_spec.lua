@@ -236,3 +236,17 @@ describe("Store:listWithLabels", function()
         assert.are.equal("b,vanilla-plus", ids(st:listWithLabels{ "b" }))
     end)
 end)
+
+describe("preset estragado", function()
+    local Store = require("konnotation/store")
+    local function err(n) return { file = n, reason = "x" } end
+    it("avisa uma vez cada arquivo da pasta da pessoa, e de novo se estragar outra vez", function()
+        local errors = { err("p/um.json"), err("p/dois.json"), err("plugin/tres.json") }
+        local new, now = Store.newlyBroken(errors, "p", nil)
+        assert.are.same({ "um.json", "dois.json" }, new)
+        assert.are.same({ ["um.json"] = true, ["dois.json"] = true }, now)
+        assert.are.same({}, (Store.newlyBroken(errors, "p", now)))
+        local _new, fixed = Store.newlyBroken({ err("p/dois.json") }, "p", now)
+        assert.are.same({ "um.json" }, (Store.newlyBroken(errors, "p", fixed)))
+    end)
+end)

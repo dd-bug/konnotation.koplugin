@@ -121,11 +121,11 @@ describe("token na nota", function()
         assert.is_nil((K.parse("nada [aqui]")))
     end)
     it("entra na última linha, troca a atual e sai sem mexer no texto", function()
-        local t = K.token("gatos/feliz", "pt")
-        assert.equals("[figurinha: gatos/feliz]", t)
+        local t = K.token("gatos/feliz")
+        assert.equals("[sticker: gatos/feliz]", t)
         assert.equals(t, K.withToken(nil, t))
         assert.equals("Lorem\n" .. t, K.withToken("Lorem\n", t))
-        assert.equals("a [sticker: b/c] d", K.withToken("a [figurinha: x/y] d", K.token("b/c", "en")))
+        assert.equals("a [sticker: b/c] d", K.withToken("a [figurinha: x/y] d", K.token("b/c")))
         assert.equals("Lorem", K.withoutToken("Lorem\n" .. t))
         assert.equals("Lorem\nipsum", K.withoutToken("Lorem\n" .. t .. "\nipsum"))
         assert.is_nil(K.withoutToken(t))
@@ -264,8 +264,8 @@ end)
 describe("cadeado da transparência", function()
     local names = { "ffi/blitbuffer", "device", "ui/geometry", "ui/gesturerange", "ui/widget/iconwidget",
         "ui/widget/container/inputcontainer", "ui/widget/textboxwidget", "ui/widget/textwidget", "ui/uimanager",
-        "konnotation/i18n", "konnotation/stickerimage", "konnotation/uifont", "konnotation/stickerui" }
-    local old, Editor, clear, warned = {}, nil, nil, 0
+        "konnotation/i18n", "konnotation/stickerimage", "konnotation/uifont", "konnotation/stickerui", "ui/time" }
+    local old, Editor, clear, warned, clock = {}, nil, nil, 0, 0
     setup(function()
         local function class()
             local W = {}
@@ -284,12 +284,33 @@ describe("cadeado da transparência", function()
         package.loaded["device"] = { screen = screen, hasKeys = function() return false end }
         package.loaded["ui/uimanager"] = { setDirty = function() end, close = function() end,
             nextTick = function() end, unschedule = function() end,
-            scheduleIn = function(_s, _t, fn) warned, clear = warned + 1, fn end }
+            scheduleIn = function(_s, t, fn)
+                if t == 3 then warned = warned + 1 end -- os 3 segundos do aviso
+                clear = fn
+            end }
+        package.loaded["ui/time"] = { now = function() return clock end, to_s = function(t) return t end }
         package.loaded["konnotation/i18n"] = { tr = function(k) return k end }
         package.loaded["konnotation/uifont"] = { face = function() return {} end }
         Editor = require("konnotation/stickerui").Editor
     end)
     teardown(function() for _i, n in ipairs(names) do package.loaded[n] = old[n] end end)
+
+    it("arrastar: o contorno vai para a posição mais nova do dedo, sem fila de posições antigas", function()
+        local ed = Editor:new{ get_state = function() return { rect = { x = 10, y = 10, w = 40, h = 40 }, size = 2, fade = 0, line = 20 } end }
+        ed.back, ed.from = {}, { x = 30, y = 30 }
+        local drawn = {}
+        ed.follow = function(self) drawn[#drawn + 1] = self.aim.x; self.drawn_at = clock end
+        local function to(x) ed:drag{ pos = { x = x, y = 30 } } end
+        to(40)
+        clock = 0.01; to(50)
+        local flush = clear -- a próxima vez já está marcada
+        clock = 0.02; to(60)
+        clock = 0.03; to(90)
+        assert.same({ 20 }, drawn)
+        clock = 0.1; flush()
+        assert.same({ 20, 70 }, drawn)
+        clear = nil; warned = 0; clock = 0
+    end)
 
     it("começa trancado, só abre ao segurar, e outro cartão começa trancado de novo", function()
         local fade = 0
@@ -331,5 +352,49 @@ describe("cadeado da transparência", function()
         local last
         for _i, b in ipairs(card:cells()) do if b.key == "fade_plus" then last = b end end
         assert.is_true(math.abs(last.x + last.w - card.card.x - card.card.w) < 0.01)
+    end)
+end)
+
+describe("virar a figurinha", function()
+    local K = require("konnotation/stickers")
+    it("duas vezes volta ao que era, e o giro acompanha o que se vê", function()
+        for _i, vertical in ipairs({ false, true }) do
+            local k = { rot = 30 }
+            K.flip(k, vertical)
+            assert.same({ flip = true, rot = vertical and 150 or 330 }, k)
+            K.flip(k, vertical)
+            assert.same({ rot = 30 }, k)
+        end
+    end)
+    it("de lado e de cabeça para baixo é o mesmo que meia volta", function()
+        local k = {}
+        K.flip(k, false)
+        K.flip(k, true)
+        assert.same({ rot = 180 }, k)
+    end)
+end)
+
+describe("deslizar para passar a página", function()
+    local P = require("konnotation/pageswipe")
+    it("vale um pouco torto; curto ou para cima, não", function()
+        assert.equals(1, P.direction(-100, 60, 40))
+        assert.equals(-1, P.direction(100, -60, 40))
+        assert.is_nil(P.direction(-30, 0, 40))
+        assert.is_nil(P.direction(-50, 90, 40))
+    end)
+    it("rápido e devagar passam uma página só", function()
+        local old = package.loaded["device"]
+        package.loaded["device"] = { screen = { scaleBySize = function(_s, v) return v end } }
+        local W, turns = {}, {}
+        P.attach(W)
+        function W:turn(dir) turns[#turns + 1] = dir end
+        W:onPagePan(nil, { pos = { x = 190, y = 10 }, relative = { x = -10, y = 0 } })
+        W:onPagePan(nil, { pos = { x = 120, y = 10 }, relative = { x = -80, y = 0 } })
+        W:onPagePanEnd(nil, { pos = { x = 100, y = 10 } })
+        W:onPagePan(nil, { pos = { x = 20, y = 10 }, relative = { x = 10, y = 0 } })
+        W:onPageSwipe(nil, { pos = { x = 10, y = 10 }, end_pos = { x = 110, y = 20 }, direction = "east" })
+        W:onPagePanEnd(nil, { pos = { x = 110, y = 20 } })
+        assert.same({ 1, -1 }, turns)
+        package.loaded["device"] = old
     end)
 end)

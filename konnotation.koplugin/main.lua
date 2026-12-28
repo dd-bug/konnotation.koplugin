@@ -20,6 +20,7 @@ local Screen = require("device").screen
 local Event = require("ui/event")
 local IconWidget = require("ui/widget/iconwidget")
 local InfoMessage = require("konnotation/notice").Info
+local Clean = require("konnotation/cleanclose")
 local Notice = require("konnotation/notice")
 local ReaderHighlight = require("apps/reader/modules/readerhighlight")
 local UIManager = require("ui/uimanager")
@@ -53,27 +54,30 @@ local KEY_SYMBOLS_ASKED = "konnotation_color_symbols_asked" -- já perguntou, em
 local KEY_SETUP_DONE = "konnotation_setup_done"   -- a configuração rápida já apareceu
 -- A configuração rápida abre sozinha uma vez, na primeira vez ("Usar o padrão" fecha na hora).
 local AUTO_SETUP = true
-local KEY_MARGIN_SPACE = "konnotation_margin_space" -- "auto" (padrão), "always" ou "never"
+local KEY_LEGACY_TOLD = "konnotation_legacy_told" -- (no livro) já apareceu o aviso de que ele tinha destaques antigos
+local KEY_MARGIN_SPACE = "konnotation_margin_space" -- "auto" (padrão: manter a margem) ou "always" (aumentar)
+local KEY_ICONS = "konnotation_margin_icons"      -- os símbolos das categorias na margem (padrão: ligado)
 local KEY_SELECT = Meaning.KEY_SELECT             -- ao selecionar: "ask" (menu, padrão), "panel" ou "mark" (Smart Highlight)
 local KEY_MORE_OPEN = "konnotation_more_open"     -- o painel de marcar já abre com o "Mais" aberto (padrão: não)
 local KEY_MORE_OPEN_CARD = "konnotation_more_open_card" -- a ficha já abre com o "Mais" aberto (padrão: não)
 local KEY_MORE = "konnotation_more_buttons"      -- os botões do "Mais": { order = {chaves}, direct = {chave = bool} }
 local KEY_UNDO_NOTICE = "konnotation_undo_notice" -- o aviso "desfazer" ao apagar pela ficha (padrão: ligado)
 local KEY_EXTRA_AV = "konnotation_extra_av"       -- extras no Annotation Viewer (padrão: ligado)
-local KEY_NEWS, NEWS_ID = "konnotation_news_seen", 1 -- o guia de novidades já visto (aumente o número para mostrar de novo)
+local KEY_NEWS, NEWS_ID = "konnotation_news_seen", 2 -- o guia de novidades já visto (aumente o número para mostrar de novo)
 local KEY_LANG = "konnotation_lang"               -- idioma do plugin: auto (segue o KOReader), en, pt
 local KEY_HEIGHT = "konnotation_mask_height"     -- altura dos disfarces em faixa: "thick", "medium" (padrão) ou "slim"
 local KEY_ZEN_TAB = "konnotation_zen_tab"            -- mostrar a aba também no Zen mode do ZenOS (padrão: sim)
 local KEY_ADJUST = "konnotation_adjust_colors"    -- ajustar cores para leitura (padrão: ligado)
 local KEY_ORIG_MARGINS = "konnotation_orig_margins" -- margens do livro antes do "Sempre mostrar"
-local KEY_THREE = "konnotation_symbols_three"     -- (no livro) os destaques que caíram três na mesma linha
+local KEY_THREE = "konnotation_symbols_three"     -- (no livro, até a 0.10.0) três na mesma linha; só para apagar
 local plugin_store -- a lista de presets (pros nomes repetidos, em preset_name)
+local KEY_BROKEN_PRESETS = "konnotation_broken_presets" -- arquivos de preset que não abrem e já foram avisados
 local KEY_KNOWN_PRESETS = "konnotation_known_presets" -- ids de presets já vistos (pra avisar de repetidos)
 local KEY_ADJUST_UNDO = "konnotation_adjust_undo"   -- (no livro) último ajuste do ajudante, pra desfazer
 local MANY_HIGHLIGHTS = 30                          -- acima disso, "em grupos" é o recomendado
 local DEFAULTS = {
     [KEY_UNDO_NOTICE] = true,
-    [KEY_SELECT] = "ask", [KEY_MORE_OPEN] = false, [KEY_MORE_OPEN_CARD] = false, [KEY_MARGIN_SPACE] = "auto", [KEY_EXTRA_AV] = true, [KEY_LANG] = "auto",
+    [KEY_SELECT] = "ask", [KEY_MORE_OPEN] = false, [KEY_MORE_OPEN_CARD] = false, [KEY_MARGIN_SPACE] = "auto", [KEY_ICONS] = true, [KEY_EXTRA_AV] = true, [KEY_LANG] = "auto",
     [KEY_ADJUST] = true, [KEY_HEIGHT] = "medium",
 }
 local USER_DIR = DataStorage:getDataDir() .. "/konnotation"
@@ -274,13 +278,13 @@ end
 -- Itens da aba, na ordem em que menuItems() monta a lista.
 local TAB_ITEMS = { "konnotation_book", "konnotation_guide", "konnotation_adjust", "konnotation_masks",
     "konnotation_colors", "konnotation_marking", "konnotation_plugins", "konnotation_text", "konnotation_help",
-    "konnotation_stickers" }
+    "konnotation_stickers", "konnotation_margin" }
 
 local SEP = "----------------------------"
 
 -- Ordem da aba: em cima, o que é do preset e deste livro; no meio, o que vale em todos os livros;
 -- embaixo, o plugin em si.
-local TAB_ORDER = { "konnotation_book", "konnotation_guide", "konnotation_masks", "konnotation_adjust", SEP,
+local TAB_ORDER = { "konnotation_book", "konnotation_guide", "konnotation_masks", "konnotation_margin", "konnotation_adjust", SEP,
     "konnotation_colors", "konnotation_marking", "konnotation_plugins", "konnotation_stickers", "konnotation_text", SEP,
     "konnotation_help" }
 
@@ -395,11 +399,15 @@ function KOnnotation:init()
     Notice.path = self.path
     if self.path then I18n.setDir(self.path) end
     apply_language(self:setting(KEY_LANG))
+    -- O antigo "Nunca" virou uma chave à parte.
+    if G_reader_settings:readSetting(KEY_MARGIN_SPACE) == "never" then
+        G_reader_settings:saveSetting(KEY_ICONS, false)
+        G_reader_settings:delSetting(KEY_MARGIN_SPACE)
+    end
     pcall(name_pink)
     pcall(apply_tones) -- a cor da tela pode ter sido ligada ou desligada desde o último livro
     pcall(sync_tones, self.ui)
-    -- Emoji do tamanho certo (só a fonte Noto Emoji do plugin).
-    pcall(function() require("konnotation/emojifont").patchSize() end)
+    pcall(function() require("konnotation/emojifont").leaveFooter(self.ui.view.footer) end)
     -- À noite, nas telas em que é o programa que inverte as cores, a pintura não pode ficar lenta.
     pcall(function() require("konnotation/nightspeed").start(require("device"), UIManager) end)
     if self.ui and self.ui.document then
@@ -407,7 +415,9 @@ function KOnnotation:init()
         if not ok then logger.warn(TAG, "aba no Zen mode:", err) end
     end
     -- As novidades aparecem ao reiniciar, onde o KOReader abrir (um instante depois, por cima da tela inicial).
-    if AUTO_SETUP and self:newsPending() then UIManager:scheduleIn(1, function() pcall(self.showNews, self) end) end
+    if AUTO_SETUP and self:newsPending() then self:whenFree(function() self:showNews() end) end
+    -- A configuração rápida, na primeira vez, também.
+    if self:setupPending() then self:whenFree(function() self:firstSetup() end) end
     AVX.setPlugin(self)
     -- A exportação do KOReader com a categoria e o rótulo (os outros plugins carregam neste mesmo instante).
     UIManager:nextTick(function()
@@ -531,15 +541,14 @@ end
 --- Um destaque mudou. Vindo do BookOrbit (ou de fora), devolve o que faltar; mudado pela pessoa, anota.
 function KOnnotation:onAnnotationsModified(args)
     local a = type(args) == "table" and args[1]
-    -- Apagou a última figurinha de um lado (ou o destaque dela)? A margem volta. Espera o KOReader terminar.
+    -- Apagou a última figurinha de um lado (ou o destaque dela)? Avisa quando a margem volta. Espera o KOReader
+    -- terminar e, se o "desfazer" estiver na tela, espera ele sair: a pessoa pode desfazer.
     UIManager:nextTick(function()
-        if not (self.ui and self.ui.document and self.ui.annotation) then return end
-        local ok, err = pcall(self.releaseStickerMargin, self)
-        if not ok then logger.warn(TAG, "margem:", err) end
-        -- Apagou um dos três que dividiam a linha? A margem a mais não faz mais falta.
-        if self.ui.doc_settings:readSetting(KEY_THREE) and not self:threeOnALine() then
-            pcall(self.adjustMargins, self)
-        end
+        UIManager:scheduleIn(self._undo_until and math.max(0, self._undo_until - os.time()) or 0, function()
+            if not (self.ui and self.ui.document and self.ui.annotation) then return end
+            local ok, err = pcall(self.tellStickerRelease, self)
+            if not ok then logger.warn(TAG, "margem:", err) end
+        end)
     end)
     if type(a) ~= "table" or (args.nb_highlights_added or 0) < 0 then return end
     local ok, err = pcall(function()
@@ -558,10 +567,31 @@ function KOnnotation:onAnnotationsModified(args)
     if not ok_n then logger.warn(TAG, "nome no destaque:", err_n) end
 end
 
+-- Mudou a letra ou a margem: em livros grandes, o KOReader rearruma o texto por partes e, até terminar, usa o lugar
+-- antigo dos destaques, que ficam fora das palavras. Aqui eles são medidos de novo a cada parte rearrumada.
+local function measure_again(self)
+    local view = self.ui.view
+    if view and type(view.resetHighlightBoxesCache) == "function" then view:resetHighlightBoxesCache() end
+end
+
+function KOnnotation:onDocumentPartiallyRerendered() measure_again(self) end
+
+function KOnnotation:onPageUpdate()
+    local rolling = self.ui.rolling
+    local parts = type(rolling) == "table" and rolling.nb_partial_rerenderings or nil
+    if parts == self._parts_rearranged then return end
+    self._parts_rearranged = parts
+    measure_again(self)
+end
+KOnnotation.onPosUpdate = KOnnotation.onPageUpdate
+
 function KOnnotation:onSaveSettings()
     local doc = self.ui and self.ui.doc_settings
     if not doc then return end
+    self:shelveSticker()
     self:refreshNames()
+    local ok_m, err_m = pcall(self.rememberStickerRelease, self)
+    if not ok_m then logger.warn(TAG, "margem:", err_m) end
     local ok, err = pcall(function()
         local md5, title = self:memoryKey()
         local anns = self.ui.annotation and self.ui.annotation.annotations
@@ -582,21 +612,60 @@ function KOnnotation:onReaderReady()
     self:refreshNames()
     local ok_m, err_m = pcall(self.adjustMargins, self)
     if not ok_m then logger.warn(TAG, "margem:", err_m) end
-    -- A pasta koreader/konnotation foi apagada depois da configuração rápida? Então começa
-    -- do zero, como na primeira vez (é o jeito de fazer um teste limpo, sem computador).
-    if G_reader_settings:readSetting(KEY_SETUP_DONE) and lfs.attributes(USER_DIR, "mode") ~= "directory" then
-        local ok_r, err_r = pcall(self.startOver, self)
-        if not ok_r then logger.warn(TAG, "recomeçar:", err_r) end
-    end
     pcall(self.checkDuplicates, self)
     local ok_w, err_w = pcall(Meaning.install, self)
     if not ok_w then logger.warn(TAG, "palavra guardada:", err_w) end
-    -- Primeira vez com o plugin: abre a configuração rápida.
-    if AUTO_SETUP and not G_reader_settings:readSetting(KEY_SETUP_DONE) then
-        UIManager:nextTick(function() self:openSetup(true) end)
-    else
+    -- Uma janela de cada vez: na primeira vez, só a configuração rápida (ela abre ao reiniciar, no init).
+    if not self:setupPending() then
+        pcall(self.tellBroken, self)
         pcall(self.offerSymbols, self)
+        pcall(self.offerBookPreset, self)
     end
+end
+
+--- A configuração rápida ainda não apareceu, ou a pasta koreader/konnotation foi apagada (é o jeito de
+-- começar do zero sem computador)?
+function KOnnotation:setupPending()
+    return AUTO_SETUP and not (G_reader_settings:readSetting(KEY_SETUP_DONE)
+        and lfs.attributes(USER_DIR, "mode") == "directory")
+end
+
+--- A tela está livre: só a biblioteca, o livro ou outra tela inteira (a inicial do ZenOS), sem janela por cima?
+function KOnnotation:screenFree()
+    local top = UIManager:getTopmostVisibleWidget()
+    if not top or top == self.ui then return true end
+    return top.covers_fullscreen == true and top.name ~= "ScreenSaver"
+end
+
+--- Abre uma janela nossa que aparece sozinha, sem passar na frente de ninguém: olha de segundo em segundo, por
+-- até dez minutos, e só abre com a tela livre. Se não der, ou se a pessoa sair daqui, a próxima tela tenta de novo.
+function KOnnotation:whenFree(open)
+    local tries = 0
+    local function try()
+        if self.gone then return end
+        tries = tries + 1
+        if self:screenFree() then
+            local ok, err = pcall(open)
+            if not ok then logger.warn(TAG, "janela automática:", err) end
+        elseif tries < 600 then
+            UIManager:scheduleIn(1, try)
+        end
+    end
+    UIManager:scheduleIn(1, try)
+end
+
+--- Primeira vez com o plugin: abre a configuração rápida, na biblioteca ou no livro, onde o KOReader abrir.
+function KOnnotation:firstSetup()
+    if self.gone or not self:setupPending() then return end -- a pessoa já saiu desta tela: a próxima cuida disso
+    if G_reader_settings:readSetting(KEY_SETUP_DONE) then
+        local ok, err = pcall(self.startOver, self)
+        if not ok then logger.warn(TAG, "recomeçar:", err) end
+    end
+    self:openSetup(true)
+end
+
+function KOnnotation:onCloseWidget()
+    self.gone = true
 end
 
 --- Tela sem cor: oferece, uma vez só, um símbolo para cada cor (ao concluir a configuração rápida ou, para quem
@@ -604,8 +673,11 @@ end
 function KOnnotation:offerSymbols()
     if color_screen() or Symbols.current() or G_reader_settings:readSetting(KEY_SYMBOLS_ASKED) then return end
     if self:newsPending() then return end -- uma janela de cada vez: fica para o próximo livro
-    G_reader_settings:saveSetting(KEY_SYMBOLS_ASKED, true)
-    UIManager:nextTick(function() self:openSymbols() end)
+    self:whenFree(function()
+        if G_reader_settings:readSetting(KEY_SYMBOLS_ASKED) then return end
+        G_reader_settings:saveSetting(KEY_SYMBOLS_ASKED, true)
+        self:openSymbols()
+    end)
 end
 
 --- A janela dos símbolos das cores: a legenda (qual símbolo é de qual cor), o conjunto, ligar e desligar.
@@ -696,6 +768,25 @@ function KOnnotation:checkDuplicates()
     end
 end
 
+--- Um preset da pessoa não abre (arquivo incompleto, por exemplo)? Avisa, uma vez para cada arquivo, que ele ficou
+-- de fora. Se for consertado e estragar de novo, avisa de novo.
+function KOnnotation:tellBroken()
+    if self:newsPending() then return end -- uma janela de cada vez: fica para o próximo livro
+    local told = G_reader_settings:readSetting(KEY_BROKEN_PRESETS)
+    local new, now = Store.newlyBroken(self.store.errors, USER_PRESETS, told)
+    if #new == 0 then
+        if told and next(told) then G_reader_settings:saveSetting(KEY_BROKEN_PRESETS, now) end
+        return
+    end
+    self:whenFree(function()
+        G_reader_settings:saveSetting(KEY_BROKEN_PRESETS, now)
+        local shown = {}
+        for i = 1, math.min(#new, 5) do shown[i] = "• " .. new[i] end
+        if #new > 5 then shown[6] = "• +" .. (#new - 5) end
+        UIManager:show(InfoMessage:new{ text = tr("preset_broken", table.concat(shown, "\n")) })
+    end)
+end
+
 --- Mostra uma janela por cima do livro.
 -- A tela pisca do jeito escolhido em "Piscar a tela": só na área da janela (padrão),
 -- a tela toda, ou nada. Cores vão com dithering, pra ficarem limpas em tela colorida.
@@ -778,12 +869,14 @@ end
 function KOnnotation:showNews(again)
     if not again and not self:newsPending() then return end
     local News = require("konnotation/news")
+    -- Quem já viu o guia da 0.10.0 vê só uma tela, com o que mudou desde então.
+    local brief = not again and (tonumber(G_reader_settings:readSetting(KEY_NEWS)) or 0) == NEWS_ID - 1
     G_reader_settings:saveSetting(KEY_NEWS, NEWS_ID)
     self.store:load()
     local base = ColorSync.cleanBase(base_tone)
     local book = self.ui and self.ui.document and self:currentPreset()
     self:showWindow(News:new{
-        plugin = self, store = self.store, lang = I18n.lang(), base = base,
+        plugin = self, store = self.store, lang = I18n.lang(), base = base, brief = brief,
         highlight = self.ui and self.ui.highlight,
         preset_id = book and book.id ~= Store.LEGACY_ID and book.id or self.store:defaultId(),
         options = { symbols = Symbols.current() or false },
@@ -1466,6 +1559,7 @@ function KOnnotation:openPanel(h, o)
             -- Painel de consulta (destaque que já existia): apaga com o aviso "desfazer"
             -- (ou na hora, se a pessoa desligou o aviso em Ao marcar).
             if not self:setting(KEY_UNDO_NOTICE) then return end
+            self._undo_until = os.time() + (UndoPill.timeout or 5) + 1
             UIManager:show(UndoPill:new{
                 on_undo = function()
                     local ok, err = pcall(readd, h, gone)
@@ -1572,6 +1666,11 @@ function KOnnotation:openPanel(h, o)
     end
 
     local function adjust_now(side, dir)
+        -- A pontuação colada na palavra vai junto (no PDF ela já faz parte da palavra).
+        local function with_signs(fn, ...)
+            if not h.ui.rolling then return fn(...) end
+            return require("konnotation/punctuation").with(h.ui.document, side, fn, ...)
+        end
         if not panel.peek then
             before_adjust = { item = item and util.tableDeepCopy(item), sel = sel and util.tableDeepCopy(sel),
                 extend = extend, anchor = panel.anchor }
@@ -1580,7 +1679,7 @@ function KOnnotation:openPanel(h, o)
         if item then
             local i = index_of(h, item)
             if not i then return end
-            local ok, err = quiet(h.updateHighlight, h, i, side, dir, false)
+            local ok, err = quiet(with_signs, h.updateHighlight, h, i, side, dir, false)
             if not ok then logger.warn(TAG, "ajustar:", err) end
             if h.view and type(h.view.resetHighlightBoxesCache) == "function" then pcall(h.view.resetHighlightBoxesCache, h.view) end
         else
@@ -1588,7 +1687,7 @@ function KOnnotation:openPanel(h, o)
             for k, v in pairs(sel) do target[k] = v end
             target.pboxes = sel.pboxes and util.tableDeepCopy(sel.pboxes)
             local fn = h.ui.rolling and h.updateHighlightRolling or h.updateHighlightPaging
-            local ok, moved = pcall(fn, h, target, side, dir, false)
+            local ok, moved = pcall(with_signs, fn, h, target, side, dir, false)
             if not (ok and moved) then return end
         end
         local anchor
@@ -1946,7 +2045,7 @@ function KOnnotation:askEmojiFont(after)
                 if after then after() end
             else
                 if after then after() end
-                UIManager:askForRestart(tr("emo_font_done"))
+                Notice.restart(tr("emo_font_done"))
             end
         end,
         cancel_callback = function()
@@ -1996,10 +2095,12 @@ function KOnnotation:openNoteEditor(h, item, o)
     local function save_and_close()
         local v = d:getInputText()
         UIManager:close(d)
+        -- A janela sai da tela antes: junto com a página que a nota redesenha, piscaria tudo.
+        pcall(UIManager.forceRePaint, UIManager)
         save(v)
     end
     local function drop()
-        UIManager:close(d, "flashui")
+        UIManager:close(d)
         if o.new_item then
             local i = index_of(h, item)
             if i then pcall(h.deleteHighlight, h, i) end
@@ -2009,6 +2110,7 @@ function KOnnotation:openNoteEditor(h, item, o)
         title = tr("note_title"),
         input = o.text or item.note or "",
         allow_newline = true,
+        input_face = require("konnotation/emojifont").big(require("ui/font"):getFace("x_smallinfofont")), -- emojis no nosso tamanho
         -- Janela pequena (umas 5 linhas), não da altura da tela.
         text_height = Screen:scaleBySize(150),
         buttons = { {
@@ -2072,35 +2174,63 @@ function KOnnotation:openNoteEditor(h, item, o)
                 UIManager:show(picker, "ui", picker.dimen)
             end },
         }, {
-            { text = tr("cancel"), id = "close", callback = drop },
-            { text = tr("s_save"), is_enter_default = true, callback = save_and_close },
+            { text = tr("cancel"), id = "close", callback = function() d:cancelNote() end },
+            { text = tr("s_save"), is_enter_default = true, callback = function() d:saveNote() end },
         } },
     }
     self:keepWriting(d, item, save_and_close, drop)
     self:keepClear(d, h, item)
+    -- Ao fechar, pisca só o lugar da nota e do teclado, como nas outras janelas do plugin. Com o teclado aberto,
+    -- quem pisca esse lugar já é o KOReader: aqui, só sem ele.
+    local on_close = d.onCloseWidget
+    function d.onCloseWidget(this, ...)
+        local area = this.dialog_frame and this.dialog_frame.dimen
+        if area and not this:isKeyboardVisible() then Clean.wipe({ area }) end
+        return on_close(this, ...)
+    end
     UIManager:show(d)
     d:onShowKeyboard()
 end
 
---- Tocar fora da janela, voltar ou ir para o início com texto por salvar: pergunta antes, para a nota não se
--- perder. O KOReader trata os três como o botão Cancelar, que continua fechando na hora.
+--- O que a pessoa escreveu não se perde: tocar fora da janela, voltar ou ir para o início salva sozinho, e Cancelar
+-- pergunta antes de descartar a mudança numa nota que já existia (numa nota nova, só fecha). Se ela apagou todo o
+-- texto de uma nota, pergunta sempre. Sem mudança, só fecha.
 function KOnnotation:keepWriting(d, item, save, drop)
     local close, home = d.onCloseDialog, d.onHome
-    local function changed() return d:getInputText() ~= (item.note or "") end
+    local function empty(text) return not text:find("%S") end
+    local function changed()
+        local now, before = d:getInputText(), item.note or ""
+        return now ~= before and not (empty(now) and empty(before))
+    end
     local function ask(leave)
+        local erased = empty(d:getInputText())
         d:onCloseKeyboard() -- senão ele fica por cima da pergunta
         UIManager:show(Notice.Ask:new{
-            text = tr("note_unsaved"),
-            ok_text = tr("s_save"),
+            text = tr(erased and "note_emptied" or "note_unsaved"),
+            ok_text = tr(erased and "stk_delete" or "s_save"),
             ok_callback = function() save() leave() end,
             cancel_text = tr("note_keep"),
             cancel_callback = function() d:onShowKeyboard() end,
-            other_buttons = { { { text = tr("note_discard"), callback = function() drop() leave() end } } },
+            other_buttons = { { { text = tr(erased and "note_restore" or "note_discard"), callback = function() drop() leave() end } } },
         })
         return true
     end
+    local function stay() end
+    local function leave_note(leave)
+        if empty(d:getInputText()) then return ask(leave) end
+        save() leave()
+        return true
+    end
+    function d.cancelNote()
+        if changed() and not empty(item.note or "") then return ask(stay) end
+        drop()
+    end
+    function d.saveNote()
+        if changed() and empty(d:getInputText()) then return ask(stay) end
+        save()
+    end
     function d.onCloseDialog(this, ...)
-        if changed() then return ask(function() end) end
+        if changed() then return leave_note(stay) end
         return close(this, ...)
     end
     -- O primeiro toque fora só recolhe o teclado, e o segundo sai, como no KOReader. O ZenOS troca esse toque por
@@ -2122,7 +2252,7 @@ function KOnnotation:keepWriting(d, item, save, drop)
             UIManager:setSuspendRepaints(false)
             UIManager:setDirty("all", "ui")
         end
-        return ask(function()
+        return leave_note(function()
             UIManager:nextTick(function() UIManager:sendEvent(Event:new("Home")) end)
         end)
     end
@@ -2551,82 +2681,72 @@ function KOnnotation:setting(key)
     return v
 end
 
---- Já houve três símbolos das cores na mesma linha deste livro, e os três destaques ainda existem?
--- Fica guardado no livro: com a margem maior o texto muda de linha, e sem isso ela ficaria indo e voltando.
-function KOnnotation:threeOnALine()
+--- A margem esquerda que os símbolos pedem neste livro (nil = nenhuma: eles cabem na que existe).
+-- Vale igual para os símbolos das cores e os das categorias.
+function KOnnotation:symbolNeed()
     local doc = self.ui and self.ui.doc_settings
-    local three = doc and doc:readSetting(KEY_THREE)
-    if type(three) ~= "table" then return false end
-    local left = {}
-    for _i, a in ipairs(self.ui.annotation and self.ui.annotation.annotations or {}) do
-        if a.datetime and a.drawer then left[a.datetime] = true end
+    if self:setting(KEY_MARGIN_SPACE) ~= "always" or (doc and doc:readSetting(Margin.KEY_OWN)) then return nil end
+    if not (Symbols.current() or self:setting(KEY_ICONS)) then return nil end
+    local preset = self:currentPreset()
+    if not preset or preset.legacy then return nil end
+    for slot = 1, 4 do
+        local t = preset.types[slot]
+        if t and t.enabled and (Symbols.current() or t.margin and t.margin.kind ~= "none") then return Draw.SYMBOL_ROOM end
     end
-    for _i, when in ipairs(three) do
-        if not left[when] then doc:delSetting(KEY_THREE) return false end
-    end
-    return true
 end
 
---- Três caíram na mesma linha: abre mais um pouco de margem, só neste livro.
-function KOnnotation:noteThree(list)
-    local doc = self.ui.rolling and self.ui.doc_settings
-    local anns = self.ui.annotation and self.ui.annotation.annotations
-    if not (doc and anns) or doc:readSetting(KEY_THREE) then return end
-    local three = {}
-    for i = 1, 3 do
-        local a = anns[list[i].m.index]
-        if not (a and a.datetime) then return end
-        three[i] = a.datetime
-    end
-    doc:saveSetting(KEY_THREE, three)
-    UIManager:nextTick(function()
-        if not (self.ui and self.ui.document) then return end
-        local ok, err = pcall(self.adjustMargins, self)
-        if not ok then logger.warn(TAG, "margem:", err) end
-    end)
+--- A pessoa mudou à mão uma margem que as figurinhas tinham aberto? Naquele lado vale a escolha dela, sem
+-- perguntar de novo. Devolve a resposta deste livro.
+function KOnnotation:marginByHand(m, orig, applied)
+    local doc, answer = self.ui.doc_settings, self:stickerAnswer()
+    local asked = orig and applied and Margin.wants(answer)
+    if not asked then return answer end
+    if not ((asked.left and applied[1] ~= m[1]) or (asked.right and applied[2] ~= m[2])) then return answer end
+    local fit = G_reader_settings:nilOrTrue(Margin.KEY_FIT)
+    local sides = require("util").tableDeepCopy(Margin.sides(answer, fit))
+    local rest = fit and "shrink" or "none"
+    if asked.left and applied[1] ~= m[1] then sides.left, asked.left = rest, nil end
+    if asked.right and applied[2] ~= m[2] then sides.right, asked.right = rest, nil end
+    answer = { sides = sides, left = asked.left, right = asked.right, back = answer.back }
+    doc:saveSetting(Margin.KEY, answer)
+    return answer
 end
 
---- "Sempre mostrar": aumenta a margem do livro se o símbolo não couber, guardando a original.
--- Nos outros modos (ou sem nenhum símbolo no preset), devolve a margem guardada.
-function KOnnotation:adjustMargins(new_answer)
+--- A pessoa escolheu uma margem no menu do KOReader: neste livro vale a dela, mesmo menor que a do plugin.
+function KOnnotation:onSetPageHorizMargins(margins)
+    local doc = self.ui and self.ui.rolling and self.ui.doc_settings
+    if self._own_margins or not doc or type(margins) ~= "table" then return end
+    local ok, err = pcall(self.marginByHand, self, margins, doc:readSetting(KEY_ORIG_MARGINS), doc:readSetting(Margin.KEY_APPLIED))
+    if not ok then logger.warn(TAG, "margem:", err) end
+    local need = self:symbolNeed()
+    if need and (tonumber(margins[1]) or need) < need then doc:saveSetting(Margin.KEY_OWN, true) end
+    doc:delSetting(KEY_ORIG_MARGINS)
+    doc:delSetting(Margin.KEY_APPLIED)
+end
+
+--- Põe a margem que os símbolos ("Aumentar a margem") e as figurinhas ("Abrir espaço") pedem, guardando a
+-- original. Se ninguém pede mais nada, devolve a guardada.
+-- @param new_answer  a resposta das figurinhas acabou de mudar
+-- @param opening     o livro está abrindo e ainda não foi arrumado: a margem entra antes, e o texto é arrumado
+--   uma vez só. Posta depois de aberto, ela rearrumava o livro a cada abertura e, nos que o KOReader reabre
+--   sozinho, sem parar.
+-- O número vai também para as margens do KOReader neste livro: o menu, o rodapé e a próxima abertura seguem o mesmo.
+function KOnnotation:adjustMargins(new_answer, opening)
     local ui = self.ui
     local typeset = ui and ui.rolling and ui.typeset
     local doc = ui and ui.doc_settings
     if not (typeset and doc and typeset.unscaled_margins) then return end
-    local preset = self:currentPreset()
-    local wants = false
-    -- Os símbolos das cores aparecem sempre: a margem cresce só o que faltar para eles caberem.
-    local always = self:setting(KEY_MARGIN_SPACE) == "always"
-    if preset and not preset.legacy and (always or Symbols.current()) then
-        for slot = 1, 4 do
-            local t = preset.types[slot]
-            if t and t.enabled and (Symbols.current() or t.margin and t.margin.kind ~= "none") then wants = true end
-        end
-    end
     local wants_list = {}
-    if wants then
-        local gap = bar_gap()
-        local need = always and Draw.neededMargin(gap) or 0
-        if Symbols.current() then need = math.max(need, Draw.leastMargin(gap, self:threeOnALine() and 3 or 2)) end
-        need = math.ceil(need * 100 / Screen:scaleBySize(100))
-        wants_list[1] = { left = need }
-    end
+    local need = self:symbolNeed()
+    if need then wants_list[1] = { left = need } end
     -- As margens originais são uma só para os símbolos e as figurinhas: vale a maior pedida, e
     -- desligar um não desfaz o outro.
-    local m = { typeset.unscaled_margins[1], typeset.unscaled_margins[3] }
+    local all = typeset.unscaled_margins
+    local now = { all[1], all[3] }
     local orig, applied = doc:readSetting(KEY_ORIG_MARGINS), doc:readSetting(Margin.KEY_APPLIED)
-    local answer = self:stickerAnswer()
-    local asked = not new_answer and orig and applied and Margin.wants(answer)
-    if asked and ((asked.left and applied[1] ~= m[1]) or (asked.right and applied[2] ~= m[2])) then
-        -- A pessoa mudou a margem à mão depois: naquele lado vale a escolha dela, sem perguntar de novo.
-        local fit = G_reader_settings:nilOrTrue(Margin.KEY_FIT)
-        local sides = require("util").tableDeepCopy(Margin.sides(answer, fit))
-        local rest = fit and "shrink" or "none"
-        if asked.left and applied[1] ~= m[1] then sides.left, asked.left = rest, nil end
-        if asked.right and applied[2] ~= m[2] then sides.right, asked.right = rest, nil end
-        answer = { sides = sides, left = asked.left, right = asked.right, back = answer.back }
-        doc:saveSetting(Margin.KEY, answer)
-    end
+    local m = opening and Margin.opening(now, orig, applied) or now
+    local answer
+    if new_answer then answer = self:stickerAnswer() else answer = self:marginByHand(m, orig, applied) end
     wants_list[#wants_list + 1] = Margin.wants(answer)
     local to, keep = Margin.plan(m, orig, applied, wants_list)
     if keep then
@@ -2636,10 +2756,34 @@ function KOnnotation:adjustMargins(new_answer)
         doc:delSetting(KEY_ORIG_MARGINS)
         doc:delSetting(Margin.KEY_APPLIED)
     end
-    if to[1] ~= m[1] or to[2] ~= m[2] then
-        ui:handleEvent(Event:new("SetPageHorizMargins", { to[1], to[2] }))
+    local own = ui.document and ui.document.configurable
+    local shown = own and own.h_page_margins
+    if (keep or orig) and shown and (shown[1] ~= to[1] or shown[2] ~= to[2]) then
+        own.h_page_margins = { to[1], to[2] } -- tabela nova: a de antes pode ser a do padrão de todos os livros
+    end
+    if to[1] == now[1] and to[2] == now[2] then return end
+    if opening then
+        typeset.unscaled_margins = { to[1], all[2], to[2], all[4] }
+        ui:handleEvent(Event:new("SetPageMargins", typeset.unscaled_margins))
+    else
+        self._own_margins = true
+        local ok, err = pcall(ui.handleEvent, ui, Event:new("SetPageHorizMargins", { to[1], to[2] }))
+        self._own_margins = nil
+        if not ok then error(err, 0) end
     end
 end
+
+--- O livro está abrindo (antes de o texto ser arrumado).
+function KOnnotation:onReadSettings()
+    local ok, err = pcall(function()
+        if not (self.ui and self.ui.rolling and self.ui.doc_settings) then return end
+        self.ui.doc_settings:delSetting(KEY_THREE)
+        self:applyStickerRelease()
+        self:adjustMargins(false, true)
+    end)
+    if not ok then logger.warn(TAG, "margem:", err) end
+end
+
 -- Enquanto o KOReader desenha os destaques guardados, cada linha passa pelo disfarce da categoria.
 -- Qualquer erro desliga os disfarces neste livro e o KOReader volta a desenhar sozinho.
 --- O sinal de "destaque com nota" do KOReader (opção "marca lateral", na margem direita):
@@ -2719,10 +2863,9 @@ function KOnnotation:hookView(view)
         end
         pcall(sync_tones, v.ui) -- outro plugin pode ter trocado uma cor agora há pouco
         pcall(Draw.syncHeight) -- e o KOReader, a altura
-        local space = Symbols.current() and "always" or plugin:setting(KEY_MARGIN_SPACE)
         v._kn_ctx = { by_drawer = by_drawer, seen = {}, bottom = {}, margin_x = margin_x,
             bar_gap = bar_gap(), plugin_path = plugin.path, screen_w = Screen:getWidth(),
-            margins = space ~= "never" and {} or nil, fit_only = space == "auto",
+            margins = (Symbols.current() or plugin:setting(KEY_ICONS)) and {} or nil, fit_only = true,
             thick = true, drawn = {} }
         plugin._margin_hits = {}
         local ok, res = pcall(orig_saved, v, bb, x, y, ...)
@@ -2855,7 +2998,8 @@ function KOnnotation:hookView(view)
 end
 
 --- Os símbolos das cores: aparecem todos, mesmo com dois ou mais destaques na mesma linha.
--- Num PDF a margem não pode crescer: onde o símbolo não cabe, a ficha curta diz a categoria e o rótulo.
+-- Eles diminuem para caber na margem do livro; em "Aumentar a margem", crescem com ela.
+-- Num PDF sem lugar para o símbolo, a ficha curta diz a categoria e o rótulo.
 function KOnnotation:paintSymbols(bb, ctx)
     local rows = {}
     local anns = self.ui.annotation and self.ui.annotation.annotations or {}
@@ -2876,7 +3020,6 @@ function KOnnotation:paintSymbols(bb, ctx)
         end
     end
     for _i, row in ipairs(rows) do
-        if #row.list > 2 then self:noteThree(row.list) end
         table.sort(row.list, function(a, b)
             if a.m.rect.x ~= b.m.rect.x then return a.m.rect.x < b.m.rect.x end
             return (a.m.index or 0) < (b.m.index or 0)
@@ -2894,7 +3037,8 @@ function KOnnotation:paintSymbols(bb, ctx)
             row.list = {}
         else
             Draw.shareLine(boxes, icons, row.rect, ctx.plugin_path, right,
-                Screen.night_mode and Symbols.outlinedAtNight())
+                Screen.night_mode and Symbols.outlinedAtNight(),
+                bar and row.margin_x - ctx.bar_gap - Draw.BAR_W() or row.margin_x)
         end
         for _j, e in ipairs(row.list) do
             local box, m = e.box, e.m
@@ -3015,7 +3159,7 @@ function KOnnotation:startOver()
     -- O que é a mesma opção em outros lugares volta ao padrão lá também.
     pcall(Meaning.setSelectMode, self, "ask")
     pcall(self.setOption, self, KEY_HEIGHT, "medium")
-    -- A margem do livro volta ao que era antes do "Sempre mostrar".
+    -- A margem do livro volta ao que era antes do "Aumentar a margem".
     G_reader_settings:delSetting(KEY_MARGIN_SPACE)
     pcall(self.adjustMargins, self)
     for id in pairs(self.store.base or {}) do
@@ -3027,18 +3171,18 @@ function KOnnotation:startOver()
     end
     for _i, key in ipairs({ KEY_LAST, KEY_SETUP_DONE, KEY_SYMBOLS_ASKED, KEY_EXTRA_AV, KEY_LANG, KEY_ADJUST, KEY_HEIGHT, KEY_ZEN_TAB,
             KEY_SELECT, KEY_MORE_OPEN, KEY_MORE_OPEN_CARD, KEY_MORE, KEY_UNDO_NOTICE, Symbols.KEY, Themes.KEY, Themes.KEY_ORDER, Themes.KEY_NAMES, Themes.KEY_CUSTOM, Names.KEY_EXPORT,
-            Store.KEY_DEFAULT, KEY_KNOWN_PRESETS }) do
+            Store.KEY_DEFAULT, KEY_KNOWN_PRESETS, KEY_BROKEN_PRESETS }) do
         G_reader_settings:delSetting(key)
     end
     -- As opções guardadas pelos outros arquivos do plugin (letra, notas, figurinhas, contagens).
     for _i, m in ipairs({ require("konnotation/uifont"), require("konnotation/notestyle"),
-            require("konnotation/emoticons"), Stickers, Margin, Meaning }) do
+            require("konnotation/emoticons"), Stickers, Margin, Meaning, Clean }) do
         for k, key in pairs(m) do
             if type(k) == "string" and k:match("^KEY") and type(key) == "string" then G_reader_settings:delSetting(key) end
         end
     end
     local doc = self.ui and self.ui.doc_settings
-    if doc then doc:delSetting(KEY_THREE) end
+    if doc then doc:delSetting(Margin.KEY_OWN) end
     if doc and doc:readSetting(Store.KEY_BOOK) ~= Store.LEGACY_ID then doc:delSetting(Store.KEY_BOOK) end
     apply_language(self:setting(KEY_LANG))
     Themes.rev = Themes.rev + 1
@@ -3098,6 +3242,7 @@ function KOnnotation:refreshPage()
 end
 
 function KOnnotation:onCloseDocument()
+    self._sticker_draft = nil
     self:stopExtend()
     Draw.freeCache()
 end
@@ -3146,7 +3291,7 @@ function KOnnotation:checkUpdate()
                 UIManager:close(busy)
                 local FAIL = { zip = "upd_bad_zip", net = "upd_fail_net", disk = "upd_fail_disk", write = "upd_fail_write" }
                 if ok then
-                    UIManager:askForRestart(T(tr("upd_done"), newest))
+                    Notice.restart(T(tr("upd_done"), newest))
                 else
                     UIManager:show(InfoMessage:new{ text = tr(FAIL[err] or "upd_fail") })
                 end
@@ -3169,6 +3314,7 @@ function KOnnotation:keyedItems()
         local it = items[i]
         it.separator = nil
         if not it.help_text and ITEM_HELP[key] then it.help_text = tr(ITEM_HELP[key]) end
+        Notice.menu({ it })
         out[key] = it
     end
     return out
@@ -3251,13 +3397,11 @@ function KOnnotation:browsePreset(on_done)
             pcall(util.makePath, USER_PRESETS)
             local dest = USER_PRESETS .. "/" .. (path:match("([^/]+)$") or (p.id .. ".json"))
             if dest ~= path then
-                local out = io.open(dest, "wb")
-                if not out then
-                    UIManager:show(InfoMessage:new{ text = tr("s11_save_failed", dest) })
+                local okw, werr = require("konnotation/safewrite").write(dest, text or "")
+                if not okw then
+                    UIManager:show(InfoMessage:new{ text = tr(werr) })
                     return
                 end
-                out:write(text or "")
-                out:close()
             end
             self.store:load()
             UIManager:show(InfoMessage:new{ text = tr("s3_import_ok", Preset.text(p.name, I18n.lang())), timeout = 2 })
@@ -3277,7 +3421,7 @@ function KOnnotation:savePresetAs(touchmenu)
         if name == "" then return end
         local path, id = self:presetModel(p.id):saveAs(name, I18n.lang())
         if not path then
-            UIManager:show(InfoMessage:new{ text = tr("s11_save_failed", tostring(id)) })
+            UIManager:show(InfoMessage:new{ text = id == require("konnotation/safewrite").FAILED and tr(id) or tr("s11_save_failed", tostring(id)) })
             return
         end
         self.store:load()
@@ -3290,6 +3434,44 @@ function KOnnotation:savePresetAs(touchmenu)
     end)
 end
 
+--- O livro já tinha destaques antes do plugin (Legacy): conta, uma vez por livro, como ter categorias e rótulos nele.
+-- Uma janela de cada vez: com a configuração rápida, as novidades ou qualquer outro aviso na tela, fica para a
+-- próxima vez que o livro abrir.
+function KOnnotation:offerBookPreset()
+    local doc = self.ui.doc_settings
+    if doc:readSetting(Store.KEY_BOOK) ~= Store.LEGACY_ID or doc:readSetting(KEY_LEGACY_TOLD) then return end
+    if self:newsPending() then return end
+    UIManager:scheduleIn(2, function()
+        if not self.ui.document or UIManager:getTopmostVisibleWidget() ~= self.ui then return end
+        if doc:readSetting(Store.KEY_BOOK) ~= Store.LEGACY_ID then return end
+        doc:saveSetting(KEY_LEGACY_TOLD, true)
+        UIManager:show(Notice.Ask:new{
+            text = tr("legacy_offer"),
+            ok_text = tr("legacy_choose"),
+            cancel_text = tr("stk_back_keep"),
+            ok_callback = function() UIManager:nextTick(function() self:pickBookPreset() end) end,
+        })
+    end)
+end
+
+--- A lista de presets para este livro, com o padrão primeiro.
+function KOnnotation:pickBookPreset()
+    local d
+    local function row(text, id)
+        return { { text = text, align = "left", callback = function()
+            UIManager:close(d)
+            self:changeBookPreset(id)
+        end } }
+    end
+    local default = self.store:defaultId()
+    local rows = { row(tr("follows_default", preset_name(self.store:get(default))), nil) }
+    for _i, p in ipairs(self.store:list()) do
+        if p.id ~= default then rows[#rows + 1] = row(preset_name(p), p.id) end
+    end
+    d = ButtonDialog:new{ title = tr("book_preset"), title_align = "center", buttons = rows, rows_per_page = 10 }
+    UIManager:show(d)
+end
+
 function KOnnotation:changeBookPreset(id, touchmenu)
     local doc = self.ui.doc_settings
     local lang = I18n.lang()
@@ -3297,6 +3479,7 @@ function KOnnotation:changeBookPreset(id, touchmenu)
     local to = id and self.store:get(id) or self.store:get(self.store:defaultId())
     local function apply()
         self.store:setBookPreset(doc, id)
+        doc:saveSetting(KEY_LEGACY_TOLD, true) -- já sabe trocar: o aviso dos livros antigos não aparece aqui
         self:refreshNames()
         if touchmenu then touchmenu:updateItems() end
         self:refreshPage()
@@ -3431,6 +3614,7 @@ function KOnnotation:openHelper(o)
             d = ButtonDialog:new{ title = tr("hp_to"), title_align = "center", buttons = rows, rows_per_page = 10 }
             UIManager:show(d)
         end,
+        switching = function() return (doc:readSetting(Store.KEY_BOOK) or false) ~= target end,
         on_apply = function(m)
             local changed = {}
             local undo = m:apply(function(a, drawer, color)
@@ -3448,9 +3632,16 @@ function KOnnotation:openHelper(o)
             self.store:setBookPreset(doc, target or nil)
             w:close()
             self:highlightsChanged(changed)
-            local msg = tr("hp_applied", #undo)
-            if switched then msg = msg .. "\n" .. tr("hp_switched", target_name()) end
-            UIManager:show(InfoMessage:new{ text = msg, timeout = 3 })
+            -- Mudados e apagados contados à parte, com o "desfazer" ali mesmo.
+            local gone = 0
+            for _i, e in ipairs(undo) do if e.deleted then gone = gone + 1 end end
+            local parts = {}
+            local function count(n, key) if n > 0 then parts[#parts + 1] = tr(n == 1 and key .. "_1" or key, n) end end
+            count(#undo - gone, "hp_changed")
+            count(gone, "hp_gone")
+            if switched then parts[#parts + 1] = tr("hp_now", preset_name(target_preset())) end
+            if #parts == 0 then return end
+            UIManager:show(UndoPill:new{ text = table.concat(parts, ", "), on_undo = function() self:undoAdjust() end })
         end,
     }
     self:showWindow(w)
@@ -3493,11 +3684,7 @@ function KOnnotation:presetModel(id)
         user_dir = USER_PRESETS,
         write_file = function(path, text)
             util.makePath(path:match("^(.*)/[^/]+$"))
-            local f, err = io.open(path, "wb")
-            if not f then return nil, err end
-            f:write(text)
-            f:close()
-            return true
+            return require("konnotation/safewrite").write(path, text)
         end,
         remove_file = function(path) os.remove(path) end,
         encode = function(t) return require("rapidjson").encode(t, { pretty = true, sort_keys = true }) end,
@@ -3533,7 +3720,7 @@ function KOnnotation:editPreset(fn, touchmenu)
     end
     local id, err = m:finish()
     if not id then
-        UIManager:show(InfoMessage:new{ text = tr("s11_invalid", tostring(err)) })
+        UIManager:show(InfoMessage:new{ text = err == require("konnotation/safewrite").FAILED and tr(err) or tr("s11_invalid", tostring(err)) })
         return
     end
     self:applyChanges()
@@ -3606,6 +3793,7 @@ function KOnnotation:typeMenu(slot)
     -- Disfarce
     sub[#sub + 1] = {
         text_func = function() return I18n.pair(tr("menu_mask"), tr("d_" .. cur().mask)) end,
+        help_text = tr("mask_help"),
         -- Abre a tela com as amostras de todos os disfarces (a mesma da configuração rápida).
         keep_menu_open = true,
         callback = function(touchmenu) self:openMaskPicker(slot, touchmenu) end,
@@ -3621,7 +3809,7 @@ function KOnnotation:typeMenu(slot)
             return I18n.pair(tr("s8_title"), v)
         end,
         enabled_func = function() return not Symbols.current() end, -- com os símbolos das cores, não faz efeito
-        help_text_func = function() return Symbols.current() and tr("sym_paused") or nil end, -- segurar diz por quê
+        help_text_func = function() return tr(Symbols.current() and "sym_paused" or "mark_help") end, -- segurar diz por quê
         sub_item_table_func = function()
             local list = {
                 {
@@ -3708,6 +3896,7 @@ function KOnnotation:typeMenu(slot)
     if #sub > 0 then sub[#sub].separator = true end
     sub[#sub + 1] = {
         text = tr("menu_type_on"),
+        help_text = tr("type_on_help"),
         checked_func = function() local t = cur(); return t ~= nil and t.enabled ~= false end,
         callback = function(touchmenu)
             local t = cur()
@@ -3778,9 +3967,70 @@ function KOnnotation:editLabelMenu(slot, key, l, after)
     d:onShowKeyboard()
 end
 
+--- "Margem do livro": tudo o que mexe nela, num lugar só.
+-- No livro aberto, os símbolos mostram o que está valendo nele: quem pôs a própria margem no KOReader vê "Manter".
+function KOnnotation:marginMenu()
+    local function current()
+        local doc = self.ui and self.ui.document and self.ui.doc_settings
+        if doc and doc:readSetting(Margin.KEY_OWN) then return "auto" end
+        return self:setting(KEY_MARGIN_SPACE)
+    end
+    local function space(v)
+        return {
+            text = v == "always" and tr("mg_suggested", tr("mg_always")) or tr("mg_" .. v),
+            help_text = tr("mg_" .. v .. "_help"),
+            radio = true,
+            checked_func = function() return current() == v end,
+            callback = function(touchmenu)
+                if current() == v then return end -- já é o que vale: não mexe nos outros livros
+                local doc = self.ui and self.ui.document and self.ui.doc_settings
+                if doc then doc:delSetting(Margin.KEY_OWN) end -- escolheu de novo: vale também neste livro
+                self:setOption(KEY_MARGIN_SPACE, v, touchmenu)
+            end,
+        }
+    end
+    local list = {
+        {
+            text_func = function() return I18n.pair(tr("mg_symbols"), tr("mg_" .. current())) end,
+            help_text = tr("mg_symbols_help"),
+            sub_item_table = { space("auto"), space("always") },
+        },
+        {
+            text = tr("mg_stickers"),
+            help_text = tr("stk_margin_help"),
+            sub_item_table_func = function() return self:stickerMarginMenu() end,
+            separator = true,
+        },
+    }
+    if not (self.ui and self.ui.document) then return list end
+    local function original() return self:bookMargins() and self.ui.doc_settings:readSetting(KEY_ORIG_MARGINS) end
+    if self:bookMargins() then
+        list[#list + 1] = {
+            text = tr("mg_restore"),
+            help_text = tr("mg_restore_help"),
+            enabled_func = function() return original() ~= nil end,
+            callback = function(touchmenu)
+                self:restoreBookMargins()
+                self:refreshPage()
+                if touchmenu and touchmenu.updateItems then touchmenu:updateItems() end
+            end,
+        }
+    end
+    list[#list + 1] = {
+        text_func = function()
+            local now, orig = self:bookMargins(), original()
+            if not now then return tr("mg_pdf") end
+            if not orig then return tr("mg_same", now[1], now[2]) end
+            return tr("mg_now", now[1], now[2], orig[1], orig[2])
+        end,
+        help_text = tr("mg_now_help"),
+        enabled_func = function() return false end,
+    }
+    return list
+end
+
 --- "Disfarces e símbolos" e os itens de "Cores e acessibilidade": { themes, adjust, symbols }.
 function KOnnotation:adjustItems()
-    local margin
     local masks = {
         text = tr("menu_masks"),
         enabled_func = function() return self:presetEditable() end,
@@ -3797,6 +4047,7 @@ function KOnnotation:adjustItems()
                         if ct.enabled == false then return name .. " (" .. tr("menu_type_off") .. ")" end
                         return I18n.pair(name, tr("d_" .. (ct.mask or "none")))
                     end,
+                    help_text = tr("type_help"),
                     sub_item_table_func = function() return self:typeMenu(slot) end,
                 }
             end
@@ -3830,29 +4081,12 @@ function KOnnotation:adjustItems()
                     return heights
                 end,
             }
-            list[#list + 1] = margin
-            return list
-        end,
-    }
-    -- Margem
-    local function radio(key, v, text)
-        return {
-            text = text,
-            radio = true,
-            checked_func = function() return self:setting(key) == v end,
-            callback = function(touchmenu) self:setOption(key, v, touchmenu) end,
-        }
-    end
-    margin = {
-        text_func = function() return I18n.pair(tr("margin_menu"), tr("sp_" .. self:setting(KEY_MARGIN_SPACE))) end,
-        enabled_func = function() return not Symbols.current() end, -- com os símbolos das cores, não faz efeito
-        help_text_func = function() return Symbols.current() and tr("sym_paused") or nil end, -- segurar diz por quê
-        help_text = tr("margin_help"),
-        sub_item_table_func = function()
-            local list = {
-                radio(KEY_MARGIN_SPACE, "auto", tr("sp_auto")),
-                radio(KEY_MARGIN_SPACE, "always", tr("sp_always")),
-                radio(KEY_MARGIN_SPACE, "never", tr("sp_never")),
+            list[#list + 1] = {
+                text = tr("mg_icons"),
+                help_text_func = function() return tr(Symbols.current() and "sym_paused" or "mg_icons_help") end,
+                enabled_func = function() return not Symbols.current() end, -- os das cores aparecem sempre
+                checked_func = function() return Symbols.current() ~= nil or self:setting(KEY_ICONS) end,
+                callback = function(touchmenu) self:setOption(KEY_ICONS, not self:setting(KEY_ICONS), touchmenu) end,
             }
             return list
         end,
@@ -3998,7 +4232,7 @@ function KOnnotation:emojiMenu()
                     ok_callback = function()
                         EmojiFont.uninstall()
                         if touchmenu then touchmenu:updateItems() end
-                        UIManager:askForRestart()
+                        Notice.restart(tr("emo_font_off_done"))
                     end,
                 })
             else
@@ -4107,7 +4341,7 @@ function KOnnotation:showStickerPack(pack, on_change)
     lines[#lines + 1] = #pack.items == 1 and tr("stk_count_one") or T(tr("stk_count"), #pack.items)
     lines[#lines + 1] = tr(pack.builtin and "stk_builtin" or "stk_yours")
     if not self:canCreditPack(pack) then
-        UIManager:show(InfoMessage:new{ text = table.concat(lines, "\n"), show_icon = false })
+        UIManager:show(InfoMessage:new{ text = table.concat(lines, "\n") })
         return
     end
     local dialog
@@ -4216,18 +4450,14 @@ function KOnnotation:stickerMenu()
     local sub = {
         {
             text = tr("stk_add"),
+            help_text = tr("stk_add_help"),
             keep_menu_open = true,
             callback = function()
-                UIManager:show(InfoMessage:new{ text = T(tr("stk_add_how"), USER_STICKERS), show_icon = false })
+                UIManager:show(InfoMessage:new{ text = T(tr("stk_add_how"), USER_STICKERS) })
             end,
         },
     }
-    sub[#sub + 1] = {
-        text = tr("stk_margin"),
-        help_text = tr("stk_margin_help"),
-        sub_item_table_func = function() return self:stickerMarginMenu() end,
-        separator = true,
-    }
+    sub[#sub].separator = true
     for _i, p in ipairs(packs) do
         sub[#sub + 1] = {
             text = T("%1 (%2)", Stickers.packName(p, I18n.lang()), #p.items),
@@ -4518,6 +4748,12 @@ function KOnnotation:menuItems()
                 checked_func = function() return self:setting(KEY_UNDO_NOTICE) end,
                 callback = function() G_reader_settings:saveSetting(KEY_UNDO_NOTICE, not self:setting(KEY_UNDO_NOTICE)) end,
             },
+            {
+                text = tr("clean_close"),
+                help_text = tr("clean_close_help"),
+                checked_func = Clean.isOn,
+                callback = function() G_reader_settings:saveSetting(Clean.KEY_CLEAN, not Clean.isOn()) end,
+            },
         }
     end)
 
@@ -4590,6 +4826,7 @@ function KOnnotation:menuItems()
                 setup_item,
                 {
                     text = tr("news_title"),
+                    help_text = tr("news_help"),
                     callback = function(touchmenu)
                         if touchmenu and touchmenu.closeMenu then touchmenu:closeMenu() end
                         UIManager:nextTick(function() self:showNews(true) end)
@@ -4598,6 +4835,7 @@ function KOnnotation:menuItems()
                 lang_menu,
                 {
                     text = T("%1 v%2", tr("plugin_name"), self:versionText()),
+                    help_text = tr("version_help"),
                     keep_menu_open = true,
                     callback = function()
                         UIManager:show(InfoMessage:new{
@@ -4636,6 +4874,13 @@ function KOnnotation:menuItems()
         text = tr("stk_menu"),
         help_text = tr("stk_menu_help"),
         sub_item_table_func = function() return self:stickerMenu() end,
+    }
+
+    -- 11. Margem do livro (no menu, fica depois de Disfarces e símbolos)
+    items[#items + 1] = {
+        text = tr("mg_menu"),
+        help_text = tr("mg_menu_help"),
+        sub_item_table_func = function() return self:marginMenu() end,
     }
     return items
 end

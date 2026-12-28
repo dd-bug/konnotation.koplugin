@@ -10,7 +10,7 @@ This list is updated every time something from outside enters the plugin.
 | Who | What we use | License | Where it is |
 |---|---|---|---|
 | [Lucide](https://lucide.dev) (Lucide Icons and Contributors) | The note balloon and two margin symbols: Laugh and Swords | ISC | `icons/ui-message-circle-text.svg`, `icons/margin-laugh.svg`, `icons/margin-swords.svg`, `icons/LICENSE-lucide.txt` |
-| [Phosphor Icons](https://phosphoricons.com) | The plugin's symbol (the filled highlighter), the other margin symbols (bold; the flag is filled), and the buttons: search, note, pin, trash, more, adjust passage, arrows, sticker, rotate, lock, erase; and two sets of *Color symbols* (pictures and simple shapes); and the sample stickers shown in the wiki's screens | MIT | `icons/konnotation_highlighter.svg`, `icons/margin-*.svg`, `icons/ui-*.svg`, `icons/color-figures-*.svg`, `icons/color-shapes-*.svg`, `icons/LICENSE-phosphor.txt` |
+| [Phosphor Icons](https://phosphoricons.com) | The plugin's symbol (the filled highlighter), the other margin symbols (bold; the flag is filled), and the buttons: search, note, pin, trash, more, adjust passage, arrows, sticker, rotate, flip, lock, erase; and two sets of *Color symbols* (pictures and simple shapes); and the sample stickers shown in the wiki's screens | MIT | `icons/konnotation_highlighter.svg`, `icons/margin-*.svg`, `icons/ui-*.svg`, `icons/color-figures-*.svg`, `icons/color-shapes-*.svg`, `icons/LICENSE-phosphor.txt` |
 | [ColorSym](https://colorsym.com) | One of the three sets of *Color symbols*: the symbols for 9 colors, with the empty space around them trimmed. Turquoise doesn't exist there: ours is an adaptation, made with their own rule for combined colors (blue over green) | CC BY-SA 4.0 | `icons/color-colorsym-*.svg`, `icons/LICENSE-colorsym.txt` |
 | [Noto Emoji](https://github.com/google/fonts/tree/main/ofl/notoemoji) (Google) | The sparkles of KS special (Sparkles ✨, in bold) | OFL 1.1 | `icons/preset-sparkles.svg`, `icons/LICENSE-noto-emoji.txt` |
 
@@ -34,6 +34,23 @@ Ready-made packs to download. They do not come with the plugin. The images were 
 | [Oreo Doodle Icons](https://github.com/oreo-design/doodle-icons) (Nicole Tang) | Margin Notes | MIT |
 | [Doodle Icons](https://khushmeen.com/icons.html) (Khushmeen Sidhu) | Pen Scribbles | CC0 1.0 |
 | [Caveat Brush](https://fonts.google.com/specimen/Caveat+Brush), [Dela Gothic One](https://fonts.google.com/specimen/Dela+Gothic+One) and [Reggae One](https://fonts.google.com/specimen/Reggae+One) | The words in the stickers | OFL 1.1 |
+
+## Home page of the site
+
+The collage puts together cut-outs of these images and, because of the e-reader photo, it is licensed under **CC BY-SA 4.0**. It does not come with the plugin. It is in `website/criador/inicio/`.
+
+| Who | What we use | License |
+|---|---|---|
+| [Camille Corot, *A Woman Reading* (1869–70)](https://www.metmuseum.org/art/collection/search/435991), The Metropolitan Museum of Art | The reader, turned into dots | Public domain (Met Open Access, CC0) |
+| [Johanna Helena Herolt](https://www.metmuseum.org/art/collection/search/366733), The Metropolitan Museum of Art | The pink poppy | Public domain (Met Open Access, CC0) |
+| [Goodwin & Company, George S. Harris & Sons (1890)](https://www.metmuseum.org/art/collection/search/400544), The Metropolitan Museum of Art | The tulip | Public domain (Met Open Access, CC0) |
+| [Goodwin & Company, George S. Harris & Sons (1890)](https://www.metmuseum.org/art/collection/search/400543), The Metropolitan Museum of Art | The red poppy | Public domain (Met Open Access, CC0) |
+| [Nicolaas Struyk, *A Butterfly*](https://www.metmuseum.org/art/collection/search/400115), The Metropolitan Museum of Art | The butterfly | Public domain (Met Open Access, CC0) |
+| [Allen & Ginter, George S. Harris & Sons (1890)](https://www.metmuseum.org/art/collection/search/409708), The Metropolitan Museum of Art | The bird | Public domain (Met Open Access, CC0) |
+| [Raimond Spekking, *Amazon Kindle 4*](https://commons.wikimedia.org/wiki/File:Amazon_Kindle_4-6693.jpg), via Wikimedia Commons | The e-reader photo. Changes: cut out, without the logo and with different text on the screen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (Mathieu Triay) | The font of the titles | OFL 1.1 |
+| The `reactions` pack | A few faces, in files separate from the collage | Unknown author: the same note as the stickers that come with the plugin |
+| Bubble Talk packs from the library | The "One more chapter" balloon | CC BY-SA 4.0 (Mega Doodles Pack, by Maria Letta) |
 
 ## Images that only appear in the README screens
 

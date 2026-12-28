@@ -152,7 +152,7 @@ Cada livro usa o preset dele, também nas listas. Prefere como era antes? No men
 
 O [BookOrbit](https://github.com/bookorbit/bookorbit) é uma biblioteca que você mesmo hospeda, e o plugin dele para KOReader sincroniza destaques e notas. O KOnnotation Suite usa os destaques do próprio KOReader, então eles sincronizam como qualquer outro. Os emojis são parte do texto da nota e vão junto.
 
-O BookOrbit não guarda as imagens das figurinhas, e nem precisa. Uma figurinha é uma linha curta no fim da nota, como `[figurinha: reactions/enchanted]`. Essa linha viaja com a nota e, onde o KOnnotation Suite estiver instalado, vira figurinha de novo.
+O BookOrbit não guarda as imagens das figurinhas, e nem precisa. Uma figurinha é uma linha curta no fim da nota, como `[sticker: reactions/enchanted]`. Essa linha viaja com a nota e, onde o KOnnotation Suite estiver instalado, vira figurinha de novo.
 
 | O que aconteceu | O que você vê quando o KOnnotation Suite volta |
 |---|---|
@@ -285,7 +285,7 @@ O KOReader já guarda um estilo e uma cor em cada destaque. O KOnnotation Suite 
 
 - São até 4 categorias porque o KOReader tem 4 estilos de destaque.
 - Os rótulos não são gravados no livro. Mude o nome de um no preset e todos os livros acompanham.
-- A figurinha é uma linha curta no fim da nota, como `[figurinha: reactions/enchanted]`. O lugar dela fica guardado no destaque.
+- A figurinha é uma linha curta no fim da nota, como `[sticker: reactions/enchanted]`. O lugar dela fica guardado no destaque.
 - O marrom é uma cor acrescentada pelo plugin.
 - Livros que já tinham destaques abrem como **Legacy**: ficam como o KOReader mostra, até você escolher um preset. Para voltar, escolha **Legacy** de novo em **Preset deste livro**.
 
@@ -315,14 +315,20 @@ Estas são as versões testadas junto com o KOnnotation Suite. Com o FloatDict, 
 | [KOReader](https://github.com/koreader/koreader) | 2026.07 | Tudo o que está nesta página |
 | [ZenOS](https://github.com/xZenLabs/zen-os) | 4.4.2 | Usa os ícones, a barra de seleção e a lista de anotações do Zen |
 | [Annotations Viewer](https://github.com/xblain/annotationsviewer.koplugin) | 0.6 | Categoria › rótulo, disfarces, figurinhas e busca |
-| [FloatDict](https://github.com/imanubdesigner/FloatDict.koplugin) | 6.4.0 | Os botões Highlight e Save combinam com o painel e as palavras guardadas |
-| [Bookends](https://github.com/AndyHazz/bookends.koplugin) | 5.31.0 | Lado a lado, sem conflito |
+| [FloatDict](https://github.com/imanubdesigner/FloatDict.koplugin) | 6.4.1 | Os botões Highlight e Save combinam com o painel e as palavras guardadas |
+| [Bookends](https://github.com/AndyHazz/bookends.koplugin) | 6.0.1 | Lado a lado, sem conflito |
 | [Book Nook Charms](https://github.com/KitanaCode/booknookcharms.koplugin) | 1.1.0 | Lado a lado, sem conflito |
 | [BookOrbit](https://github.com/bookorbit/bookorbit) | dezembro de 2026 | As figurinhas voltam nos três casos acima. Testado com o código do próprio plugin dele, ainda não com um servidor de verdade |
+| [Pencil](https://github.com/mysticknits/pencil.koplugin) | 14 de dezembro de 2026 | O trecho destacado com a caneta ganha a categoria e o rótulo certos. A borracha apaga o destaque com a figurinha |
+| [Ink Away](https://github.com/EmirErtorer/ink-away.koplugin) | 4.8.0 | O trecho destacado com a caneta ganha a categoria e o rótulo certos. A nota à mão fica na ficha, em *Mais › Handwritten note* |
+| [Tomedown](https://github.com/imanubdesigner/tomedown.koplugin) | 3.5.0-beta.3 | O arquivo exportado leva categoria, rótulo, nota e figurinha. Para o nome sair, deixe ligada a opção de cor do Tomedown |
+| [Aleph](https://github.com/lara-2-ko/aleph.koplugin) | 1.5.18 | O botão Highlight dele abre o painel, e as bolinhas de cor marcam direto |
+| [Appearance](https://github.com/Euphoriyy/appearance.koplugin) | 1.10.0 | As cores ficam iguais nos dois, também quando você muda em um deles |
+| [Seekquel](https://github.com/sabristratos/seekquel-koreader-plugin) | 25 de dezembro de 2026 | O nome do rótulo vai junto. A categoria ainda não vai, e a figurinha aparece como texto. Testado sem uma conta conectada |
 
-**Nenhum conflito encontrado** com mais 13 plugins: [AirPlaneMode](https://github.com/kodermike/airplanemode.koplugin) 2.0.1 · [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) 6.9.0 · [Incognito](https://github.com/Craftwork2720/incognito.koplugin) 1.3 · [KOPencil](https://github.com/yanllsama/kopencil.koplugin) 1.01 · [Ligature](https://github.com/Pixxel123/ligature.koplugin) 1.0.3 · [Meguru](https://github.com/Craftwork2720/meguru) 1.10.1 · [Murdoku](https://github.com/ratherDashing/murdoku.koplugin) 1.3.0 · [OrbitShelf](https://github.com/BrownTigerz/orbitshelf.koplugin) 2.2.17 · [Reading Log](https://github.com/stevenzamora1/reading-log) 1.5.3 · [Reading style](https://github.com/omer-faruq/readingstyle.koplugin) 1.2.0 · [Vocábulo](https://github.com/beater-studios/vocabulo_game.koplugin) 1.3.0 · [ZenFM](https://github.com/xZenLabs/zen-fm) 1.2.2 · [ZenPM](https://github.com/xZenLabs/zen-pm) 1.7.5.
+**Nenhum conflito encontrado** com mais 14 plugins: [AirPlaneMode](https://github.com/kodermike/airplanemode.koplugin) 2.0.1 · [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) 7.0.2 · [Incognito](https://github.com/Craftwork2720/incognito.koplugin) 1.3 · [KOPencil](https://github.com/yanllsama/kopencil.koplugin) 1.03 · [Ligature](https://github.com/Pixxel123/ligature.koplugin) 1.0.3 · [Meguru](https://github.com/Craftwork2720/meguru) 1.10.1 · [Murdoku](https://github.com/ratherDashing/murdoku.koplugin) 1.3.0 · [OrbitShelf](https://github.com/BrownTigerz/orbitshelf.koplugin) 2.2.17 · [Reading Log](https://github.com/stevenzamora1/reading-log) 1.5.3 · [Reading style](https://github.com/omer-faruq/readingstyle.koplugin) 1.2.0 · [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin) 3.2.1 · [Vocábulo](https://github.com/beater-studios/vocabulo_game.koplugin) 1.3.0 · [ZenFM](https://github.com/xZenLabs/zen-fm) 1.2.2 · [ZenPM](https://github.com/xZenLabs/zen-pm) 1.8.0.
 
-Cada um foi testado sozinho com o KOnnotation Suite no ZenOS e, depois, todos juntos, no KOReader puro e no ZenOS. O teste marca um trecho, escolhe categoria e rótulo, digita uma nota, cola uma figurinha, muda o tamanho da letra, vai à biblioteca e abre o livro de novo. Ele cobre o que o KOnnotation Suite faz, não todos os recursos dos outros plugins.
+Testado com a versão 0.11.0, no emulador do KOReader. Pencil e Ink Away foram testados sem uma caneta de verdade. Os plugins sem conflito foram testados um de cada vez e, depois, juntos, em grupos. O teste marca um trecho, escolhe categoria e rótulo, digita uma nota, cola uma figurinha, muda o tamanho da letra, vai à biblioteca e abre o livro de novo. Ele cobre o que o KOnnotation Suite faz, não todos os recursos dos outros plugins.
 
 As telas vêm do emulador do KOReader, no tamanho de um Kindle Paperwhite e em cores. Num aparelho preto e branco as cores viram cinza: quem separa as categorias são os disfarces e os símbolos. Se uma versão nova do Annotations Viewer ou do ZenOS mudar demais, os extras se desligam e o resto continua funcionando.
 

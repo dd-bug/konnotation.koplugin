@@ -12,6 +12,9 @@ local Font = require("ui/font")
 
 local UIFont = {}
 
+-- Os emojis um pouco maiores valem só aqui, nas letras das janelas do plugin.
+local function big(face) return require("konnotation/emojifont").big(face) end
+
 UIFont.KEY = "konnotation_ui_font" -- nome da família ("Noto Serif"); nil = Noto Sans; "koreader" = a do KOReader
 UIFont.DEFAULT = "Noto Sans"
 UIFont.KOREADER = "koreader"
@@ -116,7 +119,7 @@ function UIFont.faceOf(name, size, bold)
     local c = family(name)
     if not c then return nil end
     local ok, face = pcall(Font.getFace, Font, (bold and c.bold) or c.regular, size)
-    if ok and face then return face end
+    if ok and face then return big(face) end
 end
 
 --- A letra do leitor: a do livro aberto ou, sem livro, a que o KOReader usa nos livros novos.
@@ -124,7 +127,8 @@ end
 function UIFont.reader(ui, size)
     local name = ui and ui.font and ui.font.font_face
     if type(name) ~= "string" or name == "" then name = G_reader_settings and G_reader_settings:readSetting("cre_font") end
-    return type(name) == "string" and UIFont.faceOf(name, size) or Font:getFace("noto/NotoSerif-Regular.ttf", size)
+    return type(name) == "string" and UIFont.faceOf(name, size)
+        or big(Font:getFace("noto/NotoSerif-Regular.ttf", size))
 end
 
 --- Letra normal (bold = false) ou negrito (bold = true) no tamanho pedido.
@@ -133,9 +137,9 @@ function UIFont.face(size, bold)
     if c then
         local f = (bold and c.bold) or c.regular
         local ok, face = pcall(Font.getFace, Font, f, size)
-        if ok and face then return face end
+        if ok and face then return big(face) end
     end
-    return Font:getFace(bold and "tfont" or "cfont", size)
+    return big(Font:getFace(bold and "tfont" or "cfont", size))
 end
 
 return UIFont

@@ -34,6 +34,7 @@ end
 local News = Setup:extend{
     name = "konnotation_news",
     wide = true, in_book = false, on_setup = nil, has_color = true,
+    brief = false, -- só a tela com o que mudou na última versão
 }
 
 function News:init()
@@ -41,7 +42,7 @@ function News:init()
     self:initModel()
     self.how = Meaning.selectMode(self.plugin) or "ask"
     self.symbols_now = self.o.symbols
-    self.screen = "_n0"
+    self.screen = self.brief and "_brief" or "_n0"
     self.page_n = 0
     self:build()
 end
@@ -93,6 +94,7 @@ end
 
 function News:onSwipe(arg, ges)
     local dir = ges and ges.direction
+    if self.screen == "_brief" and (dir == "west" or dir == "east") then return true end
     if dir == "west" and self.page_n < PAGES then self:show(self.page_n + 1) return true end
     if dir == "east" and self.page_n > 0 then self:show(self.page_n - 1) return true end
     -- Na primeira e na última tela não há para onde ir: o lado não faz nada.
@@ -160,6 +162,27 @@ function News:screen_n0()
         left = { text = tr("news_skip"), tap = function() self:skip() end },
         right = { text = tr("news_start"), tap = function() self:show(1) end },
     }
+end
+
+--- Só o que mudou na 0.11.0, numa tela, para quem já viu o guia inteiro.
+function News:screen_brief()
+    self:gap(8)
+    self:title(tr("newsb_title"))
+    self:para(tr("newsb_lead"), { color = H.GRAY_TEXT(), after = 14 })
+    self:flex()
+    self:startCard{ selected = true }
+    self:para(tr("newsb_margin"), { x = self:cx(), w = self:cw(), face = self.f_h2, after = 3 })
+    self:para(tr("newsb_margin_sub", tr("mg_menu")), { x = self:cx(), w = self:cw(), face = UIFont.face(14), after = 2 })
+    self:endCard()
+    for _i, o in ipairs({ { "ui-sticker", "newsb_stickers" }, { "ui-arrows-horizontal", "newsb_arrows", "news3_arrows" },
+        { "ui-note-pencil", "newsb_note" }, { "ui-book-open", "newsb_old" } }) do
+        self:flex()
+        self:gap(6)
+        self:tip(o[1], tr(o[3] or o[2]), self.f_h2)
+        self:para(tr(o[2] .. "_sub"), { x = self.pad + S(28), w = self.inner - S(28), face = UIFont.face(14), after = 6 })
+    end
+    self:flex()
+    self.footer = { single = true, right = { text = tr(self.in_book and "news_read" or "close"), tap = function() self:close() end } }
 end
 
 -- 1 · Ler: a letra aparece por cima da cor. O mesmo trecho, antes e agora.
@@ -476,11 +499,12 @@ function News:screen_n6()
     -- Cada margem é uma pergunta separada: a resposta fica sempre à vista, e só uma lista abre por vez.
     self.side_open = self.side_open or "left"
     for _i, side in ipairs({ "left", "right" }) do self:sideCard(sides, side) end
-    self:para(tr("news6_sides"), { face = self.f_small, color = H.GRAY_TEXT(), after = 4 })
+    self:para(tr("news6_sides", tr("mg_menu"), tr("mg_stickers")), { face = self.f_small, color = H.GRAY_TEXT(), after = 4 })
     self:flex()
     self:label("news6_also")
     self:fact("ui-sticker", "news6_edit")
     self:fact("ui-lock-open", "news6_fade")
+    self:fact("ui-arrows-horizontal", "news6_swipe")
     self:nav()
 end
 
@@ -489,7 +513,7 @@ function News:screen_n7()
     self:head("news7_title", "news7_lead")
     for _i, r in ipairs({
         { "news7_a", "colors_menu" }, { "news7_b", "menu_masks" }, { "news7_c", "marking_menu" },
-        { "news7_d", "plugins_menu" }, { "news7_e", "text_menu" }, { "news7_f", "about" },
+        { "news7_m", "mg_menu" }, { "news7_d", "plugins_menu" }, { "news7_e", "text_menu" }, { "news7_f", "about" },
     }) do
         local l = self:textw(tr(r[1]), UIFont.face(14), floor(self.inner * 0.52))
         local v = self:textw(tr(r[2]), UIFont.face(14, UIFont.SEMI), floor(self.inner * 0.46))
@@ -506,7 +530,7 @@ function News:screen_n7()
     self:label("news7_also")
     self:fact("konnotation_highlighter", "news7_labels")
     self:fact("ui-arrow-clockwise", "news7_sync")
-    self:fact("ui-message-circle-text", "news7_lang")
+    self:fact("ui-note-pencil", "news7_note")
     self:flex()
     self:button(tr("news7_setup"), function()
         self:close()

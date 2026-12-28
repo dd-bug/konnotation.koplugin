@@ -296,7 +296,7 @@ describe("draw.lua", function()
         assert.is_true(math.abs((t.x + t.w / 2) - (a.x + a.w / 2)) <= 1)
         -- Margem estreita: o símbolo sem barra ainda aparece, usando o lugar dela.
         ctx.margin_x = Draw.MIN_ICON() + 2 + 4 + 2
-        assert.is_nil(Draw.marginBox(rect, icon, ctx, true))
+        assert.is_true(Draw.marginBox(rect, icon, ctx, true).w >= 20)
         assert.is_not_nil(Draw.marginBox(rect, icon, ctx, false))
     end)
 
@@ -309,9 +309,19 @@ describe("draw.lua", function()
             assert.are.equal(Draw.MIN_ICON(), b.w)
         end)
 
-        it("Automático com margem estreita demais: não aparece", function()
+        it("margem fina: o ícone encolhe até caber, sem ir para cima do texto", function()
             local b = Draw.marginBox(rect, icon, { margin_x = 20, bar_gap = 4, plugin_path = "/p", fit_only = true }, false)
-            assert.is_nil(b)
+            assert.are.same({ 0, 20 }, { b.x, b.w })
+        end)
+
+        it("em \"Aumentar a margem\", o ícone fica do tamanho cheio, com ou sem barra", function()
+            local wide = Draw.marginBox(rect, icon, { margin_x = 300, bar_gap = 8, plugin_path = "/p", fit_only = true }, true)
+            local ctx = { margin_x = 2 * Draw.SYMBOL_ROOM, bar_gap = 8, plugin_path = "/p", fit_only = true }
+            for _i, bar in ipairs({ true, false }) do
+                local b = Draw.marginBox(rect, icon, ctx, bar)
+                assert.is_true(b.w >= 0.9 * wide.w)
+                assert.is_true(b.x >= 0 and b.x + b.w <= 2 * Draw.SYMBOL_ROOM - 8 - Draw.BAR_W())
+            end
         end)
 
         it("Automático com margem um pouco estreita: encolhe até o mínimo", function()
@@ -351,37 +361,49 @@ describe("draw.lua", function()
             local before
             for n = 1, 4 do
                 local b = share(n, 106)
-                if before then assert.is_true(b[1].w < before) end
+                if before then assert.is_true(b[1].w <= before) end
                 before = b[1].w
                 assert.is_true(b[1].x >= 0)
                 assert.is_true(b[n].x + b[n].w <= 106)
-                for i = 2, n do assert.is_true(b[i].x > b[i - 1].x + b[i - 1].w) end
+                for i = 2, n do -- ao lado, ou embaixo (margem estreita para tantos)
+                    assert.is_true(b[i].x > b[i - 1].x + b[i - 1].w or b[i].y >= b[i - 1].y + b[i - 1].h)
+                end
                 for i = 1, n do assert.is_true(b[i].y >= rect.y and b[i].y + b[i].h <= rect.y + rect.h) end
             end
         end)
 
-        it("na menor margem cabem dois, os dois legíveis", function()
-            assert.is_true(Draw.leastMargin(4) >= 2 * Draw.MIN_ICON())
-            assert.is_true(share(2, 106)[1].w >= Draw.MIN_ICON())
+        it("numa margem estreita, ficam um embaixo do outro em vez de virarem um borrão", function()
+            local b = share(2, 40)
+            assert.are.equal(b[1].x, b[2].x)
+            assert.is_true(b[2].y >= b[1].y + b[1].h)
+            assert.is_true(b[1].w >= 12)
+            assert.is_true(b[2].y + b[2].h <= rect.y + rect.h)
+        end)
+
+        it("na margem mais fina, o símbolo fica dentro dela", function()
+            local boxes = { { x = 0, y = 100, w = 60, h = 54 } }
+            Draw.shareLine(boxes, { "i1" }, rect, "/p", Draw.symbolsRight(1, 20, 4, false), nil, 20)
+            assert.are.same({ 0, 20 }, { boxes[1].x, boxes[1].w }) -- 10 pontos, na escala 2 daqui
+        end)
+
+        it("em \"Aumentar a margem\", um fica grande e dois cabem lado a lado, legíveis", function()
+            local m = 2 * Draw.SYMBOL_ROOM
+            assert.is_true(share(1, m)[1].w >= 0.85 * share(1, 300)[1].w)
+            local b = share(2, m)
+            assert.are.equal(b[1].y, b[2].y)
+            assert.is_true(b[1].w >= 24)
         end)
 
         it("ficam na mesma coluna, com ou sem barra lateral, um ou dois na linha", function()
-            local m = Draw.leastMargin(4)
+            local m = 106
             local right = Draw.symbolsRight(1, m, 4, true)
             assert.are.equal(right, Draw.symbolsRight(1, m, 4, false))
             assert.are.equal(right, Draw.symbolsRight(2, m, 4, false))
         end)
 
         it("sem margem (PDF), diz que não cabe em vez de desenhar um borrão", function()
-            assert.is_true(Draw.symbolsFit(2, Draw.leastMargin(4)))
+            assert.is_true(Draw.symbolsFit(2, 106))
             assert.is_false(Draw.symbolsFit(1, 9))
-        end)
-
-        it("com três na linha, a margem pedida cresce para os três ficarem do tamanho de dois", function()
-            local two, three = Draw.leastMargin(4), Draw.leastMargin(4, 3)
-            assert.are.equal(two, Draw.leastMargin(4, 2))
-            assert.is_true(three > two)
-            assert.is_true(share(3, three)[1].w >= share(2, two)[1].w - 1)
         end)
     end)
 end)

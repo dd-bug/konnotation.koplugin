@@ -140,11 +140,7 @@ function Setup:initModel()
         write_file = self.write_file or function(path, text)
             local util = require("util")
             util.makePath(path:match("^(.*)/[^/]+$"))
-            local f, err = io.open(path, "wb")
-            if not f then return nil, err end
-            f:write(text)
-            f:close()
-            return true
+            return require("konnotation/safewrite").write(path, text)
         end,
         remove_file = function(path) os.remove(path) end,
         encode = self.encode or function(t)
@@ -791,7 +787,7 @@ function Setup:build()
             return self:textw(text, UIFont.face(11, true), w, color)
         end
         if self.footer.left then self.footer.left_tw = fit(self.footer.left.text, lb.w - S(16)) end
-        if self.footer.right then self.footer.right_tw = fit(self.footer.right.text, rb.w - S(16), WHITE) end
+        if self.footer.right then self.footer.right_tw = fit(self.footer.right.text, rb.w - S(16), self.footer.right.off and GRAY_OFF() or WHITE) end
     end
 end
 
@@ -1027,7 +1023,7 @@ function Setup:importPreset(path)
     local dest = self.user_dir .. "/" .. (path:match("([^/]+)$") or (p.id .. ".json"))
     local okw, werr = self.model.write_file(dest, text or "")
     if not okw then
-        UIManager:show(InfoMessage:new{ text = tr("s11_save_failed", werr) })
+        UIManager:show(InfoMessage:new{ text = werr == require("konnotation/safewrite").FAILED and tr(werr) or tr("s11_save_failed", tostring(werr)) })
         return
     end
     self.store:load()
@@ -1058,13 +1054,13 @@ end
 function Setup:screen3()
     local gray = mono()
     self:title(tr("qs_sym_title"))
-    self:para(tr(gray and "qs_sym_sub" or "qs_sym_sub_color"), { color = GRAY_TEXT(), after = 12 })
+    self:para(tr(gray and "qs_sym_sub" or "qs_sym_sub_color"), { color = GRAY_TEXT(), after = 6 })
     self:flex()
     local chosen = self.o.symbols
     local set = chosen or Symbols.SETS[1]
     self:startCard{ selected = chosen and true or false, tap = function() self.o.symbols = set; self:rebuild() end }
     self:para(tr("sym_offer_title"), { x = self:cx(), w = self:cw(), face = self.f_h2, after = 2 })
-    self:para(tr("qs_sym_on"), { x = self:cx(), w = self:cw(), face = UIFont.face(13), after = 8 })
+    self:para(tr("qs_sym_on"), { x = self:cx(), w = self:cw(), face = UIFont.face(13), after = 5 })
     self:labelSamples(set)
     if chosen then
         local pad, inner = self.pad, self.inner
@@ -1086,7 +1082,7 @@ function Setup:screen3()
     self:flex()
     self:startCard{ selected = not chosen, tap = function() self.o.symbols = false; self:rebuild() end }
     self:para(tr("w4_symbols"), { x = self:cx(), w = self:cw(), face = self.f_h2, after = 2 })
-    self:para(tr("qs_sym_off"), { x = self:cx(), w = self:cw(), face = UIFont.face(13), after = 8 })
+    self:para(tr("qs_sym_off"), { x = self:cx(), w = self:cw(), face = UIFont.face(13), after = 5 })
     self:labelSamples(nil)
     self:endCard()
     self:flex()
@@ -1182,7 +1178,7 @@ end
 function Setup:labelsRow(t, x0, w0)
     local slot = t.slot
     local edit = self:textw(tr("w3_edit_labels"), self.f_small, floor(w0 * 0.45))
-    local isz, bh = S(16), S(32)
+    local isz, bh = S(16), S(39)
     local icon = self.plugin and self:keep(IconWidget:new{ file = self.plugin.path .. "/icons/ui-note-pencil.svg",
         width = isz, height = isz, alpha = true })
     local bw = edit:getSize().w + S(20) + (icon and isz + S(6) or 0)
@@ -1224,7 +1220,7 @@ function Setup:labelsRow(t, x0, w0)
         if icon then icon:paintTo(bb, cx, ay + floor((bh - isz) / 2)); cx = cx + isz + S(6) end
         edit:paintTo(bb, cx, ay + floor((bh - edit:getSize().h) / 2))
     end }
-    self.y = self.y + bh + S(6)
+    self.y = self.y + bh + S(3)
 end
 
 --- Abre a visão geral do preset dentro da configuração rápida; "Voltar" volta pra tela `back`.
@@ -1730,7 +1726,7 @@ end
 function Setup:finish()
     local id, err = self.model:finish()
     if not id then
-        UIManager:show(InfoMessage:new{ text = tr("s11_invalid", tostring(err)) })
+        UIManager:show(InfoMessage:new{ text = err == require("konnotation/safewrite").FAILED and tr(err) or tr("s11_invalid", tostring(err)) })
         return
     end
     self:close()
@@ -1800,6 +1796,9 @@ function Setup:footerBoxes()
     local gap = S(14)
     local w = floor((self.inner - gap) * (self.footer and self.footer.split or 0.5))
     local y = self.H - self.footer_h + floor((self.footer_h - bh) / 2)
+    if self.footer and self.footer.single then -- um botão só, na largura toda
+        return { x = self.pad, y = y, w = 0, h = bh }, { x = self.pad, y = y, w = self.inner, h = bh }
+    end
     return { x = self.pad, y = y, w = w, h = bh },
         { x = self.pad + w + gap, y = y, w = self.inner - gap - w, h = bh }
 end
@@ -1823,7 +1822,12 @@ function Setup:paintFooter(bb, x, y)
         tw:paintTo(bb, x + lb.x + floor((lb.w - tw:getSize().w) / 2), lb.y + floor((lb.h - tw:getSize().h) / 2))
     end
     if f.right then
-        fill(bb, x + rb.x, rb.y, rb.w, rb.h, BLACK, S(12))
+        if f.right.off then -- nada para fazer ainda: apagado, e o toque não faz nada
+            fill(bb, x + rb.x, rb.y, rb.w, rb.h, WHITE, S(12))
+            border(bb, x + rb.x, rb.y, rb.w, rb.h, lw(), GRAY_OFF(), S(12))
+        else
+            fill(bb, x + rb.x, rb.y, rb.w, rb.h, BLACK, S(12))
+        end
         local tw = f.right_tw
         tw:paintTo(bb, x + rb.x + floor((rb.w - tw:getSize().w) / 2), rb.y + floor((rb.h - tw:getSize().h) / 2))
     end
@@ -1846,7 +1850,7 @@ function Setup:onTap(_arg, ges)
     if pos.y >= self.H - self.footer_h then
         local lb, rb = self:footerBoxes()
         if self.footer and self.footer.left and inside(pos, lb) then self.footer.left.tap()
-        elseif self.footer and self.footer.right and inside(pos, rb) then self.footer.right.tap() end
+        elseif self.footer and self.footer.right and not self.footer.right.off and inside(pos, rb) then self.footer.right.tap() end
         return true
     end
     if pos.y < self.header_h then return true end

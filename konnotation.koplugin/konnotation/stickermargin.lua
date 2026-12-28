@@ -1,6 +1,8 @@
 --[[--
 Margem do livro para as figurinhas: a pergunta de quando uma não cabe, a resposta
-(deste livro e de todos) e a conta da margem, dividida com o "Sempre mostrar" dos símbolos.
+(deste livro e de todos) e a conta da margem, dividida com o "Aumentar a margem" dos símbolos.
+A margem nunca muda sozinha no meio da leitura: ela abre quando a pessoa escolhe, e volta quando o livro
+abre de novo, antes de o texto ser arrumado.
 
 Só as contas daqui são puras (testadas em spec/stickermargin_spec.lua); as funções em
 `methods` entram no plugin.
@@ -15,7 +17,14 @@ local Margin = {
     KEY_BACK = "konnotation_sticker_margin_back", -- em todos: a margem volta sem figurinhas (nil = não)
     KEY_ORIG = "konnotation_orig_margins",       -- margens do livro antes do plugin (símbolos e figurinhas)
     KEY_APPLIED = "konnotation_applied_margins", -- as que o plugin pôs por último
+    KEY_NEXT = "konnotation_sticker_margin_next", -- no livro: a resposta que passa a valer quando ele abrir de novo
+    KEY_OWN = "konnotation_own_margin",          -- no livro: a pessoa quer a margem dela; os símbolos não abrem espaço
 }
+
+-- O KOReader está recarregando este livro sozinho? Então não é uma abertura de verdade, e a margem fica como está.
+local reloading
+-- Os lados de que a pessoa já foi avisada: { file, left, right }.
+local told = {}
 
 --- As margens que o livro deve ter.
 -- @param m        { esquerda, direita } de agora
@@ -40,6 +49,16 @@ function Margin.plan(m, orig, applied, wants)
     end
     for i = 1, 2 do if out[i] > base[i] then raised = true end end
     return out, raised and base or nil, by_hand
+end
+
+--- As margens de um livro que está abrindo. Desde a 0.11.0 o KOReader já traz a nossa (`now`). Nos livros de
+-- antes ele traz a original: aí valem as que o plugin tinha posto. Qualquer outra é escolha da pessoa.
+function Margin.opening(now, orig, applied)
+    local out = { now[1], now[2] }
+    for i = 1, 2 do
+        if orig and applied and orig[i] == now[i] then out[i] = applied[i] end
+    end
+    return out
 end
 
 --- O que uma resposta pede. `left` e `right` vêm das figurinhas do livro; `need` é das respostas antigas.
@@ -85,14 +104,14 @@ end
 -- @param line   altura da linha em px
 -- @param x0,x1  a margem na tela
 -- @param cx     onde ela foi colada
--- @treturn size, cx, encolheu
+-- @treturn size, cx, encolheu (sempre até caber, mesmo menor que P: melhor miúda do que em cima do texto)
 function Margin.fit(size, ratio, line, x0, x1, cx, gap)
     local avail = x1 - x0 - 2 * gap
     local w = size * line * ratio
     local limited = false
     if w > avail then
-        -- Nem em P cabe (ou já é menor que P): vale o tamanho escolhido.
-        if size <= 1 or line * ratio > avail then return size, cx, false end
+        if avail < 4 * gap then avail, gap = x1 - x0, 0 end -- margem muito fina: usa ela toda
+        if avail <= 0 then return size, cx, false end
         size, w, limited = avail / (line * ratio), avail, true
     end
     return size, math.max(x0 + gap + w / 2, math.min(x1 - gap - w / 2, cx)), limited
@@ -190,33 +209,113 @@ end
 
 function M:saveStickerAnswer(answer, before)
     self.ui.doc_settings:saveSetting(Margin.KEY, answer)
+    self.ui.doc_settings:delSetting(Margin.KEY_NEXT)
     self:adjustMargins(true)
     local now = self:bookMargins()
     return now[1] ~= before[1] or now[2] ~= before[2]
 end
 
---- Saiu a última figurinha de um lado? A margem dele volta a ser a que era (se a pessoa ligou isso).
--- O padrão é ficar aberta: mudar a margem rearruma o texto, e a pessoa pode se perder na leitura.
--- A opção do lado continua valendo.
-function M:releaseStickerMargin()
-    if not self:stickerGoesBack() then return false end
-    local before, answer = self:bookMargins(), self:stickerAnswer()
-    local wants = before and Margin.wants(answer)
-    if not wants then return false end
+--- O que as figurinhas que ainda estão no livro pedem: a resposta para a próxima vez que ele abrir.
+-- @treturn table|nil a resposta (nil = nada a mudar), { left, right } os lados que ficaram sem figurinha
+function M:stickerRelease()
+    local none = {}
+    if not self:stickerGoesBack() then return nil, none end
+    local answer = self:stickerAnswer()
+    local wants = self:bookMargins() and Margin.wants(answer)
+    if not wants then return nil, none end
     local used = {}
     for _i, a in ipairs(self.ui.annotation.annotations) do
         if a.note and self:stickerOf(a.note) then
             local k = a.kn_sticker
-            if type(k) ~= "table" then return false end -- o lugar dela ainda vai voltar (sincronização)
+            if type(k) ~= "table" then return nil, none end -- o lugar dela ainda vai voltar (sincronização)
             if k.side then used[k.side] = true end
         end
     end
-    local new, freed = { sides = Margin.sides(answer, fits()), back = answer.back }, false
+    local need = next(used) and self:stickerNeeds() or {}
+    local new, freed, changed = { sides = Margin.sides(answer, fits()), back = answer.back }, {}, false
     for side in pairs(OTHER) do
-        if used[side] then new[side] = wants[side]
-        elseif wants[side] then freed = true end
+        if wants[side] then
+            if used[side] then new[side] = math.min(wants[side], need[side] or wants[side])
+            else freed[side] = true end
+            changed = changed or new[side] ~= wants[side]
+        end
     end
-    return freed and self:saveStickerAnswer(new, before)
+    return changed and new or nil, freed
+end
+
+--- O livro está sendo guardado: anota a margem com que ele abre da próxima vez.
+function M:rememberStickerRelease()
+    local doc = self.ui and self.ui.doc_settings
+    if not (doc and self.ui.annotation and self:bookMargins()) then return end
+    local new = self:stickerRelease()
+    if new then doc:saveSetting(Margin.KEY_NEXT, new) else doc:delSetting(Margin.KEY_NEXT) end
+end
+
+--- O livro está abrindo: passa a valer o que ficou anotado.
+function M:applyStickerRelease()
+    local doc, file = self.ui.doc_settings, self.ui.document and self.ui.document.file
+    local again = reloading ~= nil and reloading == file
+    reloading = nil
+    if again then return end
+    told = {}
+    local new = doc:readSetting(Margin.KEY_NEXT)
+    if type(new) ~= "table" then return end
+    doc:saveSetting(Margin.KEY, new)
+    doc:delSetting(Margin.KEY_NEXT)
+end
+
+--- O KOReader avisa isto só quando vai recarregar o mesmo livro.
+function M:onPreserveCurrentSession()
+    reloading = self.ui and self.ui.document and self.ui.document.file
+end
+
+--- Saiu a última figurinha de um lado, e a margem dele volta (se a pessoa ligou isso)? Agora nada muda, para
+-- ela não se perder na leitura: só um aviso, uma vez, de que a margem volta quando o livro abrir de novo,
+-- com a opção de desistir e manter a margem aberta.
+function M:tellStickerRelease()
+    local file = self.ui.document and self.ui.document.file
+    if told.file ~= file then told = { file = file } end
+    local _new, freed = self:stickerRelease()
+    local now, orig = self:bookMargins(), self.ui.doc_settings:readSetting(Margin.KEY_ORIG)
+    local tell = false
+    for side in pairs(OTHER) do
+        if freed[side] and not told[side] then
+            local i = side == "left" and 1 or 2
+            local back = math.max(orig and orig[i] or now[i], side == "left" and self:symbolNeed() or 0)
+            tell = tell or back < now[i] -- os símbolos podem pedir a mesma margem: aí nada volta
+        end
+        told[side] = freed[side]
+    end
+    if not tell then return false end
+    local tr = require("konnotation/i18n").tr
+    -- Tocar fora vale como "Diminuir ao reabrir": fica o que a pessoa já tinha escolhido.
+    require("ui/uimanager"):show(require("konnotation/notice").Ask:new{
+        text = tr("stk_back_next"),
+        cancel_text = tr("stk_back_ok"),
+        ok_text = tr("stk_back_keep"),
+        ok_callback = function() self:keepStickerMargin() end,
+    })
+    return true
+end
+
+--- A pessoa desistiu de voltar a margem: neste livro ela continua aberta, mesmo sem figurinhas.
+function M:keepStickerMargin()
+    local a = self:stickerAnswer() or { sides = {} }
+    a.back = false
+    self.ui.doc_settings:saveSetting(Margin.KEY, a)
+    self.ui.doc_settings:delSetting(Margin.KEY_NEXT)
+end
+
+--- "Voltar à margem original", na hora: neste livro, as figurinhas encolhem até caber e os símbolos também.
+function M:restoreBookMargins()
+    local before = self:bookMargins()
+    if not before then return false end
+    local old = self:stickerAnswer()
+    local sides = require("util").tableDeepCopy(self:stickerSides())
+    local rest = fits() and "shrink" or "none"
+    for side in pairs(OTHER) do if sides[side] == "room" then sides[side] = rest end end
+    self.ui.doc_settings:saveSetting(Margin.KEY_OWN, true)
+    return self:saveStickerAnswer({ sides = sides, back = old and old.back }, before)
 end
 
 --- Depois de colar, mover ou mudar o tamanho: se a figurinha está na margem e não cabe, faz o que
@@ -225,7 +324,7 @@ function M:settleStickerMargin(item, done)
     local I18n = require("konnotation/i18n")
     local UIManager = require("ui/uimanager")
     local Event = require("ui/event")
-    self:releaseStickerMargin() -- mudou de lado, ou foi para o texto
+    self:tellStickerRelease() -- mudou de lado, ou foi para o texto
     local k, m = item.kn_sticker, self:bookMargins()
     if not m or type(k) ~= "table" or not k.side then return done() end
     local side = k.side
@@ -328,7 +427,8 @@ function M:stickerMarginMenu()
             local a = require("util").tableDeepCopy(self:stickerAnswer() or { sides = {} })
             a.back = not self:stickerGoesBack()
             self.ui.doc_settings:saveSetting(Margin.KEY, a)
-            if self:releaseStickerMargin() then self:refreshPage() end
+            told = {}
+            self:tellStickerRelease()
         end)
     end
     out[#out + 1] = group("stk_all_books", options, function() return self:stickerSidesAll() end, function(sides)
@@ -336,7 +436,8 @@ function M:stickerMarginMenu()
         if self.ui.document then self:refreshPage() end
     end, back_all, function()
         G_reader_settings:flipNilOrFalse(Margin.KEY_BACK)
-        if self.ui.document and self:releaseStickerMargin() then self:refreshPage() end
+        told = {}
+        if self.ui.document and self:bookMargins() then self:tellStickerRelease() end
     end)
     return out
 end

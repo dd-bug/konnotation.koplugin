@@ -22,7 +22,7 @@ koreader/konnotation/figurinhas/
 
 Abra a janela de figurinhas: o pacote já aparece. Não precisa reiniciar o KOReader.
 
-Prefere ajuda? O [criador de figurinhas](https://dd-bug.github.io/), no navegador, prepara as imagens e entrega o `.zip` pronto.
+Prefere ajuda? O [criador de figurinhas](https://dd-bug.github.io/#/figurinhas), no navegador, prepara as imagens e entrega o `.zip` pronto.
 
 **Outros jeitos que também funcionam:**
 
@@ -64,7 +64,7 @@ O plugin nunca muda nem apaga as suas imagens (o `.zip` só sai depois que tudo 
 - Na tela, hífen e sublinhado aparecem como espaço.
 - `Meu gato.png` e `meu-gato.png` são o mesmo nome para o plugin. Se os dois existirem no mesmo pacote, vale o primeiro em ordem alfabética.
 
-> **Importante:** depois de usar uma figurinha, não mude o nome da imagem nem o da pasta. A nota guarda esse nome (`[figurinha: gatos/dormindo]`) e procura por ele. Para mudar só o que aparece na tela, use o `labels` do `pack.json`.
+> **Importante:** depois de usar uma figurinha, não mude o nome da imagem nem o da pasta. A nota guarda esse nome (`[sticker: gatos/dormindo]`) e procura por ele. Para mudar só o que aparece na tela, use o `labels` do `pack.json`.
 
 ---
 

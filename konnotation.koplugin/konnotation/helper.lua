@@ -43,6 +43,7 @@ local Helper = Setup:extend{
     on_target = nil,    -- function(done) — escolher outro preset de destino
     undo_count = 0,     -- destaques no último ajuste (0 = nada pra desfazer)
     on_undo = nil,      -- function()
+    switching = nil,    -- function() — o livro vai trocar de preset, mesmo sem mudar destaques?
 }
 
 function Helper:init()
@@ -100,7 +101,8 @@ function Helper:screenMain()
     local n = #m:changes()
     self.footer = {
         left = { text = tr("s1_close"), tap = function() self:closeHelper() end },
-        right = { text = n > 0 and tr("hp_apply", n) or tr("hp_apply_none"), tap = function() self:apply() end },
+        right = { text = n > 0 and tr("hp_apply", n) or tr("hp_apply_none"), tap = function() self:apply() end,
+            off = n == 0 and not (self.switching and self.switching()) },
     }
 end
 
@@ -249,12 +251,12 @@ end
 
 function Helper:apply()
     if not self.on_apply then return end
-    local n = 0
-    for _i, it in ipairs(self.model:changes()) do if self.model:deletes(it) then n = n + 1 end end
+    local n, all = 0, self.model:changes()
+    for _i, it in ipairs(all) do if self.model:deletes(it) then n = n + 1 end end
     if n == 0 then return self.on_apply(self.model) end
     UIManager:show(ConfirmBox:new{
         text = tr("hp_delete_confirm", n),
-        ok_text = tr("hp_apply_none"),
+        ok_text = tr(n == #all and "hp_delete_ok" or "hp_delete_ok_mixed", n),
         cancel_text = tr("cancel"),
         ok_callback = function() self.on_apply(self.model) end,
     })

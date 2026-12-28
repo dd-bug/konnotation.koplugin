@@ -10,7 +10,7 @@ Esta lista é atualizada a cada vez que algo de fora entra no plugin.
 | Quem | O que usamos | Licença | Onde está |
 |---|---|---|---|
 | [Lucide](https://lucide.dev) (Lucide Icons and Contributors) | O balão de nota e dois símbolos da margem: Laugh (gargalhada) e Swords (espadas) | ISC | `icons/ui-message-circle-text.svg`, `icons/margin-laugh.svg`, `icons/margin-swords.svg`, `icons/LICENSE-lucide.txt` |
-| [Phosphor Icons](https://phosphoricons.com) | O símbolo do plugin (marca-texto cheio), os outros símbolos da margem (traço grosso; a bandeira é cheia), e os botões: buscar, nota, fixar, lixeira, mais, ajustar trecho, setas, figurinha, girar, cadeado, apagar; e dois conjuntos dos *Símbolos das cores* (figuras e formas simples); e as figurinhas de exemplo que aparecem nas telas da wiki | MIT | `icons/konnotation_highlighter.svg`, `icons/margin-*.svg`, `icons/ui-*.svg`, `icons/color-figures-*.svg`, `icons/color-shapes-*.svg`, `icons/LICENSE-phosphor.txt` |
+| [Phosphor Icons](https://phosphoricons.com) | O símbolo do plugin (marca-texto cheio), os outros símbolos da margem (traço grosso; a bandeira é cheia), e os botões: buscar, nota, fixar, lixeira, mais, ajustar trecho, setas, figurinha, girar, virar, cadeado, apagar; e dois conjuntos dos *Símbolos das cores* (figuras e formas simples); e as figurinhas de exemplo que aparecem nas telas da wiki | MIT | `icons/konnotation_highlighter.svg`, `icons/margin-*.svg`, `icons/ui-*.svg`, `icons/color-figures-*.svg`, `icons/color-shapes-*.svg`, `icons/LICENSE-phosphor.txt` |
 | [ColorSym](https://colorsym.com) | Um dos três conjuntos dos *Símbolos das cores*: os símbolos de 9 cores, com o espaço vazio em volta aparado. O turquesa não existe lá: o nosso é uma adaptação, feita com a regra deles para cores combinadas (o azul em cima do verde) | CC BY-SA 4.0 | `icons/color-colorsym-*.svg`, `icons/LICENSE-colorsym.txt` |
 | [Noto Emoji](https://github.com/google/fonts/tree/main/ofl/notoemoji) (Google) | O brilho do KS special (Sparkles ✨, em negrito) | OFL 1.1 | `icons/preset-sparkles.svg`, `icons/LICENSE-noto-emoji.txt` |
 
@@ -34,6 +34,23 @@ Pacotes prontos para baixar. Não vêm dentro do plugin. As imagens foram adapta
 | [Oreo Doodle Icons](https://github.com/oreo-design/doodle-icons) (Nicole Tang) | Margin Notes | MIT |
 | [Doodle Icons](https://khushmeen.com/icons.html) (Khushmeen Sidhu) | Pen Scribbles | CC0 1.0 |
 | [Caveat Brush](https://fonts.google.com/specimen/Caveat+Brush), [Dela Gothic One](https://fonts.google.com/specimen/Dela+Gothic+One) e [Reggae One](https://fonts.google.com/specimen/Reggae+One) | As palavras das figurinhas | OFL 1.1 |
+
+## Página inicial do site
+
+A colagem junta recortes destas imagens e, por causa da foto do e-reader, segue a licença **CC BY-SA 4.0**. Ela não vem com o plugin. Fica em `website/criador/inicio/`.
+
+| Quem | O que usamos | Licença |
+|---|---|---|
+| [Camille Corot, *A Woman Reading* (1869–70)](https://www.metmuseum.org/art/collection/search/435991), The Metropolitan Museum of Art | A leitora, em pontinhos | Domínio público (Met Open Access, CC0) |
+| [Johanna Helena Herolt](https://www.metmuseum.org/art/collection/search/366733), The Metropolitan Museum of Art | A papoula rosa | Domínio público (Met Open Access, CC0) |
+| [Goodwin & Company, George S. Harris & Sons (1890)](https://www.metmuseum.org/art/collection/search/400544), The Metropolitan Museum of Art | A tulipa | Domínio público (Met Open Access, CC0) |
+| [Goodwin & Company, George S. Harris & Sons (1890)](https://www.metmuseum.org/art/collection/search/400543), The Metropolitan Museum of Art | A papoula vermelha | Domínio público (Met Open Access, CC0) |
+| [Nicolaas Struyk, *A Butterfly*](https://www.metmuseum.org/art/collection/search/400115), The Metropolitan Museum of Art | A borboleta | Domínio público (Met Open Access, CC0) |
+| [Allen & Ginter, George S. Harris & Sons (1890)](https://www.metmuseum.org/art/collection/search/409708), The Metropolitan Museum of Art | O pássaro | Domínio público (Met Open Access, CC0) |
+| [Raimond Spekking, *Amazon Kindle 4*](https://commons.wikimedia.org/wiki/File:Amazon_Kindle_4-6693.jpg), via Wikimedia Commons | A foto do e-reader. Mudanças: recortada, sem o logotipo e com outro texto na tela | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (Mathieu Triay) | A letra dos títulos | OFL 1.1 |
+| Pacote `reactions` | Algumas carinhas, em arquivos separados da colagem | Autoria desconhecida: vale o mesmo aviso das figurinhas que vêm com o plugin |
+| Pacotes Bubble Talk da biblioteca | O balão "Só mais um capítulo" | CC BY-SA 4.0 (Mega Doodles Pack, de Maria Letta) |
 
 ## Imagens que só aparecem nas telas do README
 

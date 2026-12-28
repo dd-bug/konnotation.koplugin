@@ -10,6 +10,7 @@ local function class()
 end
 
 local shown, closed, ticks = {}, {}, {}
+local later, top = {}, nil
 local settings_store = {}
 
 local function stub_modules()
@@ -33,6 +34,7 @@ local function stub_modules()
     mod("ui/renderimage", {})
     mod("konnotation/stickerimage", {})
     mod("konnotation/uifont", {})
+    mod("ui/font", { getFace = function(_s, name) return { name = name } end, fallbacks = {} })
     mod("ui/widget/infomessage", class())
     local ID = class()
     function ID:init() self.title_key = self.title end
@@ -49,7 +51,8 @@ local function stub_modules()
         close = function(_s, w) closed[#closed + 1] = w end,
         setDirty = function() end,
         nextTick = function(_s, f) ticks[#ticks + 1] = f end,
-        scheduleIn = function() end,
+        scheduleIn = function(_s, _t, f) later[#later + 1] = f end,
+        getTopmostVisibleWidget = function() return top end,
         unschedule = function() end,
     })
     mod("ui/widget/container/widgetcontainer", class())
@@ -209,6 +212,13 @@ describe("main.lua", function()
         assert.are.equal(1, #made)
         plugin:showNews(true) -- pelo menu, quantas vezes quiser
         assert.are.equal(2, #made)
+        assert.is_false(made[1].brief) -- quem nunca viu: o guia inteiro
+        -- Quem já viu o guia da 0.10.0: uma tela só, com o que mudou, e uma vez.
+        settings_store.konnotation_news_seen = 1
+        plugin:showNews()
+        plugin:showNews()
+        assert.are.equal(3, #made)
+        assert.is_true(made[3].brief)
         package.loaded["konnotation/news"], plugin.showWindow = News, nil
         lfs.attributes = attributes
     end)
@@ -241,6 +251,22 @@ describe("main.lua", function()
         assert.are.equal("#FFA1D9", Blitbuffer.HIGHLIGHT_COLORS.olive)
         local RH = require("apps/reader/modules/readerhighlight")
         assert.are.equal("kn_brown", RH.highlight_colors[#RH.highlight_colors][2])
+    end)
+
+    it("quando o KOReader rearruma o livro por partes, os destaques são medidos de novo, uma vez por parte", function()
+        local n = 0
+        plugin.ui.view = { resetHighlightBoxesCache = function() n = n + 1 end }
+        plugin.ui.rolling = {}
+        plugin:onPageUpdate()
+        assert.are.equal(0, n) -- virar a página não mede nada de novo
+        plugin:onDocumentPartiallyRerendered()
+        plugin.ui.rolling.nb_partial_rerenderings = 1
+        plugin:onPageUpdate()
+        plugin:onPageUpdate()
+        assert.are.equal(2, n)
+        plugin.ui.rolling.nb_partial_rerenderings = 2
+        plugin:onPosUpdate()
+        assert.are.equal(3, n)
     end)
 
     it("o ciano do KOReader se chama Turquesa", function()
@@ -737,6 +763,24 @@ describe("main.lua", function()
             assert.is_nil(h.last_event)
         end)
 
+        it("guardar o livro com o cartão aberto não leva o que ainda não teve Pronto", function()
+            plugin:openStickerEditor(h, item)
+            card.on_change("size", 3)
+            plugin:onSaveSettings()
+            assert.are.same({ size = 2 }, item.kn_sticker) -- é isto que vai para o arquivo
+            while #ticks > 0 do table.remove(ticks, 1)() end
+            assert.are.equal(3, item.kn_sticker.size) -- a pessoa segue de onde estava
+            plugin:onSaveSettings()
+            plugin:onCloseDocument()
+            while #ticks > 0 do table.remove(ticks, 1)() end
+            assert.are.same({ size = 2 }, item.kn_sticker)
+            plugin:openStickerEditor(h, item)
+            card.on_change("size", 3)
+            card.on_done()
+            plugin:onSaveSettings()
+            assert.are.equal(3, item.kn_sticker.size) -- com o Pronto, vai
+        end)
+
         it("transparência: guarda, volta a cheia sem deixar rastro, e Cancelar desfaz", function()
             plugin:openStickerEditor(h, item)
             card.on_change("fade", 30)
@@ -1038,6 +1082,110 @@ describe("main.lua", function()
         assert.is_true(shown[#shown].preset.legacy)
     end)
 
+    it("a configuração rápida abre ao reiniciar, também na biblioteca, e uma vez só", function()
+        settings_store.konnotation_setup_done = nil
+        later = {}
+        local p = KOnnotation:new{ ui = { menu = { registerToMainMenu = function() end } }, path = "konnotation.koplugin" }
+        local opened = {}
+        p.openSetup = function(_s, first)
+            opened[#opened + 1] = first
+            settings_store.konnotation_setup_done = true
+        end
+        local lfs = require("libs/libkoreader-lfs")
+        local attributes = lfs.attributes
+        lfs.attributes = function(path, what)
+            if path == "/nao/existe/konnotation" then return "directory" end
+            return attributes(path, what)
+        end
+        -- Outra janela na tela: espera ela fechar.
+        local function second() local now = later; later = {}; for _i, f in ipairs(now) do f() end end
+        top = { name = "outra janela" }
+        second() second()
+        assert.are.equal(0, #opened)
+        top = { covers_fullscreen = true } -- a tela inicial do ZenOS
+        second()
+        assert.are.same({ true }, opened)
+        second()
+        p:firstSetup()
+        assert.are.same({ true }, opened)
+        -- Saiu da biblioteca antes de ela abrir: quem abre é a próxima tela.
+        settings_store.konnotation_setup_done = nil
+        p:onCloseWidget()
+        p:firstSetup()
+        assert.are.equal(1, #opened)
+        lfs.attributes = attributes
+    end)
+
+    describe("aviso em livro que já tinha destaques", function()
+        local OFFER, attributes = require("konnotation/i18n").tr, nil
+        local function open_book()
+            later = {}
+            plugin:onReaderReady()
+            for _i, f in ipairs(later) do pcall(f) end
+        end
+        local function offers()
+            local n, last = 0, nil
+            for _i, w in ipairs(shown) do if w.text == OFFER("legacy_offer") then n, last = n + 1, w end end
+            return n, last
+        end
+        before_each(function()
+            settings_store.konnotation_installed_at = "2026-01-01 00:00:00"
+            settings_store.konnotation_color_symbols_asked, settings_store.konnotation_setup_done = true, true
+            local lfs = require("libs/libkoreader-lfs") -- a pasta da pessoa existe (senão é a primeira vez)
+            attributes = lfs.attributes
+            lfs.attributes = function(path, what)
+                if path == "/nao/existe/konnotation" then return "directory" end
+                return attributes(path, what)
+            end
+            settings_store.konnotation_news_seen = 99999
+            anns[1] = { drawer = "lighten", color = "red", datetime = "2020-01-01 00:00:00" }
+            plugin.ui.document = plugin.ui.document or {}
+            top = plugin.ui
+        end)
+        after_each(function() require("libs/libkoreader-lfs").attributes = attributes end)
+
+        it("aparece uma vez só, e leva à lista de presets", function()
+            open_book()
+            local n, w = offers()
+            assert.are.equal(1, n)
+            w.ok_callback()
+            ticks[#ticks]()
+            local list = shown[#shown]
+            assert.are.equal(OFFER("book_preset"), list.title)
+            assert.are.equal(#plugin.store:list(), #list.buttons)
+            list.buttons[2][1].callback()
+            assert.is_truthy(shown[#shown].title:find("1")) -- pergunta como levar o destaque que já existe
+            shown[#shown].buttons[1][1].callback()
+            assert.are_not.equal("legacy", doc:readSetting("konnotation_preset"))
+            open_book()
+            assert.are.equal(1, (offers()))
+        end)
+
+        it("espera quando há outra janela na tela", function()
+            top = {}
+            open_book()
+            assert.are.equal(0, (offers()))
+            top = plugin.ui
+            open_book()
+            assert.are.equal(1, (offers()))
+        end)
+
+        it("na primeira vez, só a configuração rápida; o aviso fica para a próxima abertura", function()
+            settings_store.konnotation_setup_done = nil
+            later = {}
+            plugin:onReaderReady()
+            for _i, f in ipairs(later) do pcall(f) end
+            assert.are.equal(0, (offers()))
+            assert.is_nil(doc:readSetting("konnotation_legacy_told"))
+        end)
+
+        it("livro sem destaques antigos não recebe aviso", function()
+            anns[1].datetime = "2026-02-01 00:00:00"
+            open_book()
+            assert.are.equal(0, (offers()))
+        end)
+    end)
+
     describe("voltar ao Legacy pela lista de presets do livro", function()
         local function row(name)
             for _i, it in ipairs(plugin:menuItems()[1].sub_item_table_func()) do
@@ -1139,8 +1287,26 @@ describe("main.lua", function()
             assert.are.equal(view._fake_boxes[2].rect, margins[1].rect)
         end)
 
-        it("margem 'Nunca' não desenha símbolo", function()
-            settings_store.konnotation_margin_space = "never"
+        it("a margem que o plugin abre é a mesma do KOReader, só neste livro, e volta à de antes", function()
+            local ui, default, sent = plugin.ui, { 20, 20 }, nil
+            ui.rolling, ui.typeset = true, { unscaled_margins = { 20, 5, 20, 5 } }
+            ui.document.configurable = { h_page_margins = default }
+            ui.handleEvent = function(_s, ev) sent = ev.args[1]; ui.typeset.unscaled_margins = { sent[1], 5, sent[3] or sent[2], 5 } end
+            local need = 37
+            plugin.symbolNeed = function() return need end
+            plugin:adjustMargins()
+            assert.are.same({ 37, 20 }, ui.document.configurable.h_page_margins)
+            assert.are.same({ 20, 20 }, default) -- a do padrão de todos os livros não muda
+            sent = nil
+            plugin:adjustMargins(false, true) -- abriu de novo, já com o número certo: o texto não se rearruma
+            assert.is_nil(sent)
+            need = nil
+            plugin:adjustMargins()
+            assert.are.same({ 20, 20 }, ui.document.configurable.h_page_margins)
+        end)
+
+        it("com os símbolos da margem desligados, nenhum é desenhado", function()
+            settings_store.konnotation_margin_icons = false
             view._fake_boxes = { box(1, 0, "strikeout") }
             view:drawSavedHighlight({}, 0, 0)
             for _i, d in ipairs(_G.__drawn) do assert.are_not.equal("margin", d.what) end
@@ -1168,11 +1334,39 @@ describe("main.lua", function()
     end)
 
     it("Concluir a configuração rápida grava as escolhas da margem, inclusive as desligadas", function()
-        plugin:finishSetup(nil, { margin_space = "never", extra_av = true, sticker_sides = { left = "room", right = "shrink" } })
-        assert.are.equal("never", settings_store.konnotation_margin_space)
+        plugin:finishSetup(nil, { margin_space = "always", extra_av = true, sticker_sides = { left = "room", right = "shrink" } })
+        assert.are.equal("always", settings_store.konnotation_margin_space)
         assert.are.same({ sides = { left = "room", right = "shrink" } }, settings_store.konnotation_sticker_margin_all)
         plugin:finishSetup(nil, { margin_space = "auto", extra_av = true, sticker_sides = { left = "ask", right = "ask" } })
         assert.is_nil(settings_store.konnotation_sticker_margin_all)
+    end)
+
+    it("Margem do livro mostra o que vale no livro aberto, sem mexer nos outros", function()
+        local own = "konnotation_own_margin"
+        local saved = { [own] = true }
+        local ui = plugin.ui
+        plugin.ui = setmetatable({ document = {}, doc_settings = {
+            readSetting = function(_, k) return saved[k] end,
+            saveSetting = function(_, k, v) saved[k] = v end,
+            delSetting = function(_, k) saved[k] = nil end,
+        } }, { __index = ui })
+        local set = plugin.setOption
+        plugin.setOption = function(_, k, v) settings_store[k] = v end
+        settings_store.konnotation_margin_space = "always"
+        local ok, err = pcall(function()
+            local list = plugin:marginMenu()[1].sub_item_table
+            assert.is_true(list[1].checked_func()) -- a pessoa pôs a dela no KOReader: "Manter"
+            assert.is_false(list[2].checked_func())
+            list[1].callback() -- já é o que vale: os outros livros continuam em "Aumentar"
+            assert.are.equal("always", settings_store.konnotation_margin_space)
+            assert.is_true(saved[own])
+            list[2].callback() -- quer aumentar de novo
+            assert.is_nil(saved[own])
+            assert.is_true(list[2].checked_func())
+        end)
+        plugin.ui, plugin.setOption = ui, set
+        settings_store.konnotation_margin_space = nil
+        assert(ok, err)
     end)
 
     it("Concluir grava o jeito de marcar, o Mais e os símbolos; o que veio vazio não muda", function()
@@ -1252,7 +1446,7 @@ describe("main.lua", function()
         assert.are.equal(I18n.tr("sym_help"), mono[1].help_text)
     end)
 
-    it("nota com texto por salvar: sair pergunta antes; sem mudança, sai como sempre", function()
+    it("nota: sair salva sozinho, Cancelar pergunta, e sem mudança só fecha", function()
         local UI = require("ui/uimanager")
         local tr = require("konnotation/i18n").tr
         local log, suspended = {}, true
@@ -1269,26 +1463,52 @@ describe("main.lua", function()
         plugin:keepWriting(d, item, function() log[#log + 1] = "salvou" end, function() log[#log + 1] = "descartou" end)
         d:onCloseDialog(); d:onHome()
         assert.are.equal(1, d.dialog_closed); assert.are.equal(1, d.home_native)
+        d.cancelNote()
+        assert.are.same({ "descartou" }, log)
+        log = {}
+        -- Mudou: tocar fora e voltar salvam, sem pergunta.
         d.text = "Lorem ipsum"
         local n = #shown
         d:onCloseDialog()
-        assert.are.equal(n + 1, #shown)
+        assert.are.equal(n, #shown)
+        assert.are.same({ "salvou" }, log)
+        d:onHome()
+        while #ticks > 0 do table.remove(ticks, 1)() end
+        assert.are.equal(n, #shown)
+        assert.are.same({ "salvou", "salvou", "Home" }, log)
+        assert.are.equal(1, d.home_native); assert.are.equal(1, d.dialog_closed)
+        -- Mudou: Cancelar pergunta.
+        log = {}
+        d.cancelNote()
         local ask = shown[#shown]
+        assert.are.equal(n + 1, #shown)
         assert.are.equal(tr("note_unsaved"), ask.text)
-        assert.are.equal(1, d.dialog_closed)
         assert.is_false(d.kb)
         ask.cancel_callback()
         assert.is_true(d.kb)
         assert.are.equal(0, #log)
-        d:onHome()
-        assert.is_false(suspended) -- a pergunta precisa aparecer
-        shown[#shown].ok_callback()
-        while #ticks > 0 do table.remove(ticks, 1)() end
-        assert.are.same({ "salvou", "Home" }, log)
+        ask.other_buttons[1][1].callback()
+        ask.ok_callback()
+        assert.are.same({ "descartou", "salvou" }, log)
+        -- Tirou todo o texto da nota: pergunta sempre, e a tela volta a mostrar para a pergunta aparecer.
+        d.text, log, suspended = " \n", {}, true
         d:onCloseDialog()
-        shown[#shown].other_buttons[1][1].callback()
-        assert.are.same({ "salvou", "Home", "descartou" }, log)
-        assert.are.equal(1, d.home_native)
+        assert.are.equal(tr("note_emptied"), shown[#shown].text)
+        d.cancelNote(); d.saveNote(); d:onHome()
+        assert.are.equal(n + 5, #shown)
+        assert.is_false(suspended)
+        assert.are.equal(tr("note_restore"), shown[#shown].other_buttons[1][1].text)
+        assert.are.equal(0, #log)
+        -- Nota nova em branco: só fecha.
+        item.note = nil
+        d:onCloseDialog(); d.cancelNote()
+        assert.are.equal(n + 5, #shown)
+        assert.are.same({ "descartou" }, log)
+        -- Nota nova com texto: Cancelar só fecha, e tocar fora salva.
+        d.text, log = "Dolor", {}
+        d.cancelNote(); d:onCloseDialog(); d.saveNote()
+        assert.are.equal(n + 5, #shown)
+        assert.are.same({ "descartou", "salvou", "salvou" }, log)
         UI.getSuspendRepaints, UI.setSuspendRepaints, UI.sendEvent = nil, nil, nil
     end)
 end)

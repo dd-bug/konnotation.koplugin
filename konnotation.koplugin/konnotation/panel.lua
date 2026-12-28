@@ -29,6 +29,7 @@ local Screen = Device.screen
 local Draw = require("konnotation/draw")
 local Preset = require("konnotation/preset")
 local Symbols = require("konnotation/symbols")
+local Clean = require("konnotation/cleanclose")
 local I18n = require("konnotation/i18n")
 local MoreFit = require("konnotation/morefit")
 
@@ -976,6 +977,7 @@ function Panel:close()
     self:clearPeek()
     if self.on_close then pcall(self.on_close) end
     UIManager:close(self, REFRESH, self.dimen)
+    Clean.wipe({ self.dimen })
     return true
 end
 

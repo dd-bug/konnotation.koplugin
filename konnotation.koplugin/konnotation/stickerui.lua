@@ -21,13 +21,18 @@ local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local Screen = Device.screen
 
+local Clean = require("konnotation/cleanclose")
 local I18n = require("konnotation/i18n")
 local StickerImage = require("konnotation/stickerimage")
 local Stickers = require("konnotation/stickers")
 local UIFont = require("konnotation/uifont")
 
+local time = require("ui/time")
 local floor, max = math.floor, math.max
 local function S(v) return Screen:scaleBySize(v) end
+
+-- Tempo entre dois contornos ao arrastar: mais rápido que isto, a tela de tinta só acumula pedidos atrasados.
+local DRAG_EVERY = 0.1
 
 local function centered(bb, str, face, x, y, w, h, color)
     local tw = TextWidget:new{ text = str, face = face, max_width = max(1, floor(w) - S(4)) }
@@ -56,7 +61,7 @@ local Editor = InputContainer:extend{
     get_state = nil, -- devolve { rect = figurinha na tela, size = em linhas, fade = em %, limit, line = altura de uma linha }
     on_spot = nil,   -- on_spot(x, y): o meio da figurinha
     on_lift = nil,   -- on_lift(true) ao começar a arrastar, on_lift(false) ao soltar
-    on_change = nil, -- on_change("size" ou "fade", valor) | "turn_left" | "turn_right" | "straight"
+    on_change = nil, -- on_change("size" ou "fade", valor) | "turn_left" | "turn_right" | "straight" | "flip_side" | "flip_down"
     on_swap = nil,
     on_delete = nil,
     on_done = nil,
@@ -66,7 +71,7 @@ local SIZES = { stk_p = 1, stk_m = 2, stk_g = 3 }
 local SIZE_ROW = { "minus", "stk_p", "stk_m", "stk_g", "plus" }
 -- Encolhida para caber na margem: aparece "Auto", e o tamanho guardado ganha só um contorno.
 local AUTO_ROW = { "minus", "stk_p", "stk_m", "stk_g", "plus", "stk_auto" }
-local PLACE_ROW = { "left", "up", "down", "right", "turn_left", "turn_right" }
+local PLACE_ROW = { "left", "up", "down", "right", "turn_left", "turn_right", "flip_side", "flip_down" }
 -- Transparência: só muda com o cadeado aberto, para um toque sem querer não valer. Segurar abre e fecha,
 -- e todo cartão começa trancado.
 local FADE_TRIES = 3 -- toques na linha trancada até aparecer a dica
@@ -78,6 +83,7 @@ local STEPS = { left = { -1, 0 }, right = { 1, 0 }, up = { 0, -1 }, down = { 0, 
 local ICONS = {
     left = "ui-arrow-left.svg", up = "ui-arrow-up.svg", down = "ui-arrow-down.svg", right = "ui-arrow-right.svg",
     turn_left = "ui-arrow-counter-clockwise.svg", turn_right = "ui-arrow-clockwise.svg",
+    flip_side = "ui-flip-horizontal.svg", flip_down = "ui-flip-vertical.svg",
 }
 
 function Editor:init()
@@ -96,6 +102,26 @@ function Editor:init()
         self.ges_events["Ed_" .. g] = { GestureRange:new{ ges = g, range = self.dimen } }
     end
     if Device:hasKeys() then self.key_events = { Close = { { Device.input.group.Back } } } end
+    -- Com o cartão já na tela, deixa pronta a página sem ele e sem a figurinha: arrastar começa na hora.
+    self.get_ready = function() self:clean() end
+    UIManager:scheduleIn(0.3, self.get_ready)
+end
+
+--- A página como ela é sem o cartão e sem a figurinha, pintada fora da tela. Enquanto o cartão está aberto, nada
+-- do livro muda, então serve para todas as vezes que a pessoa arrastar.
+function Editor:clean()
+    if self.page or self.gone then return self.page end
+    local bb = Screen.bb:copy()
+    self:lift(true)
+    local ok = pcall(function()
+        for _i, w in ipairs(UIManager._window_stack) do
+            if w.widget == self then break end
+            w.widget:paintTo(bb, w.x, w.y)
+        end
+    end)
+    if not self.back then self:lift(false) end
+    if ok then self.page = bb else bb:free() end
+    return self.page
 end
 
 --- O cartão só sai do lugar se passar a cobrir a figurinha.
@@ -299,6 +325,7 @@ end
 function Editor:close(fn)
     UIManager:close(self)
     UIManager:setDirty("all", "ui")
+    Clean.wipe({ self:region() })
     if fn then UIManager:nextTick(fn) end
 end
 
@@ -336,7 +363,7 @@ function Editor:sayAuto()
     local name = ("%.2f"):format(size):gsub("%.?0+$", "")
     for key, n in pairs(SIZES) do if n == size then name = I18n.tr(key) end end
     local InfoMessage = require("konnotation/notice").Info
-    UIManager:show(InfoMessage:new{ text = I18n.tr("stk_auto_info", name), show_icon = false })
+    UIManager:show(InfoMessage:new{ text = I18n.tr("stk_auto_info", name) })
 end
 
 function Editor:onEd_tap(_a, ges)
@@ -346,49 +373,67 @@ function Editor:onEd_tap(_a, ges)
 end
 
 --- Arrastar: só o contorno acompanha o dedo (a tela de tinta não daria conta da figura inteira).
--- A página de antes fica guardada, então nada do livro é pintado de novo até soltar.
+-- Nada do livro é pintado de novo até soltar: a página limpa já está guardada.
 function Editor:drag(ges)
-    local bb = Screen.bb
     if not self.back then
         local st = ges.start_pos or (ges.relative and { x = ges.pos.x - ges.relative.x, y = ges.pos.y - ges.relative.y }) or ges.pos
         local r, p = self.state.rect, S(16)
         if st.x < r.x - p or st.x > r.x + r.w + p or st.y < r.y - p or st.y > r.y + r.h + p then return end
+        self.back = self:clean()
+        if not self.back then return end
         self.from = { x = st.x, y = st.y }
         -- Ela sai do lugar antigo e o cartão some: fica só o contorno, e a página inteira à vista.
         self:lift(true)
-        for _i, a in ipairs({ self:region() }) do UIManager:setDirty("all", "ui", a) end
-        UIManager:forceRePaint()
-        self.back = bb:copy()
-        self.ghost = nil
+        self.ghost, self.drawn_at = nil, nil
+        for _i, a in ipairs({ self:region() }) do
+            a = a:intersect(self.dimen)
+            Screen.bb:blitFrom(self.back, a.x, a.y, a.x, a.y, a.w, a.h)
+            UIManager:setDirty(nil, "ui", a)
+        end
     end
     local r = self.state.rect
-    local g = { x = r.x + ges.pos.x - self.from.x, y = r.y + ges.pos.y - self.from.y, w = r.w, h = r.h }
-    g.x = max(0, math.min(self.dimen.w - g.w, g.x))
-    g.y = max(0, math.min(self.dimen.h - g.h, g.y))
-    local dirty
+    self.aim = {
+        x = max(0, math.min(self.dimen.w - r.w, r.x + ges.pos.x - self.from.x)),
+        y = max(0, math.min(self.dimen.h - r.h, r.y + ges.pos.y - self.from.y)), w = r.w, h = r.h,
+    }
+    -- O dedo manda muito mais posições do que a tela mostra: vale sempre a mais nova, e nenhuma fica na fila.
+    if self.later then return end
+    local wait = self.drawn_at and DRAG_EVERY - (time.to_s(time.now()) - self.drawn_at) or 0
+    if wait <= 0 then return self:follow() end
+    self.later = function()
+        self.later = nil
+        self:follow()
+    end
+    UIManager:scheduleIn(wait, self.later)
+end
+
+--- Leva o contorno para onde o dedo está agora.
+function Editor:follow()
+    if not (self.back and self.aim) then return end
+    local bb, g = Screen.bb, self.aim
     local function box(q)
         local p = S(8)
-        return Geom:new{ x = max(0, floor(q.x - p)), y = max(0, floor(q.y - p)), w = floor(q.w + 2 * p), h = floor(q.h + 2 * p) }
+        return Geom:new{ x = floor(q.x - p), y = floor(q.y - p), w = floor(q.w + 2 * p), h = floor(q.h + 2 * p) }:intersect(self.dimen)
     end
+    local dirty = box(g)
     if self.ghost then
+        if self.ghost.x == g.x and self.ghost.y == g.y then return end
         local b = box(self.ghost)
         bb:blitFrom(self.back, b.x, b.y, b.x, b.y, b.w, b.h)
-        dirty = b
+        dirty = dirty:combine(b)
     end
     self.ghost = g
     outline(bb, g)
-    local b = box(g)
-    dirty = dirty and dirty:combine(b) or b
+    self.drawn_at = time.to_s(time.now())
     UIManager:setDirty(nil, "fast", dirty)
 end
 
 function Editor:drop(ges)
     if not self.back then return end
     if ges then self:drag(ges) end
-    self.back:free()
-    self.back = nil
-    local g = self.ghost
-    self.ghost = nil
+    if self.later then UIManager:unschedule(self.later) end
+    local g = self.aim
+    self.later, self.back, self.ghost, self.aim = nil, nil, nil, nil
     self:lift(false)
     if not g then return end
     self:moveTo(g.x + g.w / 2, g.y + g.h / 2)
@@ -404,8 +449,10 @@ function Editor:onCloseWidget()
     if self.unwarn then UIManager:unschedule(self.unwarn) end
     self.unwarn = nil
     if self.lifted then self:lift(false) end
-    if self.back then self.back:free() end
-    self.back = nil
+    UIManager:unschedule(self.get_ready)
+    if self.later then UIManager:unschedule(self.later) end
+    if self.page then self.page:free() end
+    self.later, self.back, self.page, self.gone = nil, nil, nil, true
 end
 
 function Editor:onEd_pan(_a, ges)
@@ -432,6 +479,7 @@ function Editor:onEd_hold(_a, ges)
     local key = self:hit(ges.pos)
     if STEPS[key or ""] then self:nudge(key, 1 / 2) -- segurar a seta: passo maior
     elseif key == "fade_lock" then self:toggleFadeLock()
+    elseif key == "flip_side" or key == "flip_down" then self:press(key)
     elseif ICONS[key or ""] then self:change(function() self.on_change("straight") end) end -- segurar o giro: volta a ficar reta
     return true
 end
@@ -608,6 +656,7 @@ end
 function Ask:finish(fn, ...)
     local args = { ... }
     UIManager:close(self, "ui", self.dimen)
+    Clean.wipe({ self.dimen })
     if fn then UIManager:nextTick(function() fn(unpack(args)) end) end
 end
 

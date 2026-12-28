@@ -52,7 +52,7 @@ function UndoPill:paintTo(bb, x, y)
     bb:paintBorder(d.x, d.y, d.w, d.h, math.max(1, S(1)), Blitbuffer.COLOR_DARK_GRAY, r)
     local tx = d.x + self.pad_x
     local a = self.tw_text:getSize()
-    self.tw_text.fgcolor = self.stay and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_DARK_GRAY
+    self.tw_text.fgcolor = Blitbuffer.COLOR_BLACK
     self.tw_text:paintTo(bb, tx, d.y + math.floor((d.h - a.h) / 2))
     local b = self.tw_undo:getSize()
     local ux, uy = tx + a.w, d.y + math.floor((d.h - b.h) / 2)
