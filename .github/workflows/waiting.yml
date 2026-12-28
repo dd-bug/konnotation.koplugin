@@ -1,0 +1,59 @@
+# Fecha sozinho as issues com a etiqueta "waiting for reply" quando ninguém responde em duas semanas.
+# Closes issues labeled "waiting for reply" after two weeks without an answer. Issues without the label are never touched.
+name: Waiting for reply
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency: waiting
+
+jobs:
+  waiting:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      LABEL: waiting for reply
+      DAYS: 14
+    steps:
+      - name: Look at the labeled issues
+        shell: bash
+        run: |
+          set -euo pipefail
+          message="Closing this for now, since it's been two weeks without news. Still seeing it, or have something to add? Comment here and I'll reopen it!"
+
+          # The label is created on the first run.
+          gh label list --limit 200 --json name --jq '.[].name' | grep -Fxq "$LABEL" ||
+            gh label create "$LABEL" --color F5C73D --description "Answered. Closes after two weeks without a reply"
+
+          limit=$(date -u -d "$DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)
+          for n in $(gh issue list --label "$LABEL" --state open --limit 200 --json number --jq '.[].number'); do
+            last=$(gh api --paginate "repos/$GH_REPO/issues/$n/comments?per_page=100" \
+              --jq '.[] | select(.user.type != "Bot") | "\(.user.login) \(.created_at)"' | tail -n 1)
+            if [ -z "$last" ]; then echo "Issue $n: no answer yet, left alone."; continue; fi
+            read -r who since <<< "$last"
+
+            # Someone answered: it's no longer waiting.
+            if [ "$who" != "$OWNER" ]; then
+              gh issue edit "$n" --remove-label "$LABEL"
+              echo "Issue $n: got a reply, label removed."; continue
+            fi
+
+            # Two weeks from the answer or from the label, whichever came last.
+            labeled=$(gh api --paginate "repos/$GH_REPO/issues/$n/events?per_page=100" \
+              --jq ".[] | select(.event == \"labeled\" and .label.name == \"$LABEL\") | .created_at" | tail -n 1)
+            if [[ "$labeled" > "$since" ]]; then since=$labeled; fi
+            if [[ "$since" > "$limit" ]]; then echo "Issue $n: waiting since $since."; continue; fi
+
+            gh issue comment "$n" --body "$message"
+            gh issue close "$n"
+            # Without the label, an issue that is reopened stays open.
+            gh issue edit "$n" --remove-label "$LABEL"
+            echo "Issue $n: closed."
+          done
